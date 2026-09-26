@@ -69,7 +69,7 @@ Gateway, AWS Lambda, Amazon Bedrock (Amazon Nova Lite), AWS SAM, TypeScript.
 
 ## Required links — fill before submission
 
-- Private GitHub repository: TODO
+- Private GitHub repository: https://github.com/yurii-bli/contextcue-fire-tv
 - Public YouTube/Vimeo video: TODO
 - Open-source contribution URL (only if entering): TODO
 - GitHub username: TODO
