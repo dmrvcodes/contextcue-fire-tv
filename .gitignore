@@ -1,0 +1,17 @@
+*.iml
+*.swp
+.idea
+.DS_Store
+.vscode
+.tmp
+
+dist
+build
+node_modules
+generated
+buildinfo.json
+.aws-sam
+backend/node_modules
+backend/.env
+CMakeUserPresets.json
+npm-debug.log

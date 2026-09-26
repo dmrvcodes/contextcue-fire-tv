@@ -1,0 +1,13 @@
+{
+  "name": "contextcue-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "smoke:bedrock": "node scripts/smoke-bedrock.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.893.0"
+  }
+}
