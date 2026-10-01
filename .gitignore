@@ -15,3 +15,9 @@ backend/node_modules
 backend/.env
 CMakeUserPresets.json
 npm-debug.log
+
+# Rendered demo video (rebuild with scripts/cut-demo.sh)
+assets/*.mp4
+
+# Local AWS account pinning (direnv)
+.envrc

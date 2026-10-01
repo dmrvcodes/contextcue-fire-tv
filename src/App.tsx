@@ -14,9 +14,8 @@ import {
 } from 'react-native';
 import {ContextAction, createContextResponse} from './context/contextEngine';
 import {requestContextCue} from './context/contextApi';
+import {attributionLine, demoMedia} from './media/demoMedia';
 
-const VIDEO_URL =
-  'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4';
 const EVENT_KEY_DOWN = 0;
 
 const formatTime = (value: number) => {
@@ -63,7 +62,7 @@ const HomeScreen = ({onStart}: {onStart: () => void}) => (
       <ActionButton label="Start demo" onPress={onStart} preferred />
     </View>
     <Text style={styles.finePrint}>
-      Temporary technical test media from the official Amazon Vega sample
+      {attributionLine}
     </Text>
   </View>
 );
@@ -166,7 +165,8 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
           player.setSurfaceHandle(surfaceRef.current);
         }
         player.autoplay = false;
-        player.src = VIDEO_URL;
+        player.muted = demoMedia.muted;
+        player.src = demoMedia.videoUrl;
         player.load();
         setStatus('Loading demo…');
       })

@@ -1,11 +1,8 @@
-export type ContextAction = 'recap' | 'who' | 'simplify';
+import {characters, timeline} from '../media/demoMedia';
 
-export interface TimelineCue {
-  start: number;
-  end: number;
-  text: string;
-  entities: string[];
-}
+export type {TimelineCue} from '../media/demoMedia';
+
+export type ContextAction = 'recap' | 'who' | 'simplify';
 
 export interface ContextResponse {
   action: ContextAction;
@@ -15,17 +12,6 @@ export interface ContextResponse {
   boundary: number;
   sourceCueIndexes: number[];
 }
-
-// The final demo will replace this reviewed scene map with a WebVTT track.
-export const timeline: TimelineCue[] = [
-  {start: 0, end: 25, text: 'A peaceful forest wakes at sunrise.', entities: []},
-  {start: 25, end: 55, text: 'Big Buck Bunny leaves his burrow and enjoys the morning.', entities: ['Bunny']},
-  {start: 55, end: 90, text: 'Three small animals interrupt the calm and tease Bunny.', entities: ['Bunny', 'Frank', 'Rinky', 'Gamera']},
-  {start: 90, end: 135, text: 'Bunny realizes the group is deliberately causing trouble.', entities: ['Bunny', 'Frank', 'Rinky', 'Gamera']},
-  {start: 135, end: 180, text: 'Bunny begins making a plan to stop the harassment.', entities: ['Bunny']},
-  {start: 180, end: 240, text: 'The plan is put into action using the forest around them.', entities: ['Bunny', 'Frank']},
-  {start: 240, end: 360, text: 'The conflict is resolved and the forest becomes calm again.', entities: ['Bunny']},
-];
 
 export const cuesAtBoundary = (boundary: number) =>
   timeline
@@ -45,6 +31,18 @@ export const passesSpoilerGuard = (answer: string, boundary: number) =>
     entity => !answer.toLocaleLowerCase().includes(entity.toLocaleLowerCase()),
   );
 
+const joinNames = (names: string[]) =>
+  names.length > 1
+    ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+    : names[0];
+
+// Names the characters on screen in the current cue, most recently introduced first.
+const describeCharacters = (entities: string[]) => {
+  const [first, ...others] = [...entities].reverse();
+  const intro = characters[first] ? `${first} is ${characters[first]}.` : `This is ${first}.`;
+  return others.length ? `${intro} Also in this scene: ${joinNames(others.reverse())}.` : intro;
+};
+
 const labels: Record<ContextAction, string> = {
   recap: 'WHAT DID I MISS?',
   who: 'WHO IS THIS?',
@@ -58,15 +56,14 @@ export const createContextResponse = (
   const visible = cuesAtBoundary(boundary);
   const recent = visible.slice(-3);
   const latest = recent.at(-1)?.cue;
-  const known = [...new Set(visible.flatMap(({cue}) => cue.entities))];
 
   let answer = 'The story is just beginning. Keep watching to learn more.';
   if (action === 'recap' && recent.length) {
     answer = recent.map(({cue}) => cue.text).join(' ');
-  } else if (action === 'who' && known.length) {
-    answer = `${known.at(-1)} is one of the characters already introduced in this scene.`;
+  } else if (action === 'who' && latest?.entities.length) {
+    answer = describeCharacters(latest.entities);
   } else if (action === 'simplify' && latest) {
-    answer = `In simple terms: ${latest.text.replace('deliberately causing trouble', 'being mean on purpose')}`;
+    answer = `In simple terms: ${latest.simple ?? latest.text}`;
   }
 
   if (!passesSpoilerGuard(answer, boundary)) {

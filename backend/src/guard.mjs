@@ -5,9 +5,11 @@ export const containsFutureEntity = (answer, futureOnlyEntities = []) =>
 
 export const safeFallback = ({action, cues}) => {
   const latest = cues.at(-1)?.text;
+  const onScreen = cues.at(-1)?.entities ?? [];
   if (!latest) return 'The story is just beginning. Keep watching to learn more.';
   if (action === 'recap') return cues.slice(-3).map(cue => cue.text).join(' ');
   if (action === 'simplify') return `In simple terms: ${latest}`;
+  if (onScreen.length) return `On screen now: ${onScreen.join(', ')}.`;
   return 'I can only identify characters already introduced before this moment.';
 };
 

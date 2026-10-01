@@ -32,6 +32,9 @@ export const validateRequest = input => {
         start: Number(cue.start),
         end: Number(cue.end),
         text: String(cue.text).slice(0, 500),
+        entities: Array.isArray(cue.entities)
+          ? cue.entities.slice(0, 12).map(String)
+          : [],
       })),
     futureOnlyEntities: Array.isArray(input.futureOnlyEntities)
       ? input.futureOnlyEntities.slice(0, 50).map(String)

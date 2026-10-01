@@ -1,0 +1,126 @@
+{
+  "media": {
+    "id": "contextcue-demo",
+    "title": "ContextCue Demo",
+    "status": "final",
+    "videoUrl": "https://contextcue-demo-media-471112929866-us-east-1.s3.us-east-1.amazonaws.com/contextcue-demo.mp4",
+    "durationSeconds": 78.933,
+    "muted": true,
+    "attribution": {
+      "work": "Big Buck Bunny",
+      "credit": "Copyright © 2008 Blender Foundation / www.bigbuckbunny.org",
+      "license": "Creative Commons Attribution 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "note": "Short silent excerpt used for the ContextCue demonstration."
+    },
+    "localFile": "assets/contextcue-demo.mp4",
+    "source": {
+      "url": "https://download.blender.org/demo/movies/BBB/bbb_sunflower_1080p_30fps_normal.mp4.zip",
+      "rebuild": "scripts/cut-demo.sh"
+    },
+    "vttUrl": "https://contextcue-demo-media-471112929866-us-east-1.s3.us-east-1.amazonaws.com/contextcue-demo.vtt"
+  },
+  "characters": {
+    "Bunny": "a big, gentle rabbit who lives in the forest",
+    "Frank": "a flying squirrel, the leader of the small group",
+    "Rinky": "a squirrel in the group",
+    "Gimera": "a chinchilla in the group"
+  },
+  "cues": [
+    {
+      "start": 0,
+      "end": 5,
+      "text": "A quiet forest morning. Something stirs inside a dark burrow.",
+      "simple": "It is morning. Something moves inside a hole in the ground.",
+      "entities": []
+    },
+    {
+      "start": 5,
+      "end": 16.5,
+      "text": "Bunny wakes up and climbs out of his burrow.",
+      "simple": "A big rabbit wakes up and comes out of his home.",
+      "entities": [
+        "Bunny"
+      ]
+    },
+    {
+      "start": 16.5,
+      "end": 29.833,
+      "text": "Bunny stretches in the sunshine, smiles and smells the flowers.",
+      "simple": "The rabbit stretches, smiles and smells some flowers.",
+      "entities": [
+        "Bunny"
+      ]
+    },
+    {
+      "start": 29.833,
+      "end": 46.5,
+      "text": "A butterfly flutters around Bunny. He happily picks up an apple, then wanders across the meadow.",
+      "simple": "A butterfly visits the rabbit. He finds an apple and goes for a walk.",
+      "entities": [
+        "Bunny"
+      ]
+    },
+    {
+      "start": 46.5,
+      "end": 52.233,
+      "text": "Three small animals watch Bunny from the grass: a chinchilla, a squirrel and a flying squirrel.",
+      "simple": "Three small animals are watching the rabbit.",
+      "entities": [
+        "Frank",
+        "Rinky",
+        "Gimera"
+      ]
+    },
+    {
+      "start": 52.233,
+      "end": 56.5,
+      "text": "Bunny relaxes under a big tree while a butterfly rests on his ear.",
+      "simple": "The rabbit rests under a tree with a butterfly.",
+      "entities": [
+        "Bunny"
+      ]
+    },
+    {
+      "start": 56.5,
+      "end": 67.933,
+      "text": "The squirrels sneak up behind Bunny and hide in the tree around him.",
+      "simple": "The squirrels quietly hide near the rabbit.",
+      "entities": [
+        "Bunny",
+        "Frank",
+        "Rinky"
+      ]
+    },
+    {
+      "start": 67.933,
+      "end": 70.7,
+      "text": "An apple hits Bunny on the head, and he looks around, confused.",
+      "simple": "An apple hits the rabbit on the head. He does not know why.",
+      "entities": [
+        "Bunny"
+      ]
+    },
+    {
+      "start": 70.7,
+      "end": 76.2,
+      "text": "The three animals grin from behind a log. They are the ones throwing fruit at Bunny.",
+      "simple": "The three animals hide behind a log. They threw the fruit.",
+      "entities": [
+        "Bunny",
+        "Frank",
+        "Rinky",
+        "Gimera"
+      ]
+    },
+    {
+      "start": 76.2,
+      "end": 78.933,
+      "text": "Bunny stands among the scattered fruit and realizes the trouble is on purpose.",
+      "simple": "The rabbit sees the fruit on the ground and understands they did it on purpose.",
+      "entities": [
+        "Bunny"
+      ]
+    }
+  ]
+}

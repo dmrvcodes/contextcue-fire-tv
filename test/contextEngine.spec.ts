@@ -5,23 +5,61 @@ import {
   passesSpoilerGuard,
 } from '../src/context/contextEngine';
 
+// The three animals first appear at 46.5s.
+const rodents = ['Frank', 'Rinky', 'Gimera'];
+
 describe('ContextCue timeline boundary', () => {
   it('never includes cues from after the playback position', () => {
-    expect(cuesAtBoundary(54).map(({index}) => index)).toEqual([0, 1]);
+    expect(cuesAtBoundary(46.4).map(({index}) => index)).toEqual([0, 1, 2, 3]);
+    expect(cuesAtBoundary(46.5).map(({index}) => index)).toEqual([0, 1, 2, 3, 4]);
   });
 
   it('identifies characters that are only introduced later', () => {
-    expect(futureOnlyEntities(54)).toEqual(['Frank', 'Rinky', 'Gamera']);
+    expect(futureOnlyEntities(4)).toEqual(['Bunny', ...rodents]);
+    expect(futureOnlyEntities(46.4)).toEqual(rodents);
+    expect(futureOnlyEntities(46.5)).toEqual([]);
   });
 
   it('rejects an answer that leaks a future-only character', () => {
-    expect(passesSpoilerGuard('Frank is secretly nearby.', 54)).toBe(false);
+    expect(passesSpoilerGuard('Frank is secretly nearby.', 46)).toBe(false);
+    expect(passesSpoilerGuard('Bunny enjoys the morning.', 46)).toBe(true);
   });
 
   it('builds a sourced recap constrained to the boundary', () => {
-    const result = createContextResponse('recap', 54);
-    expect(result.sourceCueIndexes).toEqual([0, 1]);
-    expect(result.answer).not.toContain('Frank');
-    expect(result.boundary).toBe(54);
+    const result = createContextResponse('recap', 46);
+    expect(result.sourceCueIndexes).toEqual([1, 2, 3]);
+    expect(result.answer).not.toMatch(/animals|squirrel|Frank/);
+    expect(result.boundary).toBe(46);
+  });
+
+  it('recaps at most the last three cues', () => {
+    expect(createContextResponse('recap', 78).sourceCueIndexes).toEqual([7, 8, 9]);
+  });
+});
+
+describe('ContextCue actions', () => {
+  it('names only Bunny before the other animals appear', () => {
+    const {answer} = createContextResponse('who', 20);
+    expect(answer).toMatch(/^Bunny is/);
+    rodents.forEach(name => expect(answer).not.toContain(name));
+  });
+
+  it('names the characters on screen once they are introduced', () => {
+    const {answer} = createContextResponse('who', 50);
+    rodents.forEach(name => expect(answer).toContain(name));
+  });
+
+  it('simplifies the current cue', () => {
+    expect(createContextResponse('simplify', 77).answer).toBe(
+      'In simple terms: The rabbit sees the fruit on the ground and understands they did it on purpose.',
+    );
+  });
+
+  it('never returns a spoiler-guard refusal for legal answers', () => {
+    for (let t = 0; t <= 79; t += 0.5) {
+      (['recap', 'who', 'simplify'] as const).forEach(action => {
+        expect(createContextResponse(action, t).answer).not.toMatch(/cannot answer/);
+      });
+    }
   });
 });

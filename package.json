@@ -18,7 +18,9 @@
     "build:app": "npm-run-all build:release",
     "build": "npm-run-all build:release",
     "verify": "npm-run-all typecheck lint test build:release",
-    "release": "npm-run-all verify"
+    "release": "npm-run-all verify",
+    "media:vtt": "node scripts/build-vtt.mjs",
+    "deploy:backend": "scripts/check-aws-account.sh && sam build && sam deploy"
   },
   "dependencies": {
     "@amazon-devices/react-native-kepler": "~4.0.0",

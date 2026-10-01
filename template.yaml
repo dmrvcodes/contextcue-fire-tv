@@ -50,7 +50,44 @@ Resources:
             Path: /context
             Method: post
 
+  DemoMediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub contextcue-demo-media-${AWS::AccountId}-${AWS::Region}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET, HEAD]
+            AllowedOrigins: ['*']
+            AllowedHeaders: ['*']
+            MaxAge: 3600
+
+  # Public read for the two demo files only; the bucket itself cannot be listed.
+  DemoMediaBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DemoMediaBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: '*'
+            Action: s3:GetObject
+            Resource:
+              - !Sub ${DemoMediaBucket.Arn}/contextcue-demo.mp4
+              - !Sub ${DemoMediaBucket.Arn}/contextcue-demo.vtt
+
 Outputs:
   ApiUrl:
     Description: ContextCue API endpoint
     Value: !Sub https://${ContextCueApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/v1/context
+  DemoMediaBucketName:
+    Description: Bucket holding the public demo video and WebVTT
+    Value: !Ref DemoMediaBucket
+  DemoVideoUrl:
+    Description: Public playback URL for the demo video
+    Value: !Sub https://${DemoMediaBucket.RegionalDomainName}/contextcue-demo.mp4

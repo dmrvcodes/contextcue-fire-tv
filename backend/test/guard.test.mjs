@@ -25,3 +25,20 @@ test('replaces answers containing a future-only character', () => {
   assert.equal(result.confidence, 'fallback');
   assert.doesNotMatch(result.answer, /Frank/);
 });
+
+test('prompt lists who is on screen in each cue', () => {
+  const prompt = buildPrompt({
+    ...request,
+    action: 'who',
+    cues: [{start: 30, end: 45, text: 'Animals appear.', entities: ['Frank', 'Rinky']}],
+  });
+  assert.match(prompt, /\(on screen: Frank, Rinky\)/);
+});
+
+test('who fallback names only characters from the latest cue', () => {
+  const result = enforceSpoilerBoundary(
+    {answer: 'Frank arrives next.'},
+    {...request, action: 'who', cues: [{...request.cues[0], entities: ['Bunny']}]},
+  );
+  assert.equal(result.answer, 'On screen now: Bunny.');
+});

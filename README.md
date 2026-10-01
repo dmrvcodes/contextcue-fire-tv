@@ -103,15 +103,32 @@ This is intentionally more testable than relying on a prompt alone.
 
 ## Demo media and rights
 
-The current 10-second Big Buck Bunny clip is temporary technical test media.
-Before recording the submission video, replace it with original footage or a
-clearly licensed asset, add the exact license/attribution here, and align the
-reviewed WebVTT/scene timeline with that asset.
+The demo media package has one source of truth,
+[`src/media/demoMedia.json`](src/media/demoMedia.json): the video URL, duration,
+attribution, character notes and the scene cues. The engine reads it directly
+and [`assets/contextcue-demo.vtt`](assets/contextcue-demo.vtt) is generated from
+it with `npm run media:vtt`. `test/demoMedia.spec.ts` fails if the two diverge.
+
+Each cue may describe only what is on screen by its own start time.
+
+Video excerpt: Big Buck Bunny
+Copyright © 2008 Blender Foundation / www.bigbuckbunny.org
+Licensed under Creative Commons Attribution 3.0.
+Used as a short, silent excerpt for the ContextCue demonstration.
+
+The excerpt is 78.9 s of silent 1280×720 H.264, cut on shot boundaries from
+the official Blender Foundation 1080p release. Rebuild it with
+`scripts/cut-demo.sh <bbb_sunflower_1080p_30fps_normal.mp4>`; the rendered MP4
+is not committed.
+
+Hosted copy: the public S3 bucket defined in `template.yaml` serves only
+`contextcue-demo.mp4` and `contextcue-demo.vtt`; the bucket cannot be listed.
 
 ## Repository map
 
 - `src/App.tsx` — TV experience and W3C player.
 - `src/context/` — boundary selection, local fallback, client API integration.
+- `src/media/` — demo media config and timeline (source of truth for the WebVTT).
 - `backend/src/` — Lambda prompt, validation and deterministic output guard.
 - `template.yaml` — API Gateway/Lambda/Bedrock infrastructure.
 - `test/` and `backend/test/` — spoiler and prompt tests.

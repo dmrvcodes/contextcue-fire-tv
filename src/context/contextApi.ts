@@ -8,7 +8,7 @@ import {
 } from './contextEngine';
 
 export const CONTEXT_API_URL =
-  'https://e0sym1wvz8.execute-api.us-east-1.amazonaws.com/v1/context';
+  'https://ze0gsqytsc.execute-api.us-east-1.amazonaws.com/v1/context';
 
 interface ApiResponse {
   answer?: string;
