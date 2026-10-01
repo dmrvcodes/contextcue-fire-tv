@@ -21,16 +21,17 @@
     "vttUrl": "https://contextcue-demo-media-471112929866-us-east-1.s3.us-east-1.amazonaws.com/contextcue-demo.vtt"
   },
   "characters": {
-    "Bunny": "a big, gentle rabbit who lives in the forest",
-    "Frank": "a flying squirrel, the leader of the small group",
-    "Rinky": "a squirrel in the group",
-    "Gimera": "a chinchilla in the group"
+    "Bunny": "a big, gentle rabbit",
+    "Frank": "a flying squirrel who leads the group",
+    "Rinky": "a squirrel",
+    "Gimera": "a chinchilla"
   },
   "cues": [
     {
       "start": 0,
       "end": 5,
       "text": "A quiet forest morning. Something stirs inside a dark burrow.",
+      "recap": "Someone is waking up inside a burrow. Nothing important has happened yet.",
       "simple": "It is morning. Something moves inside a hole in the ground.",
       "entities": []
     },
@@ -38,6 +39,7 @@
       "start": 5,
       "end": 16.5,
       "text": "Bunny wakes up and climbs out of his burrow.",
+      "recap": "Bunny just woke up and climbed out of his burrow. Nothing important has happened yet.",
       "simple": "A big rabbit wakes up and comes out of his home.",
       "entities": [
         "Bunny"
@@ -47,6 +49,7 @@
       "start": 16.5,
       "end": 29.833,
       "text": "Bunny stretches in the sunshine, smiles and smells the flowers.",
+      "recap": "Bunny is starting a calm, sunny morning. Nothing important has happened yet.",
       "simple": "The rabbit stretches, smiles and smells some flowers.",
       "entities": [
         "Bunny"
@@ -56,6 +59,7 @@
       "start": 29.833,
       "end": 46.5,
       "text": "A butterfly flutters around Bunny. He happily picks up an apple, then wanders across the meadow.",
+      "recap": "Bunny is enjoying a quiet morning with a butterfly and an apple. So far, all is peaceful.",
       "simple": "A butterfly visits the rabbit. He finds an apple and goes for a walk.",
       "entities": [
         "Bunny"
@@ -65,6 +69,7 @@
       "start": 46.5,
       "end": 52.233,
       "text": "Three small animals watch Bunny from the grass: a chinchilla, a squirrel and a flying squirrel.",
+      "recap": "Three small animals are watching Bunny from the grass. He hasn't noticed them yet.",
       "simple": "Three small animals are watching the rabbit.",
       "entities": [
         "Frank",
@@ -76,6 +81,7 @@
       "start": 52.233,
       "end": 56.5,
       "text": "Bunny relaxes under a big tree while a butterfly rests on his ear.",
+      "recap": "Bunny is resting under a tree. Three small animals have been watching him.",
       "simple": "The rabbit rests under a tree with a butterfly.",
       "entities": [
         "Bunny"
@@ -85,6 +91,7 @@
       "start": 56.5,
       "end": 67.933,
       "text": "The squirrels sneak up behind Bunny and hide in the tree around him.",
+      "recap": "The squirrels are sneaking up on Bunny in the tree. He still seems unaware of them.",
       "simple": "The squirrels quietly hide near the rabbit.",
       "entities": [
         "Bunny",
@@ -96,6 +103,7 @@
       "start": 67.933,
       "end": 70.7,
       "text": "An apple hits Bunny on the head, and he looks around, confused.",
+      "recap": "An apple just hit Bunny on the head. The small animals have been creeping around him.",
       "simple": "An apple hits the rabbit on the head. He does not know why.",
       "entities": [
         "Bunny"
@@ -105,6 +113,7 @@
       "start": 70.7,
       "end": 76.2,
       "text": "The three animals grin from behind a log. They are the ones throwing fruit at Bunny.",
+      "recap": "The three animals are throwing fruit at Bunny. They are doing it on purpose.",
       "simple": "The three animals hide behind a log. They threw the fruit.",
       "entities": [
         "Bunny",
@@ -117,6 +126,7 @@
       "start": 76.2,
       "end": 78.933,
       "text": "Bunny stands among the scattered fruit and realizes the trouble is on purpose.",
+      "recap": "Bunny realizes the animals are teasing him on purpose. His peaceful morning is over.",
       "simple": "The rabbit sees the fruit on the ground and understands they did it on purpose.",
       "entities": [
         "Bunny"

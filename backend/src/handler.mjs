@@ -22,20 +22,31 @@ export const validateRequest = input => {
   if (!input || !ALLOWED_ACTIONS.has(input.action)) throw new Error('Invalid action');
   if (!Number.isFinite(input.boundary) || input.boundary < 0) throw new Error('Invalid boundary');
   if (!Array.isArray(input.cues) || input.cues.length > 40) throw new Error('Invalid cues');
+  const cues = input.cues
+    .filter(cue => Number(cue.start) <= input.boundary)
+    .slice(-12)
+    .map(cue => ({
+      start: Number(cue.start),
+      end: Number(cue.end),
+      text: String(cue.text).slice(0, 500),
+      ...(cue.recap ? {recap: String(cue.recap).slice(0, 300)} : {}),
+      ...(cue.simple ? {simple: String(cue.simple).slice(0, 300)} : {}),
+      entities: Array.isArray(cue.entities)
+        ? cue.entities.slice(0, 12).map(String)
+        : [],
+    }));
+  // Character notes are only kept for names that already appear in the cues.
+  const introduced = new Set(cues.flatMap(cue => cue.entities));
+  const characters = Object.fromEntries(
+    Object.entries(input.characters && typeof input.characters === 'object' ? input.characters : {})
+      .filter(([name]) => introduced.has(name))
+      .map(([name, description]) => [name, String(description).slice(0, 200)]),
+  );
   return {
     action: input.action,
     boundary: input.boundary,
-    cues: input.cues
-      .filter(cue => Number(cue.start) <= input.boundary)
-      .slice(-12)
-      .map(cue => ({
-        start: Number(cue.start),
-        end: Number(cue.end),
-        text: String(cue.text).slice(0, 500),
-        entities: Array.isArray(cue.entities)
-          ? cue.entities.slice(0, 12).map(String)
-          : [],
-      })),
+    cues,
+    characters,
     futureOnlyEntities: Array.isArray(input.futureOnlyEntities)
       ? input.futureOnlyEntities.slice(0, 50).map(String)
       : [],
@@ -53,7 +64,14 @@ export const handler = async event => {
       }),
     );
     const text = result.output?.message?.content?.[0]?.text || '';
-    const guarded = enforceSpoilerBoundary(parseModelJson(text), request);
+    let candidate = {};
+    try {
+      candidate = parseModelJson(text);
+    } catch {
+      // Unparseable model output falls through to the guard's safe answer.
+      console.warn('Model returned non-JSON output');
+    }
+    const guarded = enforceSpoilerBoundary(candidate, request);
     return response(200, {
       ...guarded,
       boundary: request.boundary,

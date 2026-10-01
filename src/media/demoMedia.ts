@@ -1,9 +1,11 @@
-import source from './demoMedia.json';
+import source from './demoPackage.json';
 
 export interface TimelineCue {
   start: number;
   end: number;
   text: string;
+  // Two-line "catch me up" summary of everything up to and including this cue.
+  recap?: string;
   // Plain-language rewrite of `text`, reviewed with the cue itself.
   simple?: string;
   entities: string[];

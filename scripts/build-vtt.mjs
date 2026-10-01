@@ -1,8 +1,8 @@
-// Generates assets/contextcue-demo.vtt from src/media/demoMedia.json.
+// Generates assets/contextcue-demo.vtt from src/media/demoPackage.json.
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 
 const root = new URL('../', import.meta.url);
-const source = JSON.parse(readFileSync(new URL('src/media/demoMedia.json', root), 'utf8'));
+const source = JSON.parse(readFileSync(new URL('src/media/demoPackage.json', root), 'utf8'));
 
 const timestamp = seconds => {
   const ms = Math.round(seconds * 1000);

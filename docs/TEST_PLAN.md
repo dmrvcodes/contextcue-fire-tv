@@ -15,11 +15,13 @@
 | Install and launch | Passed | Not required by hackathon; optional |
 | D-pad focus order | Passed manually | Optional |
 | OK/select actions | Passed manually | Optional |
-| Back closes card, then returns home | Re-test before release | Optional |
+| Back closes card, then returns home | Passed | Optional |
 | Play/Pause | Passed | Optional |
 | Current-time boundary updates | Passed | Optional |
+| Remote rewind/forward and −10s/+10s close the card | Passed | Optional |
+| Menu toggles developer proof | Passed | Optional |
 | Bedrock response displayed | Passed | Optional |
-| Offline/local fallback | To automate | Optional |
+| Offline/local fallback | Passed (unreachable API build) + automated | Optional |
 | Captions and system caption styling | Pending | Optional |
 
 ## Spoiler adversarial cases

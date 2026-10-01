@@ -3,9 +3,12 @@
 **Understand what you're watching — without spoilers.**
 
 ContextCue is a Fire TV / Vega OS viewing companion. At any moment, a viewer can
-pause and ask **What did I miss?**, **Who is this?**, or **Simplify**. The app sends
-only timeline cues at or before the current playback position to Amazon Bedrock,
-then applies a second deterministic Spoiler Guard before showing the answer.
+pause and press **Catch me up**, **Who's that?** or **Explain simply**. Catch-up and
+plain-language answers come from Amazon Bedrock, which only ever receives scenes
+at or before the current playback position; a deterministic Spoiler Guard then
+checks every answer. "Who's that?" is answered from the character catalog,
+filtered to characters already seen. Each card shows a Watched / Upcoming bar
+proving which part of the timeline was used.
 
 ## Why it matters
 
@@ -27,26 +30,29 @@ fully operable with a standard remote.
 ```text
 Vega W3C VideoPlayer
   └─ currentTime + prior timeline cues
-       └─ API Gateway (rate limited)
-            └─ Lambda input validation
-                 └─ Amazon Bedrock / Nova Lite
-                      └─ deterministic Spoiler Guard
-                           └─ TV context card
+       ├─ Who's that? → character catalog (seen characters only)
+       └─ Catch me up / Explain simply
+            └─ API Gateway (rate limited)
+                 └─ Lambda input validation
+                      └─ Amazon Bedrock / Nova Lite
+                           └─ deterministic Spoiler Guard
+                                └─ TV context card + Watched/Upcoming bar
 
-Any network/AWS failure → local boundary-safe fallback
+Any network/AWS failure → reviewed on-device answer for the same moment
 ```
 
 ## Verified end-to-end
 
 - Vega SDK 0.24 / React Native 0.83 release build for aarch64, armv7 and x86_64.
 - App installation and launch on Vega Virtual Device.
-- Real H.264 video playback, Play/Pause and live `currentTime`.
-- Context card pauses at the captured boundary.
+- Real H.264 video playback, Play/Pause (screen and remote) and live `currentTime`.
+- Remote rewind/forward (handled by Vega) and on-screen −10s/+10s; seeking closes
+  the card because the spoiler boundary moved.
+- Context card pauses at the captured boundary; Back closes it, Back again goes Home.
 - Live `Vega → API Gateway → Lambda → Bedrock → Vega` response.
-- Local and backend spoiler-boundary tests.
-
-Evidence screenshots are in the workspace `outputs/screenshots` folder; they are
-not committed because the current video is temporary test media.
+- On-device fallback verified with the API unreachable.
+- Menu on the remote toggles a developer-proof panel (eligible scenes, model).
+- Local, client-API and backend spoiler-boundary tests.
 
 ## Run the Vega app
 
@@ -95,16 +101,19 @@ authorization and separate development and production stacks.
 
 The protection has two independent layers:
 
-1. Only cues whose start time is at or before `currentTime` are sent to Bedrock.
+1. Only cues whose start time is at or before `currentTime` are sent to Bedrock,
+   together with notes for characters already seen.
 2. The returned text is rejected if it names an entity introduced only after
-   that boundary. A deterministic local response is shown instead.
+   that boundary, is too long for the TV card, or (for "Who's that?") names
+   someone who is not on screen. The reviewed answer for that moment is shown
+   instead.
 
 This is intentionally more testable than relying on a prompt alone.
 
 ## Demo media and rights
 
 The demo media package has one source of truth,
-[`src/media/demoMedia.json`](src/media/demoMedia.json): the video URL, duration,
+[`src/media/demoPackage.json`](src/media/demoPackage.json): the video URL, duration,
 attribution, character notes and the scene cues. The engine reads it directly
 and [`assets/contextcue-demo.vtt`](assets/contextcue-demo.vtt) is generated from
 it with `npm run media:vtt`. `test/demoMedia.spec.ts` fails if the two diverge.

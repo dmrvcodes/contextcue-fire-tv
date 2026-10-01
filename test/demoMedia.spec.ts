@@ -1,6 +1,6 @@
 /// <reference types="node" />
-import {readFileSync} from 'fs';
-import {join} from 'path';
+import {readdirSync, readFileSync} from 'fs';
+import {join, parse} from 'path';
 import {characters, demoMedia, timeline} from '../src/media/demoMedia';
 
 // Milliseconds, so float rounding cannot hide or fake a mismatch.
@@ -56,11 +56,24 @@ describe('demo media package', () => {
         expect(allNames).toContain(entity);
         seen.add(entity);
       });
-      const prose = `${cue.text} ${cue.simple ?? ''}`;
+      const prose = `${cue.text} ${cue.recap ?? ''} ${cue.simple ?? ''}`;
       allNames
         .filter(name => prose.includes(name))
         .forEach(name => expect(seen.has(name)).toBe(true));
     });
+  });
+
+  // Metro resolves `.json` before `.ts`, so `./demoMedia` would silently load
+  // a sibling `demoMedia.json` instead of the module.
+  it('has no source files that share a basename', () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, {withFileTypes: true}).flatMap(entry =>
+        entry.isDirectory()
+          ? walk(join(dir, entry.name))
+          : [join(dir, parse(entry.name).name)],
+      );
+    const stems = walk(join(__dirname, '..', 'src'));
+    expect(stems.filter((stem, i) => stems.indexOf(stem) !== i)).toEqual([]);
   });
 
   it('carries license attribution', () => {

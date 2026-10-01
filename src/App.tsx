@@ -14,9 +14,13 @@ import {
 } from 'react-native';
 import {ContextAction, createContextResponse} from './context/contextEngine';
 import {requestContextCue} from './context/contextApi';
-import {attributionLine, demoMedia} from './media/demoMedia';
+import {attributionLine, demoMedia, timeline} from './media/demoMedia';
 
 const EVENT_KEY_DOWN = 0;
+const SEEK_STEP_SECONDS = 10;
+// Vega seeks the active W3C player on the remote's rewind/forward keys itself;
+// the app only follows along through the player's `seeked` event.
+const DEV_PROOF_EVENTS = ['menu', 'info', 'context_menu'];
 
 const formatTime = (value: number) => {
   const seconds = Math.max(0, Math.floor(value));
@@ -29,10 +33,14 @@ const ActionButton = ({
   label,
   onPress,
   preferred = false,
+  compact = false,
+  primary = false,
 }: {
   label: string;
   onPress: () => void;
   preferred?: boolean;
+  compact?: boolean;
+  primary?: boolean;
 }) => {
   const [focused, setFocused] = useState(false);
   return (
@@ -43,7 +51,12 @@ const ActionButton = ({
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       onPress={onPress}
-      style={[styles.actionButton, focused && styles.actionButtonFocused]}>
+      style={[
+        styles.actionButton,
+        compact && styles.actionButtonCompact,
+        primary && styles.actionButtonPrimary,
+        focused && styles.actionButtonFocused,
+      ]}>
       <Text style={styles.actionText}>{label}</Text>
     </Pressable>
   );
@@ -67,6 +80,33 @@ const HomeScreen = ({onStart}: {onStart: () => void}) => (
   </View>
 );
 
+// Shows which scenes the answer could use: everything up to the playhead.
+const BoundaryBar = ({time}: {time: number}) => {
+  const duration = demoMedia.durationSeconds;
+  const marker = `${Math.min(Math.max(time / duration, 0), 1) * 100}%` as const;
+  return (
+    <View style={styles.boundary}>
+      <View style={styles.boundaryTrack}>
+        {timeline.map(cue => (
+          <View
+            key={cue.start}
+            style={[
+              styles.boundarySegment,
+              {flex: cue.end - cue.start},
+              cue.start <= time && styles.boundarySegmentWatched,
+            ]}
+          />
+        ))}
+        <View style={[styles.boundaryMarker, {left: marker}]} />
+      </View>
+      <View style={styles.boundaryLabels}>
+        <Text style={styles.boundaryLabel}>Watched</Text>
+        <Text style={styles.boundaryLabel}>Upcoming</Text>
+      </View>
+    </View>
+  );
+};
+
 const PlayerScreen = ({onExit}: {onExit: () => void}) => {
   const playerRef = useRef<VideoPlayer | null>(null);
   const surfaceRef = useRef<string | null>(null);
@@ -74,6 +114,8 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [card, setCard] = useState<ReturnType<typeof createContextResponse>>();
+  const [started, setStarted] = useState(false);
+  const [devProof, setDevProof] = useState(false);
 
   const togglePlayback = useCallback(async () => {
     const player = playerRef.current;
@@ -84,6 +126,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
       try {
         await player.play();
         setPlaying(true);
+        setStarted(true);
         setCard(undefined);
       } catch {
         setPlaying(false);
@@ -95,13 +138,26 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
     }
   }, []);
 
+  const seekBy = useCallback((delta: number) => {
+    const player = playerRef.current;
+    if (!player) {
+      return;
+    }
+    const duration = player.duration || demoMedia.durationSeconds;
+    const next = Math.min(
+      Math.max((player.currentTime ?? 0) + delta, 0),
+      Math.max(duration - 0.5, 0),
+    );
+    player.currentTime = next;
+  }, []);
+
   const openCue = useCallback(async (action: ContextAction) => {
     const player = playerRef.current;
     const currentTime = player?.currentTime ?? 0;
     player?.pause();
     setPlaying(false);
     setTime(currentTime);
-    setStatus('Asking Amazon Bedrock…');
+    setStatus('Checking what you’ve watched…');
     const result = await requestContextCue(action, currentTime);
     setCard(result);
     setStatus('Paused');
@@ -113,6 +169,8 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
     }
     if (event.eventType === 'playPause' || event.eventType === 'playpause') {
       togglePlayback();
+    } else if (DEV_PROOF_EVENTS.includes(event.eventType)) {
+      setDevProof(value => !value);
     }
   });
 
@@ -132,10 +190,19 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
     const player = new VideoPlayer();
     playerRef.current = player;
 
-    const onMetadata = () => setStatus('Ready');
+    const onMetadata = () => {
+      player.muted = demoMedia.muted;
+      setStatus('Ready');
+    };
     const onTime = () => setTime(player.currentTime || 0);
+    // Moving the playhead moves the spoiler boundary, so any open card is stale.
+    const onSeeked = () => {
+      setTime(player.currentTime || 0);
+      setCard(undefined);
+    };
     const onPlaying = () => {
       setPlaying(true);
+      setStarted(true);
       setStatus('Playing');
     };
     const onPause = () => {
@@ -154,6 +221,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
 
     player.addEventListener('loadedmetadata', onMetadata);
     player.addEventListener('timeupdate', onTime);
+    player.addEventListener('seeked', onSeeked);
     player.addEventListener('playing', onPlaying);
     player.addEventListener('pause', onPause);
     player.addEventListener('error', onError);
@@ -165,12 +233,15 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
           player.setSurfaceHandle(surfaceRef.current);
         }
         player.autoplay = false;
-        player.muted = demoMedia.muted;
         player.src = demoMedia.videoUrl;
         player.load();
         setStatus('Loading demo…');
       })
-      .catch(() => setStatus('Player initialization failed'));
+      .catch((error: unknown) =>
+        setStatus(
+          `Player initialization failed${error instanceof Error ? `: ${error.message.slice(0, 70)}` : ''}`,
+        ),
+      );
 
     return () => {
       player.pause();
@@ -192,6 +263,13 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
     surfaceRef.current = null;
   }, []);
 
+  const statusLine =
+    status === 'Playing' || status === 'Paused'
+      ? `${playing ? 'Watching' : 'Paused'} at ${formatTime(time)}`
+      : status === 'Ready'
+      ? 'Ready to watch'
+      : status;
+
   return (
     <View style={styles.player}>
       <KeplerVideoSurfaceView
@@ -201,29 +279,52 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
       />
       <View style={styles.topBar}>
         <Text style={styles.brand}>ContextCue</Text>
-        <Text style={styles.status}>
-          {status} · {formatTime(time)} · Spoiler boundary {formatTime(time)}
-        </Text>
+        <Text style={styles.status}>{statusLine}</Text>
       </View>
 
       {card && (
         <View style={styles.contextCard}>
           <Text style={styles.cardLabel}>{card.label}</Text>
-          <Text style={styles.cardAnswer}>{card.answer}</Text>
-          <Text style={styles.cardEvidence}>{card.evidence}</Text>
-          <Text style={styles.guard}>✓ Spoiler Guard · future cues excluded</Text>
+          <Text style={styles.cardAnswer} numberOfLines={4}>
+            {card.answer}
+          </Text>
+          <BoundaryBar time={card.boundary} />
+          <Text style={styles.guard}>
+            ✓ Spoiler-safe · Only scenes before {formatTime(card.boundary)} were used
+          </Text>
+        </View>
+      )}
+
+      {card && devProof && (
+        <View style={styles.devPanel}>
+          <Text style={styles.devTitle}>DEVELOPER PROOF</Text>
+          <Text style={styles.devProof}>
+            Eligible scenes: {card.scenesUsed} of {card.scenesTotal} · later scenes
+            are never used or sent
+          </Text>
+          <Text style={styles.devProof}>{card.evidence}</Text>
         </View>
       )}
 
       <View style={styles.controls}>
         <ActionButton
-          label={playing ? 'Pause' : 'Play'}
+          label={playing ? 'Pause' : started ? 'Resume' : 'Play'}
           onPress={togglePlayback}
           preferred
         />
-        <ActionButton label="What did I miss?" onPress={() => openCue('recap')} />
-        <ActionButton label="Who is this?" onPress={() => openCue('who')} />
-        <ActionButton label="Simplify" onPress={() => openCue('simplify')} />
+        <ActionButton label="Catch me up" primary onPress={() => openCue('recap')} />
+        <ActionButton label="Who's that?" onPress={() => openCue('who')} />
+        <ActionButton label="Explain simply" onPress={() => openCue('simplify')} />
+        <ActionButton
+          label={`−${SEEK_STEP_SECONDS}s`}
+          compact
+          onPress={() => seekBy(-SEEK_STEP_SECONDS)}
+        />
+        <ActionButton
+          label={`+${SEEK_STEP_SECONDS}s`}
+          compact
+          onPress={() => seekBy(SEEK_STEP_SECONDS)}
+        />
       </View>
     </View>
   );
@@ -243,15 +344,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#071827',
     paddingHorizontal: 96,
-    paddingVertical: 72,
+    paddingVertical: 48,
     justifyContent: 'center',
   },
   eyebrow: {color: '#77E0C1', fontSize: 20, fontWeight: '700', letterSpacing: 3},
-  title: {color: '#FFFFFF', fontSize: 64, fontWeight: '700', marginTop: 16},
-  subtitle: {color: '#77E0C1', fontSize: 64, fontWeight: '700'},
-  body: {color: '#C7D4DE', fontSize: 26, lineHeight: 36, width: '72%', marginTop: 26},
-  homeActions: {flexDirection: 'row', marginTop: 44},
-  finePrint: {color: '#8393A0', fontSize: 16, marginTop: 36},
+  title: {color: '#FFFFFF', fontSize: 56, fontWeight: '700', marginTop: 12},
+  subtitle: {color: '#77E0C1', fontSize: 56, fontWeight: '700'},
+  body: {color: '#C7D4DE', fontSize: 26, lineHeight: 36, width: '72%', marginTop: 20},
+  homeActions: {flexDirection: 'row', marginTop: 32},
+  finePrint: {color: '#8393A0', fontSize: 16, marginTop: 28},
   player: {flex: 1, backgroundColor: '#000000'},
   video: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0},
   topBar: {
@@ -275,15 +376,15 @@ const styles = StyleSheet.create({
     right: 40,
     bottom: 28,
     flexDirection: 'row',
-    gap: 16,
+    gap: 12,
     backgroundColor: 'rgba(3,16,27,0.88)',
     borderRadius: 18,
-    padding: 18,
+    padding: 14,
   },
   actionButton: {
-    minWidth: 170,
-    minHeight: 64,
-    paddingHorizontal: 24,
+    minWidth: 120,
+    minHeight: 60,
+    paddingHorizontal: 18,
     borderRadius: 12,
     borderWidth: 2,
     borderColor: '#385063',
@@ -291,25 +392,56 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  actionButtonCompact: {minWidth: 72, paddingHorizontal: 12},
+  actionButtonPrimary: {backgroundColor: '#1B4F45', borderColor: '#77E0C1'},
   actionButtonFocused: {
     backgroundColor: '#2C806A',
     borderColor: '#FFFFFF',
     transform: [{scale: 1.05}],
   },
-  actionText: {color: '#FFFFFF', fontSize: 21, fontWeight: '700'},
+  actionText: {color: '#FFFFFF', fontSize: 19, fontWeight: '700'},
   contextCard: {
     position: 'absolute',
-    top: 120,
+    top: 108,
     right: 44,
-    width: 500,
+    width: 560,
     backgroundColor: 'rgba(7,24,39,0.96)',
     borderColor: '#77E0C1',
     borderWidth: 2,
     borderRadius: 18,
-    padding: 28,
+    padding: 24,
   },
   cardLabel: {color: '#77E0C1', fontSize: 18, fontWeight: '700'},
-  cardAnswer: {color: '#FFFFFF', fontSize: 29, lineHeight: 38, marginTop: 12},
-  cardEvidence: {color: '#B7C7D3', fontSize: 17, lineHeight: 24, marginTop: 16},
-  guard: {color: '#77E0C1', fontSize: 16, marginTop: 20},
+  cardAnswer: {color: '#FFFFFF', fontSize: 27, lineHeight: 36, marginTop: 10},
+  boundary: {marginTop: 20},
+  boundaryTrack: {flexDirection: 'row', height: 8, gap: 3, alignItems: 'center'},
+  boundarySegment: {height: 6, borderRadius: 3, backgroundColor: '#33475A'},
+  boundarySegmentWatched: {backgroundColor: '#77E0C1'},
+  boundaryMarker: {
+    position: 'absolute',
+    top: -5,
+    width: 18,
+    height: 18,
+    marginLeft: -9,
+    borderRadius: 9,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 3,
+    borderColor: '#77E0C1',
+  },
+  boundaryLabels: {flexDirection: 'row', justifyContent: 'space-between', marginTop: 8},
+  boundaryLabel: {color: '#8FA3B3', fontSize: 14},
+  guard: {color: '#77E0C1', fontSize: 17, marginTop: 14},
+  devPanel: {
+    position: 'absolute',
+    top: 108,
+    left: 44,
+    width: 290,
+    backgroundColor: 'rgba(7,24,39,0.92)',
+    borderColor: '#385063',
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 18,
+  },
+  devTitle: {color: '#8FA3B3', fontSize: 13, fontWeight: '700', letterSpacing: 2},
+  devProof: {color: '#C7D4DE', fontSize: 15, lineHeight: 21, marginTop: 8},
 });

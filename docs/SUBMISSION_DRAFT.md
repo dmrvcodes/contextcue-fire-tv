@@ -11,14 +11,16 @@ Understand what you're watching — without spoilers.
 ## What it does
 
 ContextCue is a timeline-aware Fire TV companion for moments when a viewer loses
-the plot. With the remote, the viewer can ask what they missed, identify an
-already introduced character, or simplify a complex moment. ContextCue pauses
+the plot. With the remote, the viewer presses Catch me up, Who's that? or
+Explain simply. ContextCue pauses
 at the exact playback position, sends only the already-seen context to Amazon
 Bedrock, and displays a concise answer designed for the TV screen.
 
 Unlike a generic chatbot, ContextCue enforces a strict spoiler boundary. Future
 cues never enter the AI request, and a deterministic second guard rejects any
-answer that mentions a character introduced later.
+answer that mentions a character introduced later. Every card shows a
+Watched / Upcoming bar so the viewer can see that only the scenes before the
+current moment were used.
 
 ## How it works
 
@@ -57,15 +59,22 @@ Gateway, AWS Lambda, Amazon Bedrock (Amazon Nova Lite), AWS SAM, TypeScript.
 
 ## Demo video outline (under 3:00)
 
-- 0:00–0:12 — Problem: interruptions and spoiler-filled searches.
-- 0:12–0:30 — Start ContextCue on Vega Virtual Device and play the story.
-- 0:30–0:55 — Ask “What did I miss?” at a visible timestamp.
-- 0:55–1:20 — Cross a character-introduction boundary and ask “Who is this?”.
-- 1:20–1:42 — Use “Simplify” and show remote-first focus.
-- 1:42–2:08 — Architecture: Vega → API Gateway → Lambda → Bedrock → guard.
-- 2:08–2:30 — Deliberate future-entity leak rejected by automated test.
-- 2:30–2:47 — Accessibility/impact and local fallback.
-- 2:47–2:58 — Closing line and track badges.
+Build the story around the real pain — “I got interrupted. What happened?” —
+and record the app full-screen. Show the emulator with its remote only once,
+briefly, as proof of remote control.
+
+- 0:00–0:12 — Problem: a viewer looks away, comes back lost, and searching risks spoilers.
+- 0:12–0:25 — Full-screen playback; the viewer gets distracted.
+- 0:25–0:50 — Pause → **Catch me up** → two-line recap.
+- 0:50–1:05 — Zoom on the Watched / Upcoming bar: “only scenes before 0:52 were used”.
+- 1:05–1:25 — **Who's that?** right after the three animals appear; rewind 10s
+  and ask again — they are no longer named.
+- 1:25–1:40 — **Explain simply** for a younger viewer → Resume.
+- 1:40–1:50 — Short proof clip: the emulator remote driving the same flow.
+- 1:50–2:15 — Architecture + Menu developer proof (Bedrock, Nova Lite, eligible scenes).
+- 2:15–2:35 — Spoiler Guard: a model answer naming a future character is replaced.
+- 2:35–2:50 — Offline: the same card still works without the network.
+- 2:50–2:58 — Closing line and track badges.
 
 ## Required links — fill before submission
 

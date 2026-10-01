@@ -32,6 +32,13 @@ describe('ContextCue timeline boundary', () => {
     expect(result.boundary).toBe(46);
   });
 
+  it('catches up with the reviewed two-line summary', () => {
+    expect(createContextResponse('recap', 72).answer).toBe(
+      'The three animals are throwing fruit at Bunny. They are doing it on purpose.',
+    );
+    expect(createContextResponse('recap', 72)).toMatchObject({scenesUsed: 9, scenesTotal: 10});
+  });
+
   it('recaps at most the last three cues', () => {
     expect(createContextResponse('recap', 78).sourceCueIndexes).toEqual([7, 8, 9]);
   });
@@ -42,6 +49,12 @@ describe('ContextCue actions', () => {
     const {answer} = createContextResponse('who', 20);
     expect(answer).toMatch(/^Bunny is/);
     rodents.forEach(name => expect(answer).not.toContain(name));
+  });
+
+  it('says nobody is on screen before Bunny appears', () => {
+    expect(createContextResponse('who', 3).answer).toBe(
+      'No characters have appeared on screen yet.',
+    );
   });
 
   it('names the characters on screen once they are introduced', () => {

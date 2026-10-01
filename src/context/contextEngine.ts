@@ -11,6 +11,9 @@ export interface ContextResponse {
   evidence: string;
   boundary: number;
   sourceCueIndexes: number[];
+  // Scenes that had started by the boundary, out of the whole timeline.
+  scenesUsed: number;
+  scenesTotal: number;
 }
 
 export const cuesAtBoundary = (boundary: number) =>
@@ -31,22 +34,16 @@ export const passesSpoilerGuard = (answer: string, boundary: number) =>
     entity => !answer.toLocaleLowerCase().includes(entity.toLocaleLowerCase()),
   );
 
-const joinNames = (names: string[]) =>
-  names.length > 1
-    ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-    : names[0];
-
-// Names the characters on screen in the current cue, most recently introduced first.
-const describeCharacters = (entities: string[]) => {
-  const [first, ...others] = [...entities].reverse();
-  const intro = characters[first] ? `${first} is ${characters[first]}.` : `This is ${first}.`;
-  return others.length ? `${intro} Also in this scene: ${joinNames(others.reverse())}.` : intro;
-};
+// Describes every character on screen in the current cue from the catalog.
+const describeCharacters = (entities: string[]) =>
+  entities
+    .map(name => (characters[name] ? `${name} is ${characters[name]}.` : `This is ${name}.`))
+    .join(' ');
 
 const labels: Record<ContextAction, string> = {
-  recap: 'WHAT DID I MISS?',
-  who: 'WHO IS THIS?',
-  simplify: 'SIMPLIFIED',
+  recap: 'CATCH ME UP',
+  who: "WHO'S THAT?",
+  simplify: 'EXPLAIN SIMPLY',
 };
 
 export const createContextResponse = (
@@ -59,9 +56,11 @@ export const createContextResponse = (
 
   let answer = 'The story is just beginning. Keep watching to learn more.';
   if (action === 'recap' && recent.length) {
-    answer = recent.map(({cue}) => cue.text).join(' ');
-  } else if (action === 'who' && latest?.entities.length) {
-    answer = describeCharacters(latest.entities);
+    answer = latest?.recap ?? recent.map(({cue}) => cue.text).join(' ');
+  } else if (action === 'who' && latest) {
+    answer = latest.entities.length
+      ? describeCharacters(latest.entities)
+      : 'No characters have appeared on screen yet.';
   } else if (action === 'simplify' && latest) {
     answer = `In simple terms: ${latest.simple ?? latest.text}`;
   }
@@ -74,10 +73,10 @@ export const createContextResponse = (
     action,
     label: labels[action],
     answer,
-    evidence: recent.length
-      ? `Based only on ${recent.length} cue${recent.length === 1 ? '' : 's'} available before ${Math.floor(boundary)}s.`
-      : 'No earlier cues are available yet.',
+    evidence: 'On-device fallback · reviewed scene notes, no network needed',
     boundary,
     sourceCueIndexes: recent.map(({index}) => index),
+    scenesUsed: visible.length,
+    scenesTotal: timeline.length,
   };
 };

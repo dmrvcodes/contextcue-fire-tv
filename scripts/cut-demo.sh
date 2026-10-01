@@ -3,7 +3,7 @@
 # https://download.blender.org/demo/movies/BBB/bbb_sunflower_1080p_30fps_normal.mp4.zip
 # Usage: scripts/cut-demo.sh path/to/bbb_sunflower_1080p_30fps_normal.mp4 [out.mp4]
 # Segments are source-film seconds cut on shot boundaries. Changing them means
-# re-timing src/media/demoMedia.json and running `npm run media:vtt`.
+# re-timing src/media/demoPackage.json and running `npm run media:vtt`.
 set -e
 src=$1
 out=${2:-assets/contextcue-demo.mp4}
