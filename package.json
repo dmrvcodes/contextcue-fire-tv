@@ -13,14 +13,15 @@
     "test:snapshot": "jest --colors --updateSnapshot",
     "lint": "eslint src test package.json --ext .ts,.tsx",
     "lint:fix": "eslint src test package.json --ext .ts,.tsx --fix",
-    "build:release": "react-native build-vega --build-type Release",
+    "clean:artifacts": "vega clean",
+    "build:release": "npm run clean:artifacts && react-native build-vega --build-type Release",
     "build:debug": "react-native build-vega --build-type Debug",
     "build:app": "npm-run-all build:release",
     "build": "npm-run-all build:release",
     "verify": "npm-run-all typecheck lint test build:release",
     "release": "npm-run-all verify",
     "media:vtt": "node scripts/build-vtt.mjs",
-    "deploy:backend": "scripts/check-aws-account.sh && (cd backend && npm test) && PATH=\"$PWD/backend/node_modules/.bin:$PATH\" sam build && sam deploy && npm run config:backend",
+    "deploy:backend": "scripts/check-aws-account.sh && (cd backend && npm run typecheck && npm test) && PATH=\"$PWD/backend/node_modules/.bin:$PATH\" sam build && sam deploy && npm run config:backend",
     "config:backend": "scripts/sync-backend-config.sh"
   },
   "dependencies": {

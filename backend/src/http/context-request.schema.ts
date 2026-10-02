@@ -108,6 +108,7 @@ export const parseContextRequest = (input: unknown): ContextRequest => {
   // Defence in depth: the app never sends cues after the boundary, but drop any that arrive.
   const visibleCues = parsedCues
     .filter(cue => cue.start <= (boundary as number))
+    .sort((left, right) => left.start - right.start)
     .slice(-LIMITS.cuesSentToModel);
   // Character notes are only kept for names that already appear in the visible cues.
   const introduced = new Set(visibleCues.flatMap(cue => cue.entities));

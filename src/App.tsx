@@ -155,6 +155,8 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
   const [status, setStatus] = useState('Initializing player…');
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const endedRef = useRef(false);
   const [card, setCard] = useState<ReturnType<typeof createContextResponse>>();
   const [started, setStarted] = useState(false);
   const [devProof, setDevProof] = useState(false);
@@ -187,9 +189,15 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
     }
     if (player.paused) {
       try {
+        if (ended && !live) {
+          player.currentTime = 0;
+          setTime(0);
+        }
         await player.play();
         setPlaying(true);
         setStarted(true);
+        endedRef.current = false;
+        setEnded(false);
         setCard(undefined);
       } catch {
         setPlaying(false);
@@ -199,7 +207,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
       player.pause();
       setPlaying(false);
     }
-  }, []);
+  }, [ended, live]);
 
   const openCue = useCallback(async (action: ContextAction) => {
     const player = playerRef.current;
@@ -258,18 +266,47 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
     const onTime = () => setTime(player.currentTime || 0);
     // Moving the playhead moves the spoiler boundary, so any open card is stale.
     const onSeeked = () => {
-      setTime(player.currentTime || 0);
+      const nextTime = player.currentTime || 0;
+      setTime(nextTime);
+      if (!Number.isFinite(player.duration) || nextTime < player.duration - 0.5) {
+        endedRef.current = false;
+        setEnded(false);
+      }
       setCard(undefined);
       revealChrome();
     };
     const onPlaying = () => {
       setPlaying(true);
       setStarted(true);
+      endedRef.current = false;
+      setEnded(false);
       setStatus('Playing');
     };
     const onPause = () => {
+      if (endedRef.current) {
+        return;
+      }
       setPlaying(false);
       setStatus('Paused');
+      revealChrome();
+    };
+    const onEnded = () => {
+      if (live) {
+        endedRef.current = false;
+        setEnded(false);
+        setPlaying(false);
+        setStatus('Live stream ended');
+        setCard(undefined);
+        revealChrome();
+        return;
+      }
+      setPlaying(false);
+      endedRef.current = true;
+      setEnded(true);
+      setStarted(true);
+      setTime(player.duration || demoMedia.durationSeconds);
+      setStatus('Finished');
+      setCard(undefined);
       revealChrome();
     };
     const onError = (event: any) => {
@@ -288,6 +325,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
     player.addEventListener('seeked', onSeeked);
     player.addEventListener('playing', onPlaying);
     player.addEventListener('pause', onPause);
+    player.addEventListener('ended', onEnded);
     player.addEventListener('error', onError);
 
     player
@@ -315,7 +353,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
       player.deinitializeSync(1000);
       playerRef.current = null;
     };
-  }, [revealChrome]);
+  }, [live, revealChrome]);
 
   const onSurfaceCreated = useCallback((handle: string) => {
     surfaceRef.current = handle;
@@ -366,7 +404,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
             <>
               <BoundaryBar time={card.boundary} duration={duration} styles={styles} />
               <Text style={styles.guard}>
-                <Text style={styles.guardCheck}>✓ Spoiler-safe</Text> · Only scenes before{' '}
+                <Text style={styles.guardCheck}>✓ Spoiler-safe</Text> · Only context through{' '}
                 {formatTime(card.boundary)} were used
               </Text>
             </>
@@ -406,7 +444,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
           )}
           <View style={styles.controls}>
           <ActionButton
-            label={playing ? 'Pause' : started ? 'Resume' : 'Play'}
+            label={!live && ended ? 'Watch again' : playing ? 'Pause' : started ? 'Resume' : 'Play'}
             onPress={togglePlayback}
             styles={styles}
             preferred

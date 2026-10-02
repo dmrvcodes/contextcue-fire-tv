@@ -3,6 +3,8 @@ schema-version = 1
 [package]
 title = "ContextCue"
 version = "0.2.0"
+build-number = 1
+icon = "@image/contextcue-icon.png"
 id = "dev.contextcue.firetv"
 
 [os.version]

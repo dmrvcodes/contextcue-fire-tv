@@ -19,8 +19,8 @@ Bedrock, and displays a concise answer designed for the TV screen.
 Unlike a generic chatbot, ContextCue enforces a strict spoiler boundary. Future
 cues never enter the AI request, and a deterministic second guard rejects any
 answer that mentions a character introduced later. Every card shows a
-Watched / Upcoming bar so the viewer can see that only the scenes before the
-current moment were used.
+Watched / Upcoming bar so the viewer can see that only context available
+through the current moment was used.
 
 ## How it works
 
@@ -65,7 +65,7 @@ briefly, as proof of remote control.
 - 0:00–0:12 — Problem: a viewer looks away, comes back lost, and searching risks spoilers.
 - 0:12–0:25 — Full-screen playback; the viewer gets distracted.
 - 0:25–0:50 — Pause → **Catch me up** → two-line recap.
-- 0:50–1:05 — Zoom on the Watched / Upcoming bar: “only scenes before 0:52 were used”.
+- 0:50–1:05 — Zoom on the Watched / Upcoming bar: “only context through 0:52 was used”.
 - 1:05–1:25 — **Who's that?** right after the three animals appear; press rewind
   on the remote and ask again — they are no longer named.
 - 1:25–1:40 — Resume; mention that live TV works the same way (“what has aired so far”).
@@ -77,7 +77,7 @@ briefly, as proof of remote control.
 
 ## Required links — fill before submission
 
-- Private GitHub repository: https://github.com/yurii-bli/contextcue-fire-tv
+- Private GitHub repository: https://github.com/dmrvcodes/contextcue-fire-tv
 - Public YouTube/Vimeo video: TODO
 - Open-source contribution URL (only if entering): TODO
-- GitHub username: TODO
+- GitHub username: dmrvcodes

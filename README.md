@@ -188,8 +188,8 @@ Hosted copy: the public S3 bucket defined in `template.yaml` serves only
 
 This is a working vertical slice, not yet the final submission. Remaining work:
 original 60–90 second story media, WebVTT captions/audio descriptions, final TV
-polish, accessibility checks, app icon, full failure-state QA, repository
-publication, and the under-three-minute English demo video.
+polish, accessibility checks, full failure-state QA, commit/push of the release
+changes, reviewer invitations, and the under-three-minute English demo video.
 
 ## License
 

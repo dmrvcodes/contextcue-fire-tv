@@ -9,7 +9,7 @@
 - [x] Deterministic local fallback and Spoiler Guard exist.
 - [ ] Replace temporary clip with original/licensed 60–90 second story.
 - [ ] Add aligned WebVTT captions/audio descriptions.
-- [ ] Add app icon and final brand assets.
+- [x] Add app icon and final brand assets.
 - [ ] Add loading, offline and retry states.
 - [ ] Verify Back behavior and every D-pad/media button.
 - [ ] Run the clean-install demo three times.
@@ -18,7 +18,7 @@
 
 - [x] Source, infrastructure, tests and run instructions included.
 - [x] MIT license included.
-- [ ] Push to a **private** GitHub repository.
+- [ ] Commit and push the release changes to the **private** GitHub repository.
 - [ ] Confirm no credentials/secrets or private user data are committed.
 - [ ] At submission time, invite `chris-trag`, `knmeiss`, `giolaq`,
   `anishamalde`, `mosesroth`, and `emersonsklar`.

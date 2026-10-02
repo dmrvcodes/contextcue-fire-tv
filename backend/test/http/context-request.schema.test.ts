@@ -25,7 +25,7 @@ describe('parseContextRequest', () => {
     const request = parseContextRequest({
       action: 'recap',
       boundary: 20,
-      cues: [cue(0), cue(10), cue(30)],
+      cues: [cue(10), cue(0), cue(30)],
     });
     assert.deepEqual(
       request.cues.map(({start}) => start),
