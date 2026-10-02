@@ -1,7 +1,5 @@
 import {characters, timeline} from '../media/demoMedia';
 
-export type {TimelineCue} from '../media/demoMedia';
-
 export type ContextAction = 'recap' | 'who' | 'simplify';
 
 export interface ContextResponse {
