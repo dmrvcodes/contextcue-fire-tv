@@ -115,6 +115,32 @@ const BoundaryBar = ({time, styles}: {time: number; styles: Styles}) => {
   );
 };
 
+// A stepped top/bottom gradient so text reads on bright frames without boxes.
+const SCRIM_STEPS = 36;
+const Scrim = ({edge, height, opacity}: {edge: 'top' | 'bottom'; height: number; opacity: number}) => (
+  <View pointerEvents="none" style={[scrimStyles.base, scrimStyles[edge], {height}]}>
+    {Array.from({length: SCRIM_STEPS}, (_, step) => {
+      const fromEdge = edge === 'top' ? step : SCRIM_STEPS - 1 - step;
+      return (
+        <View
+          key={step}
+          style={[
+            scrimStyles.step,
+            {backgroundColor: `rgba(0,0,0,${(opacity * (1 - fromEdge / SCRIM_STEPS)).toFixed(3)})`},
+          ]}
+        />
+      );
+    })}
+  </View>
+);
+
+const scrimStyles = StyleSheet.create({
+  base: {position: 'absolute', left: 0, right: 0},
+  top: {top: 0},
+  bottom: {bottom: 0},
+  step: {flex: 1},
+});
+
 const PlayerScreen = ({onExit}: {onExit: () => void}) => {
   const styles = useStyles();
   const playerRef = useRef<VideoPlayer | null>(null);
@@ -288,11 +314,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
   }, []);
 
   const statusLine =
-    status === 'Playing' || status === 'Paused'
-      ? `${playing ? 'Watching' : 'Paused'} · ${formatTime(time)}`
-      : status === 'Ready'
-      ? 'Ready to watch'
-      : status;
+    status === 'Playing' ? '' : status === 'Paused' ? 'Paused' : status === 'Ready' ? 'Ready to watch' : status;
 
   return (
     <View style={styles.player}>
@@ -302,10 +324,13 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
         onSurfaceViewDestroyed={onSurfaceDestroyed}
       />
 
+      {chrome && !card && <Scrim edge="top" height={styles.topScrim.height} opacity={0.6} />}
+      {chrome && <Scrim edge="bottom" height={styles.bottomScrim.height} opacity={0.75} />}
+
       {chrome && !card && (
-        <View style={styles.statusPill}>
-          <Text style={styles.brand}>ContextCue</Text>
-          <Text style={styles.status}>{statusLine}</Text>
+        <View style={styles.titleBlock}>
+          <Text style={styles.titleText}>{demoMedia.attribution.work}</Text>
+          <Text style={styles.titleMeta}>ContextCue{statusLine ? ` · ${statusLine}` : ''}</Text>
         </View>
       )}
 
@@ -338,7 +363,20 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
       )}
 
       {chrome && (
-        <View style={styles.controls}>
+        <View style={styles.bottomChrome}>
+          <View style={styles.progressRow}>
+            <Text style={styles.progressTime}>{formatTime(time)}</Text>
+            <View style={styles.progressTrack}>
+              <View
+                style={[
+                  styles.progressFill,
+                  {width: `${Math.min(time / demoMedia.durationSeconds, 1) * 100}%`},
+                ]}
+              />
+            </View>
+            <Text style={styles.progressTime}>{formatTime(demoMedia.durationSeconds)}</Text>
+          </View>
+          <View style={styles.controls}>
           <ActionButton
             label={playing ? 'Pause' : started ? 'Resume' : 'Play'}
             onPress={togglePlayback}
@@ -352,6 +390,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
             onPress={() => openCue('simplify')}
             styles={styles}
           />
+          </View>
         </View>
       )}
     </View>
@@ -373,8 +412,8 @@ const makeStyles = (unit: number) => {
     home: {
       flex: 1,
       backgroundColor: '#071827',
-      paddingHorizontal: u(64),
-      paddingVertical: u(32),
+      paddingHorizontal: u(48),
+      paddingVertical: u(24),
       justifyContent: 'center',
     },
     eyebrow: {color: '#77E0C1', fontSize: u(13), fontWeight: '700', letterSpacing: u(2)},
@@ -385,35 +424,32 @@ const makeStyles = (unit: number) => {
     finePrint: {color: '#8393A0', fontSize: u(11), marginTop: u(18)},
     player: {flex: 1, backgroundColor: '#000000'},
     video: {position: 'absolute', top: 0, left: 0, right: 0, bottom: 0},
-    statusPill: {
-      position: 'absolute',
-      top: u(16),
-      left: u(20),
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: u(10),
-      backgroundColor: 'rgba(0,0,0,0.45)',
-      borderRadius: u(10),
-      paddingHorizontal: u(14),
-      paddingVertical: u(7),
+    // 5% title/action-safe margins: 96×54 px at 1080p.
+    topScrim: {height: u(80)},
+    bottomScrim: {height: u(120)},
+    titleBlock: {position: 'absolute', top: u(18), left: u(32)},
+    titleText: {color: '#FFFFFF', fontSize: u(13), fontWeight: '700'},
+    titleMeta: {color: 'rgba(255,255,255,0.75)', fontSize: u(9), marginTop: u(2)},
+    bottomChrome: {position: 'absolute', left: u(32), right: u(32), bottom: u(18)},
+    progressRow: {flexDirection: 'row', alignItems: 'center', gap: u(8)},
+    progressTime: {color: 'rgba(255,255,255,0.85)', fontSize: u(8), minWidth: u(22)},
+    progressTrack: {
+      flex: 1,
+      height: u(3),
+      borderRadius: u(1.5),
+      backgroundColor: 'rgba(255,255,255,0.25)',
+      overflow: 'hidden',
     },
-    brand: {color: 'rgba(255,255,255,0.7)', fontSize: u(12), fontWeight: '700'},
-    status: {color: '#FFFFFF', fontSize: u(12)},
-    controls: {
-      position: 'absolute',
-      left: u(20),
-      bottom: u(16),
-      flexDirection: 'row',
-      gap: u(8),
-    },
+    progressFill: {height: '100%', backgroundColor: '#FFFFFF'},
+    controls: {flexDirection: 'row', justifyContent: 'center', gap: u(8), marginTop: u(10)},
     actionButton: {
-      minWidth: u(80),
-      minHeight: u(34),
-      paddingHorizontal: u(12),
-      borderRadius: u(9),
+      minWidth: u(72),
+      minHeight: u(26),
+      paddingHorizontal: u(14),
+      borderRadius: u(6),
       borderWidth: 1,
       borderColor: 'rgba(255,255,255,0.14)',
-      backgroundColor: 'rgba(0,0,0,0.5)',
+      backgroundColor: 'rgba(0,0,0,0.45)',
       justifyContent: 'center',
       alignItems: 'center',
     },
@@ -422,51 +458,51 @@ const makeStyles = (unit: number) => {
       borderColor: '#FFFFFF',
       transform: [{scale: 1.06}],
     },
-    actionText: {color: 'rgba(255,255,255,0.92)', fontSize: u(12), fontWeight: '700'},
+    actionText: {color: 'rgba(255,255,255,0.92)', fontSize: u(10), fontWeight: '700'},
     actionTextFocused: {color: '#0B1620'},
     contextCard: {
       position: 'absolute',
-      top: u(20),
-      right: u(20),
-      width: u(330),
-      backgroundColor: 'rgba(6,12,18,0.68)',
+      top: u(18),
+      right: u(32),
+      width: u(240),
+      backgroundColor: 'rgba(6,12,18,0.7)',
       borderColor: 'rgba(255,255,255,0.12)',
       borderWidth: 1,
-      borderRadius: u(14),
-      padding: u(14),
+      borderRadius: u(10),
+      padding: u(12),
     },
-    cardHeader: {flexDirection: 'row', alignItems: 'center', gap: u(7)},
-    cardAccent: {width: u(3), height: u(12), borderRadius: u(1.5), backgroundColor: '#77E0C1'},
+    cardHeader: {flexDirection: 'row', alignItems: 'center', gap: u(5)},
+    cardAccent: {width: u(2), height: u(9), borderRadius: u(1), backgroundColor: '#77E0C1'},
     cardLabel: {
       color: 'rgba(255,255,255,0.75)',
-      fontSize: u(11),
+      fontSize: u(8),
       fontWeight: '700',
-      letterSpacing: u(1),
+      letterSpacing: u(0.8),
     },
-    cardAnswer: {color: '#FFFFFF', fontSize: u(17), lineHeight: u(23), marginTop: u(6)},
-    boundary: {marginTop: u(14)},
-    boundaryTrack: {flexDirection: 'row', height: u(6), gap: u(2), alignItems: 'center'},
-    boundarySegment: {height: u(4), borderRadius: u(2), backgroundColor: 'rgba(255,255,255,0.2)'},
+    cardAnswer: {color: '#FFFFFF', fontSize: u(11), lineHeight: u(15), marginTop: u(5)},
+    boundary: {marginTop: u(10)},
+    boundaryTrack: {flexDirection: 'row', height: u(5), gap: u(1.5), alignItems: 'center'},
+    boundarySegment: {height: u(3), borderRadius: u(1.5), backgroundColor: 'rgba(255,255,255,0.2)'},
     boundarySegmentWatched: {backgroundColor: '#77E0C1'},
     boundaryMarker: {
       position: 'absolute',
-      top: -u(4),
-      width: u(13),
-      height: u(13),
-      marginLeft: -u(6.5),
-      borderRadius: u(6.5),
+      top: -u(2.5),
+      width: u(10),
+      height: u(10),
+      marginLeft: -u(5),
+      borderRadius: u(5),
       backgroundColor: '#FFFFFF',
-      borderWidth: u(2),
+      borderWidth: u(1.5),
       borderColor: 'rgba(0,0,0,0.35)',
     },
-    boundaryLabels: {flexDirection: 'row', justifyContent: 'space-between', marginTop: u(6)},
-    boundaryLabel: {color: 'rgba(255,255,255,0.55)', fontSize: u(10)},
-    guard: {color: 'rgba(255,255,255,0.7)', fontSize: u(11), marginTop: u(10)},
+    boundaryLabels: {flexDirection: 'row', justifyContent: 'space-between', marginTop: u(4)},
+    boundaryLabel: {color: 'rgba(255,255,255,0.6)', fontSize: u(8)},
+    guard: {color: 'rgba(255,255,255,0.75)', fontSize: u(8), marginTop: u(8)},
     guardCheck: {color: '#77E0C1', fontWeight: '700'},
     devPanel: {
       position: 'absolute',
-      top: u(20),
-      left: u(20),
+      top: u(18),
+      left: u(32),
       width: u(200),
       backgroundColor: 'rgba(6,12,18,0.68)',
       borderColor: 'rgba(255,255,255,0.12)',
@@ -474,7 +510,7 @@ const makeStyles = (unit: number) => {
       borderRadius: u(10),
       padding: u(12),
     },
-    devTitle: {color: 'rgba(255,255,255,0.55)', fontSize: u(9), fontWeight: '700', letterSpacing: u(1.5)},
-    devProof: {color: 'rgba(255,255,255,0.85)', fontSize: u(11), lineHeight: u(15), marginTop: u(6)},
+    devTitle: {color: 'rgba(255,255,255,0.6)', fontSize: u(8), fontWeight: '700', letterSpacing: u(1)},
+    devProof: {color: 'rgba(255,255,255,0.85)', fontSize: u(8), lineHeight: u(11), marginTop: u(4)},
   });
 };

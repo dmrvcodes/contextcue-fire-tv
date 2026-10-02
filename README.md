@@ -51,7 +51,10 @@ Any network/AWS failure → reviewed on-device answer for the same moment
 - Remote rewind/forward (handled by Vega) closes the card, because the spoiler
   boundary moved.
 - Back peels one layer at a time: card → controls → Home.
-- Layout scales uniformly from a 640×360 grid; verified at 1920×1080 and 1280×720.
+- TV layout: 5% title/action-safe margins, title top-left, progress bar and centred
+  controls bottom, answer card in the right column, gradient scrims instead of boxes,
+  Fire TV-style white focus. Scales uniformly from a 640×360 grid; verified at
+  1920×1080 and 1280×720.
 - Live `Vega → API Gateway → Lambda → Bedrock → Vega` response.
 - On-device fallback verified with the API unreachable.
 - Menu on the remote toggles a developer-proof panel (eligible scenes, model).
