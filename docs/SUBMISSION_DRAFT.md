@@ -11,8 +11,8 @@ Understand what you're watching — without spoilers.
 ## What it does
 
 ContextCue is a timeline-aware Fire TV companion for moments when a viewer loses
-the plot. With the remote, the viewer presses Catch me up, Who's that? or
-Explain simply. ContextCue pauses
+the plot. With the remote, the viewer presses Catch me up or Who's that?.
+It works for on-demand video and for live TV. ContextCue pauses
 at the exact playback position, sends only the already-seen context to Amazon
 Bedrock, and displays a concise answer designed for the TV screen.
 
@@ -35,7 +35,6 @@ unavailable, the app uses a deterministic local fallback.
 ## Who it helps
 
 - viewers returning after an interruption;
-- language learners and viewers reading simplified English;
 - families explaining a scene without revealing what happens next;
 - older adults and people who benefit from reduced cognitive load.
 
@@ -69,7 +68,7 @@ briefly, as proof of remote control.
 - 0:50–1:05 — Zoom on the Watched / Upcoming bar: “only scenes before 0:52 were used”.
 - 1:05–1:25 — **Who's that?** right after the three animals appear; press rewind
   on the remote and ask again — they are no longer named.
-- 1:25–1:40 — **Explain simply** for a younger viewer → Resume.
+- 1:25–1:40 — Resume; mention that live TV works the same way (“what has aired so far”).
 - 1:40–1:50 — Short proof clip: the emulator remote driving the same flow.
 - 1:50–2:15 — Architecture + Menu developer proof (Bedrock, Nova Lite, eligible scenes).
 - 2:15–2:35 — Spoiler Guard: a model answer naming a future character is replaced.

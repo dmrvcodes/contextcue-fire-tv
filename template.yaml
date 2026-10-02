@@ -19,6 +19,8 @@ Resources:
     Type: AWS::Serverless::Api
     Properties:
       StageName: v1
+      # The Vega app is a native client, so CORS does not apply to it; the
+      # wildcard only allows trying the demo API from a browser.
       Cors:
         AllowMethods: "'POST,OPTIONS'"
         AllowHeaders: "'Content-Type'"
@@ -31,12 +33,24 @@ Resources:
 
   ContextCueFunction:
     Type: AWS::Serverless::Function
+    Metadata:
+      # TypeScript is bundled (with the AWS SDK) into one minified file.
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/composition-root.ts
+        Target: es2022
+        Minify: true
+        Sourcemap: true
     Properties:
       CodeUri: backend/
-      Handler: src/handler.handler
+      Handler: composition-root.handler
       Environment:
         Variables:
           MODEL_ID: !Ref ModelId
+          # Below the Vega app's 7 s request timeout, retries included.
+          BEDROCK_TIMEOUT_MS: '6000'
+          NODE_OPTIONS: --enable-source-maps
       Policies:
         - Statement:
             - Effect: Allow

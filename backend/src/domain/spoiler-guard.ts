@@ -1,0 +1,91 @@
+import type {
+  CandidateAnswer,
+  ContextAction,
+  ContextCue,
+  ContextRequest,
+  GuardRejection,
+} from './context.types.ts';
+
+// Longer answers do not fit the TV card; the reviewed fallback always does.
+export const MAX_WORDS: Record<ContextAction, number> = {recap: 30, who: 28};
+
+const normalize = (value: string) => value.toLocaleLowerCase();
+
+const mentions = (answer: string, name: string) => normalize(answer).includes(normalize(name));
+
+export const containsFutureEntity = (answer: string, futureOnlyEntities: string[]) =>
+  futureOnlyEntities.some(entity => mentions(answer, entity));
+
+// Models sometimes echo the button label ("Who's that?") or copy template brackets.
+export const stripEchoedQuestion = (answer: string) =>
+  answer
+    .replace(/^["'“]?(who'?s that|who is this|catch me up)\??["'”]?[\s:.-]*/i, '')
+    .replace(/[<>]/g, '')
+    .trim();
+
+const describe = (name: string, characters: Record<string, string>) =>
+  characters[name] ? `${name} is ${characters[name]}.` : `${name} is on screen.`;
+
+/** The reviewed answer for this moment; always safe, used whenever the model's is not. */
+export const safeFallback = ({action, cues, characters}: ContextRequest): string => {
+  const latest = cues.at(-1);
+  if (!latest) {
+    return 'The story is just beginning. Keep watching to learn more.';
+  }
+  if (action === 'recap') {
+    return latest.recap ?? cues.slice(-3).map(cue => cue.text).join(' ');
+  }
+  return latest.entities.length
+    ? latest.entities.map(name => describe(name, characters)).join(' ')
+    : 'No characters have appeared on screen yet.';
+};
+
+// A "who" answer must name someone on screen in the latest cue and nobody else.
+const namesOffScreenCharacter = (answer: string, request: ContextRequest) => {
+  if (request.action !== 'who') {
+    return false;
+  }
+  const onScreen = request.cues.at(-1)?.entities ?? [];
+  const known = new Set([
+    ...Object.keys(request.characters),
+    ...request.cues.flatMap(cue => cue.entities),
+  ]);
+  return (
+    !onScreen.some(name => mentions(answer, name)) ||
+    [...known].some(name => !onScreen.includes(name) && mentions(answer, name))
+  );
+};
+
+const rejectionFor = (answer: string, request: ContextRequest): GuardRejection | undefined => {
+  if (!answer) {
+    return 'no_answer';
+  }
+  if (answer.split(/\s+/).length > MAX_WORDS[request.action]) {
+    return 'too_long';
+  }
+  if (containsFutureEntity(answer, request.futureOnlyEntities)) {
+    return 'future_entity';
+  }
+  if (namesOffScreenCharacter(answer, request)) {
+    return 'off_screen_character';
+  }
+  return undefined;
+};
+
+/** Deterministic last line of defence: the model's answer is shown only if it passes. */
+export const enforceSpoilerBoundary = (
+  candidate: CandidateAnswer | undefined,
+  request: ContextRequest,
+): ContextCue => {
+  const answer = stripEchoedQuestion(candidate?.answer ?? '');
+  const rejectedBecause = rejectionFor(answer, request);
+  if (rejectedBecause) {
+    return {
+      answer: safeFallback(request),
+      confidence: 'fallback',
+      spoilerSafe: true,
+      rejectedBecause,
+    };
+  }
+  return {answer, confidence: candidate?.confidence ?? 'medium', spoilerSafe: true};
+};

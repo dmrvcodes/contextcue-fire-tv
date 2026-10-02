@@ -62,15 +62,9 @@ describe('ContextCue actions', () => {
     rodents.forEach(name => expect(answer).toContain(name));
   });
 
-  it('simplifies the current cue', () => {
-    expect(createContextResponse('simplify', 77).answer).toBe(
-      'In simple terms: The rabbit sees the fruit on the ground and understands they did it on purpose.',
-    );
-  });
-
   it('never returns a spoiler-guard refusal for legal answers', () => {
     for (let t = 0; t <= 79; t += 0.5) {
-      (['recap', 'who', 'simplify'] as const).forEach(action => {
+      (['recap', 'who'] as const).forEach(action => {
         expect(createContextResponse(action, t).answer).not.toMatch(/cannot answer/);
       });
     }

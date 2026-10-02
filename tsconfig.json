@@ -3,4 +3,6 @@
     "compilerOptions": {
         "types": ["jest", "@amazon-devices/react-native-kepler"], // Override "jest", "react-native" from @react-native/typescript-config
     },
+    // The backend is a separate Node/Lambda project with its own tsconfig.
+    "exclude": ["**/Pods/**", "**/node_modules", "backend", ".aws-sam", "build", "generated"],
 }

@@ -4,10 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.mjs",
-    "smoke:bedrock": "node scripts/smoke-bedrock.mjs"
+    "test": "node --test 'test/**/*.test.ts'",
+    "typecheck": "tsc -p tsconfig.json",
+    "smoke:bedrock": "node scripts/smoke-bedrock.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.893.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.164",
+    "@types/node": "^22.20.5",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.8.3"
   }
 }

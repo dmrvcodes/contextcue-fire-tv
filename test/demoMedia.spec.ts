@@ -56,7 +56,7 @@ describe('demo media package', () => {
         expect(allNames).toContain(entity);
         seen.add(entity);
       });
-      const prose = `${cue.text} ${cue.recap ?? ''} ${cue.simple ?? ''}`;
+      const prose = `${cue.text} ${cue.recap ?? ''}`;
       allNames
         .filter(name => prose.includes(name))
         .forEach(name => expect(seen.has(name)).toBe(true));

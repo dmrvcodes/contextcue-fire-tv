@@ -34,8 +34,8 @@ asset would avoid false debugging paths.
 
 ## Amazon Bedrock / Amazon Nova Lite
 
-**Used for:** short timeline-grounded recap, character and simplification
-answers returned as structured JSON.
+**Used for:** short timeline-grounded "Catch me up" answers returned as
+structured JSON.
 
 **Worked well:** the Converse API was compact, fast and returned valid JSON in
 the first live test. Nova Lite was sufficient for low-latency TV cards.

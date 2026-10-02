@@ -42,8 +42,8 @@ describe('requestContextCue', () => {
 
   it('falls back on-device when the API returns an error', async () => {
     global.fetch = respond({message: 'Too Many Requests'}, false);
-    expect((await requestContextCue('simplify', 20)).answer).toBe(
-      createContextResponse('simplify', 20).answer,
+    expect((await requestContextCue('recap', 20)).answer).toBe(
+      createContextResponse('recap', 20).answer,
     );
   });
 

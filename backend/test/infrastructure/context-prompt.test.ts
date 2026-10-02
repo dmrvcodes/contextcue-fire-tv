@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {describe, it} from 'node:test';
+import {buildPrompt, parseCandidate} from '../../src/infrastructure/context-prompt.ts';
+import {bunnyRequest} from '../fixtures.ts';
+
+describe('buildPrompt', () => {
+  const prompt = buildPrompt(bunnyRequest());
+
+  it('states the playback boundary', () => {
+    assert.match(prompt, /Playback boundary: 54 seconds/);
+  });
+
+  it('includes the latest cue, who is on screen and the reviewed summary', () => {
+    assert.match(prompt, /Latest cue:\n\[5-16\.5\] Bunny wakes up .* \(on screen: Bunny\)/);
+    assert.match(prompt, /Reviewed summary of the story so far:\nBunny just woke up\./);
+    assert.match(prompt, /- Bunny: a big, gentle rabbit/);
+  });
+
+  it('never names a future-only character', () => {
+    for (const name of ['Frank', 'Rinky', 'Gimera']) {
+      assert.doesNotMatch(prompt, new RegExp(name));
+    }
+  });
+});
+
+describe('parseCandidate', () => {
+  it('reads fenced JSON', () => {
+    assert.deepEqual(parseCandidate('```json\n{"answer":"Safe","confidence":"high"}\n```'), {
+      answer: 'Safe',
+      confidence: 'high',
+    });
+  });
+
+  it('drops a confidence outside the agreed levels', () => {
+    assert.deepEqual(parseCandidate('{"answer":"Safe","confidence":"certain"}'), {answer: 'Safe'});
+  });
+
+  it('rejects prose and the wrong shape', () => {
+    assert.equal(parseCandidate('Bunny is waking up.'), undefined);
+    assert.equal(parseCandidate('{"answer":42}'), undefined);
+    assert.equal(parseCandidate('null'), undefined);
+  });
+});

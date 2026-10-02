@@ -89,8 +89,15 @@ const HomeScreen = ({onStart}: {onStart: () => void}) => {
 };
 
 // Shows which scenes the answer could use: everything up to the playhead.
-const BoundaryBar = ({time, styles}: {time: number; styles: Styles}) => {
-  const duration = demoMedia.durationSeconds;
+const BoundaryBar = ({
+  time,
+  duration,
+  styles,
+}: {
+  time: number;
+  duration: number;
+  styles: Styles;
+}) => {
   const marker = `${Math.min(Math.max(time / duration, 0), 1) * 100}%` as const;
   return (
     <View style={styles.boundary}>
@@ -151,6 +158,10 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
   const [card, setCard] = useState<ReturnType<typeof createContextResponse>>();
   const [started, setStarted] = useState(false);
   const [devProof, setDevProof] = useState(false);
+  const [duration, setDuration] = useState(demoMedia.durationSeconds);
+  // Live streams report no finite duration, so they switch to live mode even
+  // when the media config says otherwise.
+  const live = demoMedia.kind === 'live' || !Number.isFinite(duration);
   // Player chrome (status pill + controls). While playing it hides itself
   // after a short idle period; any remote key brings it back.
   const [chrome, setChrome] = useState(true);
@@ -239,6 +250,9 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
 
     const onMetadata = () => {
       player.muted = demoMedia.muted;
+      if (player.duration > 0) {
+        setDuration(player.duration);
+      }
       setStatus('Ready');
     };
     const onTime = () => setTime(player.currentTime || 0);
@@ -343,11 +357,20 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
           <Text style={styles.cardAnswer} numberOfLines={4}>
             {card.answer}
           </Text>
-          <BoundaryBar time={card.boundary} styles={styles} />
-          <Text style={styles.guard}>
-            <Text style={styles.guardCheck}>✓ Spoiler-safe</Text> · Only scenes before{' '}
-            {formatTime(card.boundary)} were used
-          </Text>
+          {live ? (
+            <Text style={styles.guard}>
+              <Text style={styles.guardCheck}>✓ Spoiler-safe</Text> · Based only on what has
+              aired so far
+            </Text>
+          ) : (
+            <>
+              <BoundaryBar time={card.boundary} duration={duration} styles={styles} />
+              <Text style={styles.guard}>
+                <Text style={styles.guardCheck}>✓ Spoiler-safe</Text> · Only scenes before{' '}
+                {formatTime(card.boundary)} were used
+              </Text>
+            </>
+          )}
         </View>
       )}
 
@@ -364,18 +387,23 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
 
       {chrome && (
         <View style={styles.bottomChrome}>
-          <View style={styles.progressRow}>
-            <Text style={styles.progressTime}>{formatTime(time)}</Text>
-            <View style={styles.progressTrack}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {width: `${Math.min(time / demoMedia.durationSeconds, 1) * 100}%`},
-                ]}
-              />
+          {live ? (
+            <View style={styles.progressRow}>
+              <View style={styles.liveBadge}>
+                <Text style={styles.liveText}>LIVE</Text>
+              </View>
             </View>
-            <Text style={styles.progressTime}>{formatTime(demoMedia.durationSeconds)}</Text>
-          </View>
+          ) : (
+            <View style={styles.progressRow}>
+              <Text style={styles.progressTime}>{formatTime(time)}</Text>
+              <View style={styles.progressTrack}>
+                <View
+                  style={[styles.progressFill, {width: `${Math.min(time / duration, 1) * 100}%`}]}
+                />
+              </View>
+              <Text style={styles.progressTime}>{formatTime(duration)}</Text>
+            </View>
+          )}
           <View style={styles.controls}>
           <ActionButton
             label={playing ? 'Pause' : started ? 'Resume' : 'Play'}
@@ -385,11 +413,6 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
           />
           <ActionButton label="Catch me up" onPress={() => openCue('recap')} styles={styles} />
           <ActionButton label="Who's that?" onPress={() => openCue('who')} styles={styles} />
-          <ActionButton
-            label="Explain simply"
-            onPress={() => openCue('simplify')}
-            styles={styles}
-          />
           </View>
         </View>
       )}
@@ -441,6 +464,13 @@ const makeStyles = (unit: number) => {
       overflow: 'hidden',
     },
     progressFill: {height: '100%', backgroundColor: '#FFFFFF'},
+    liveBadge: {
+      backgroundColor: '#E53935',
+      borderRadius: u(3),
+      paddingHorizontal: u(6),
+      paddingVertical: u(1.5),
+    },
+    liveText: {color: '#FFFFFF', fontSize: u(8), fontWeight: '700', letterSpacing: u(0.8)},
     controls: {flexDirection: 'row', justifyContent: 'center', gap: u(8), marginTop: u(10)},
     actionButton: {
       minWidth: u(72),

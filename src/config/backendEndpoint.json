@@ -1,0 +1,5 @@
+{
+  "contextApiUrl": "https://ze0gsqytsc.execute-api.us-east-1.amazonaws.com/v1/context",
+  "stackName": "contextcue-hackathon",
+  "region": "us-east-1"
+}

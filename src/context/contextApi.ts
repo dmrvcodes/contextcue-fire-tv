@@ -6,10 +6,8 @@ import {
   futureOnlyEntities,
   passesSpoilerGuard,
 } from './contextEngine';
+import {CONTEXT_API_URL} from '../config/environment';
 import {characters} from '../media/demoMedia';
-
-export const CONTEXT_API_URL =
-  'https://ze0gsqytsc.execute-api.us-east-1.amazonaws.com/v1/context';
 
 interface ApiResponse {
   answer?: string;

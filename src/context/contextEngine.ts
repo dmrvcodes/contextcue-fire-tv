@@ -1,6 +1,6 @@
 import {characters, timeline} from '../media/demoMedia';
 
-export type ContextAction = 'recap' | 'who' | 'simplify';
+export type ContextAction = 'recap' | 'who';
 
 export interface ContextResponse {
   action: ContextAction;
@@ -41,7 +41,6 @@ const describeCharacters = (entities: string[]) =>
 const labels: Record<ContextAction, string> = {
   recap: 'CATCH ME UP',
   who: "WHO'S THAT?",
-  simplify: 'EXPLAIN SIMPLY',
 };
 
 export const createContextResponse = (
@@ -59,8 +58,6 @@ export const createContextResponse = (
     answer = latest.entities.length
       ? describeCharacters(latest.entities)
       : 'No characters have appeared on screen yet.';
-  } else if (action === 'simplify' && latest) {
-    answer = `In simple terms: ${latest.simple ?? latest.text}`;
   }
 
   if (!passesSpoilerGuard(answer, boundary)) {

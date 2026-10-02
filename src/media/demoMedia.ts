@@ -6,15 +6,17 @@ export interface TimelineCue {
   text: string;
   // Two-line "catch me up" summary of everything up to and including this cue.
   recap?: string;
-  // Plain-language rewrite of `text`, reviewed with the cue itself.
-  simple?: string;
   entities: string[];
 }
 
 // Single source of truth for the demo media package. The WebVTT track in
 // assets/contextcue-demo.vtt is generated from the same file
 // (`npm run media:vtt`) and checked against it in test/demoMedia.spec.ts.
-export const demoMedia = source.media;
+// `vod` has a known length (scrubber + Watched/Upcoming bar); `live` is a
+// broadcast with no end, where the boundary is simply "what has aired so far".
+export type MediaKind = 'vod' | 'live';
+
+export const demoMedia = {...source.media, kind: source.media.kind as MediaKind};
 
 export const characters: Record<string, string> = source.characters;
 

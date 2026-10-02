@@ -5,7 +5,8 @@
 - `npm run typecheck` — no TypeScript errors.
 - `npm run lint` — no errors; system-distributed-library notices are expected.
 - `npm test` — timeline boundary and future-entity leakage tests.
-- `cd backend && npm test` — prompt format, JSON parsing and backend guard tests.
+- `cd backend && npm run typecheck && npm test` — domain guard, use case, Bedrock adapter (faked client), request schema and HTTP status mapping.
+- `cd backend && npm run smoke:bedrock` — one real Bedrock call through the production modules.
 - `npm run build:release` — valid Vega manifest and VPKGs for all targets.
 
 ## Device matrix

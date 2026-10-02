@@ -3,12 +3,15 @@
 **Understand what you're watching — without spoilers.**
 
 ContextCue is a Fire TV / Vega OS viewing companion. At any moment, a viewer can
-pause and press **Catch me up**, **Who's that?** or **Explain simply**. Catch-up and
-plain-language answers come from Amazon Bedrock, which only ever receives scenes
-at or before the current playback position; a deterministic Spoiler Guard then
-checks every answer. "Who's that?" is answered from the character catalog,
-filtered to characters already seen. Each card shows a Watched / Upcoming bar
-proving which part of the timeline was used.
+pause and press **Catch me up** or **Who's that?**. Catch-up answers come from
+Amazon Bedrock, which only ever receives scenes at or before the current playback
+position; a deterministic Spoiler Guard then checks every answer. "Who's that?"
+is answered from the character catalog, filtered to characters already seen.
+
+It works for both kinds of Fire TV viewing. For on-demand video (`kind: "vod"`)
+the player shows a progress bar and each card shows a Watched / Upcoming bar.
+For live TV (`kind: "live"`, or any stream without a finite duration) the player
+shows a LIVE badge and the boundary is "what has aired so far".
 
 ## Why it matters
 
@@ -31,10 +34,11 @@ fully operable with a standard remote.
 Vega W3C VideoPlayer
   └─ currentTime + prior timeline cues
        ├─ Who's that? → character catalog (seen characters only)
-       └─ Catch me up / Explain simply
+       └─ Catch me up
             └─ API Gateway (rate limited)
-                 └─ Lambda input validation
-                      └─ Amazon Bedrock / Nova Lite
+                 └─ Lambda (TypeScript): schema validation
+                      └─ GenerateContextCue
+                           ├─ Amazon Bedrock / Nova Lite
                            └─ deterministic Spoiler Guard
                                 └─ TV context card + Watched/Upcoming bar
 
@@ -75,33 +79,63 @@ vega run-app \
   -d VirtualDevice
 ```
 
-## Test the Bedrock backend
+## Backend
 
-Prerequisites: AWS credentials with Bedrock access in `us-east-1`.
+One Lambda behind one API Gateway endpoint, written in TypeScript without a
+framework. Dependencies are wired by hand in a composition root, so every layer
+is a plain function that is tested in isolation.
+
+```text
+backend/src/
+├── domain/            contracts, typed errors, Spoiler Guard
+├── application/       GenerateContextCue use case + ports (generator, logger)
+├── infrastructure/    Bedrock adapter, prompt, JSON logger
+├── http/              request schema, responses and status codes, handler
+└── composition-root.ts  wires the above; the Lambda entry point
+```
+
+| Status | When |
+|---:|---|
+| 200 | Answer served (`confidence: "fallback"` when the guard replaced the model's answer) |
+| 400 | Body is not JSON |
+| 422 | JSON that does not match the contract; `issues` lists each field |
+| 429 | Bedrock throttled the call (`retry-after: 1`) |
+| 502 | Bedrock unavailable or denied |
+| 504 | Bedrock did not answer within 6 s (the app gives up at 7 s) |
+| 500 | Unexpected error; details stay in the logs |
+
+Every response carries `x-request-id`; each request logs one JSON line
+(`context_cue_served`, `context_cue_rejected` or `context_cue_failed`) with that
+id, the action, boundary, cue count, guard outcome and latency, so CloudWatch
+Logs Insights can filter on any field. Whatever the status, the app falls back
+to its reviewed on-device answer for any non-200 response.
+
+Tests run on Node's built-in runner with TypeScript type stripping (Node 22.18+):
 
 ```bash
 cd backend
 npm install
+npm run typecheck
 npm test
-AWS_REGION=us-east-1 npm run smoke:bedrock
+AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run smoke:bedrock   # real Bedrock call
 ```
 
-Deploy with AWS SAM:
+Deploy (AWS SAM; esbuild bundles the handler and the AWS SDK into one minified
+file). From the project root, with the AWS account pinned via `.envrc`:
 
 ```bash
-sam build
-sam deploy \
-  --stack-name contextcue-hackathon \
-  --region us-east-1 \
-  --resolve-s3 \
-  --capabilities CAPABILITY_IAM \
-  --no-confirm-changeset \
-  --parameter-overrides ModelId=amazon.nova-lite-v1:0
+npm run deploy:backend
 ```
 
-The currently deployed endpoint is configured in
-`src/context/contextApi.ts`. For production, place the endpoint behind stronger
-authorization and separate development and production stacks.
+This checks the account, runs the backend tests, builds, shows the change set
+for confirmation, deploys, and writes the stack's API URL into
+`src/config/backendEndpoint.json` (`npm run config:backend` does only that last
+step). The app reads its endpoint from that file.
+
+Security notes for this demo: the endpoint is unauthenticated and rate limited
+(1 request/s, burst 2). CORS is `*` only so the API can be tried from a browser —
+the Vega app is a native client and is not subject to CORS. A production
+deployment would add authentication (API keys or IAM) and name its origins.
 
 ## Spoiler Guard
 
@@ -143,8 +177,9 @@ Hosted copy: the public S3 bucket defined in `template.yaml` serves only
 
 - `src/App.tsx` — TV experience and W3C player.
 - `src/context/` — boundary selection, local fallback, client API integration.
+- `src/config/` — backend endpoint generated from the deployed stack.
 - `src/media/` — demo media config and timeline (source of truth for the WebVTT).
-- `backend/src/` — Lambda prompt, validation and deterministic output guard.
+- `backend/src/` — TypeScript Lambda: domain, application, infrastructure and HTTP layers.
 - `template.yaml` — API Gateway/Lambda/Bedrock infrastructure.
 - `test/` and `backend/test/` — spoiler and prompt tests.
 - `docs/` — submission copy, test plan, feedback and delivery checklist.
