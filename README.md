@@ -46,9 +46,12 @@ Any network/AWS failure → reviewed on-device answer for the same moment
 - Vega SDK 0.24 / React Native 0.83 release build for aarch64, armv7 and x86_64.
 - App installation and launch on Vega Virtual Device.
 - Real H.264 video playback, Play/Pause (screen and remote) and live `currentTime`.
-- Remote rewind/forward (handled by Vega) and on-screen −10s/+10s; seeking closes
-  the card because the spoiler boundary moved.
-- Context card pauses at the captured boundary; Back closes it, Back again goes Home.
+- Player chrome auto-hides 2.5 s into playback; any remote key brings it back.
+  Paused shows a compact status and controls; an open card hides the status.
+- Remote rewind/forward (handled by Vega) closes the card, because the spoiler
+  boundary moved.
+- Back peels one layer at a time: card → controls → Home.
+- Layout scales uniformly from a 640×360 grid; verified at 1920×1080 and 1280×720.
 - Live `Vega → API Gateway → Lambda → Bedrock → Vega` response.
 - On-device fallback verified with the API unreachable.
 - Menu on the remote toggles a developer-proof panel (eligible scenes, model).

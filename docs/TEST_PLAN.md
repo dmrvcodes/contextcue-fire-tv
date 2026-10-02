@@ -18,7 +18,10 @@
 | Back closes card, then returns home | Passed | Optional |
 | Play/Pause | Passed | Optional |
 | Current-time boundary updates | Passed | Optional |
-| Remote rewind/forward and −10s/+10s close the card | Passed | Optional |
+| Remote rewind/forward close the card | Passed | Optional |
+| Controls auto-hide during playback, D-pad reveals | Passed | Optional |
+| Back: card → controls → Home | Passed | Optional |
+| Layout at 1280×720 and 1920×1080 | Passed | Optional |
 | Menu toggles developer proof | Passed | Optional |
 | Bedrock response displayed | Passed | Optional |
 | Offline/local fallback | Passed (unreachable API build) + automated | Optional |

@@ -67,8 +67,8 @@ briefly, as proof of remote control.
 - 0:12–0:25 — Full-screen playback; the viewer gets distracted.
 - 0:25–0:50 — Pause → **Catch me up** → two-line recap.
 - 0:50–1:05 — Zoom on the Watched / Upcoming bar: “only scenes before 0:52 were used”.
-- 1:05–1:25 — **Who's that?** right after the three animals appear; rewind 10s
-  and ask again — they are no longer named.
+- 1:05–1:25 — **Who's that?** right after the three animals appear; press rewind
+  on the remote and ask again — they are no longer named.
 - 1:25–1:40 — **Explain simply** for a younger viewer → Resume.
 - 1:40–1:50 — Short proof clip: the emulator remote driving the same flow.
 - 1:50–2:15 — Architecture + Menu developer proof (Bedrock, Nova Lite, eligible scenes).
