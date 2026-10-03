@@ -1,4 +1,7 @@
-# Devpost submission draft
+# Devpost submission copy
+
+Use this file as the source of truth for the English Devpost form. Keep claims
+limited to behavior that is present in the repository and visible in the demo.
 
 ## Project name
 
@@ -6,78 +9,168 @@ ContextCue
 
 ## Tagline
 
-Understand what you're watching — without spoilers.
+Understand what you are watching — without spoilers.
+
+## Entries
+
+- Primary track: **Fire TV** — priority category: **AI-enhanced viewing**
+- Mini challenge: **AWS Builder**
+- Open Source mini challenge: **do not select** unless a separate qualifying
+  public contribution is completed during the hackathon window.
 
 ## What it does
 
-ContextCue is a timeline-aware Fire TV companion for moments when a viewer loses
-the plot. With the remote, the viewer presses Catch me up or Who's that?.
-It works for on-demand video and for live TV. ContextCue pauses
-at the exact playback position, sends only the already-seen context to Amazon
-Bedrock, and displays a concise answer designed for the TV screen.
+ContextCue is a timeline-aware Fire TV experience for the moment a viewer looks
+away, returns after an interruption, or cannot remember a character. From the
+TV remote, the viewer can pause and select **Catch me up** or **Who's that?**.
+ContextCue answers at the current playhead without revealing events or
+characters that appear later.
 
-Unlike a generic chatbot, ContextCue enforces a strict spoiler boundary. Future
-cues never enter the AI request, and a deterministic second guard rejects any
-answer that mentions a character introduced later. Every card shows a
-Watched / Upcoming bar so the viewer can see that only context available
-through the current moment was used.
+The answer is intentionally short and readable from across the room. A
+Watched / Upcoming boundary makes the safety rule visible instead of asking the
+viewer to trust an opaque AI response.
+
+## The problem
+
+Searching the web for a recap or character name is disruptive and often exposes
+future plot details. Rewinding is slow, and another person in the room may not
+remember exactly what the viewer has already seen. This disproportionately
+affects viewers returning after an interruption, families watching together,
+language learners, older adults, and people who benefit from reduced cognitive
+load.
 
 ## How it works
 
-The Vega OS app uses the Amazon W3C Media Player for video playback and
-`currentTime`. React Native TV focus and Pressable controls provide a remote-first
-interaction. The current boundary and eligible timeline cues are posted to an
-Amazon API Gateway endpoint. AWS Lambda validates and truncates the input,
-invokes Amazon Nova Lite through Amazon Bedrock, parses structured JSON, applies
-the Spoiler Guard, and returns a compact TV response. If the network or model is
-unavailable, the app uses a deterministic local fallback.
+The submitted demo is a Vega OS application built with React Native for Vega and
+the Amazon W3C Media Player. The player supplies the exact `currentTime`. The
+app selects only timeline cues whose start time is at or before that boundary.
 
-## Who it helps
+For **Catch me up**, the Vega app sends the boundary-safe cues through Amazon
+API Gateway to an AWS Lambda function. Lambda validates and bounds the request,
+then invokes Amazon Nova Lite through Amazon Bedrock. The model returns a small
+structured response. A deterministic Spoiler Guard rejects empty, oversized, or
+future-leaking answers and replaces them with a reviewed local answer.
 
-- viewers returning after an interruption;
-- families explaining a scene without revealing what happens next;
-- older adults and people who benefit from reduced cognitive load.
+For **Who's that?**, the app uses a local character catalog filtered to people
+already introduced by the current playhead. This avoids an unnecessary network
+round trip for a deterministic lookup.
 
-## Built during the hackathon
+If AWS or the network is unavailable, the same TV flow returns a reviewed local
+fallback. The viewer is never left without an answer and the spoiler boundary
+does not depend on the model following a prompt.
 
-The Vega application, W3C player integration, remote-first UI, timeline engine,
-Spoiler Guard, Bedrock backend, AWS infrastructure, tests and documentation were
-built during the hackathon window.
+## Key features
 
-## Track entries
+- Standard-remote interaction with visible D-pad focus.
+- Real W3C video playback, Play/Pause, rewind, fast-forward, and playhead-aware
+  context.
+- **Catch me up** recap generated from already-watched scenes only.
+- **Who's that?** identification limited to characters already introduced.
+- Two-layer spoiler protection: pre-model context filtering and post-model
+  deterministic validation.
+- Watched / Upcoming visualization showing the active spoiler boundary.
+- Automatic on-device fallback for API, Bedrock, timeout, or malformed-response
+  failures.
+- Developer proof panel showing the eligible scene count, model, and confidence.
+- TV-safe responsive layout verified at 1280×720 and 1920×1080.
 
-- Primary: Fire TV
-- Mini challenge: AWS Builder
-- Optional mini challenge: Open Source, if the repository/contribution satisfies
-  the final hackathon rules and is published during the event window.
+## AWS Builder integration
 
-## Technology
+ContextCue uses AWS as a bounded inference pipeline, not as a generic chatbot:
 
-React Native 0.83 for Vega OS, Vega SDK 0.24, W3C Media Player, Amazon API
-Gateway, AWS Lambda, Amazon Bedrock (Amazon Nova Lite), AWS SAM, TypeScript.
+1. **Amazon API Gateway** exposes the `/v1/context` endpoint and applies a
+   one-request-per-second rate limit with burst capacity of two.
+2. **AWS Lambda** validates and truncates the request, constructs the
+   playhead-specific use case, applies typed error mapping, and records
+   structured request logs.
+3. **Amazon Bedrock Runtime** invokes **Amazon Nova Lite** with only the eligible
+   timeline cues and an explicit structured-output contract.
+4. The Lambda-side **Spoiler Guard** validates the model answer before it can be
+   returned to the TV.
+5. **Amazon S3** hosts the two allow-listed demo media objects used by the Vega
+   player; bucket listing is disabled.
+6. **Amazon CloudWatch Logs** receives one structured JSON record per request,
+   including request ID, action, boundary, guard outcome, and latency.
+7. **AWS SAM / CloudFormation** defines and deploys the complete reproducible
+   backend.
 
-## Demo video outline (under 3:00)
+The application also has a client-side safety check and local fallback, so a
+successful network request alone is not enough for model text to reach the UI.
 
-Build the story around the real pain — “I got interrupted. What happened?” —
-and record the app full-screen. Show the emulator with its remote only once,
-briefly, as proof of remote control.
+## Fire TV / Vega implementation
 
-- 0:00–0:12 — Problem: a viewer looks away, comes back lost, and searching risks spoilers.
-- 0:12–0:25 — Full-screen playback; the viewer gets distracted.
-- 0:25–0:50 — Pause → **Catch me up** → two-line recap.
-- 0:50–1:05 — Zoom on the Watched / Upcoming bar: “only context through 0:52 was used”.
-- 1:05–1:25 — **Who's that?** right after the three animals appear; press rewind
-  on the remote and ask again — they are no longer named.
-- 1:25–1:40 — Resume; mention that live TV works the same way (“what has aired so far”).
-- 1:40–1:50 — Short proof clip: the emulator remote driving the same flow.
-- 1:50–2:15 — Architecture + Menu developer proof (Bedrock, Nova Lite, eligible scenes).
-- 2:15–2:35 — Spoiler Guard: a model answer naming a future character is replaced.
-- 2:35–2:50 — Offline: the same card still works without the network.
-- 2:50–2:58 — Closing line and track badges.
+- React Native 0.83 for Vega OS
+- Vega SDK 0.24
+- Amazon React Native Kepler APIs for TV input
+- Amazon W3C Media Player for rendering and playback state
+- Vega Virtual Device for installation, remote-control, and layout validation
+- Release packages built for `aarch64`, `armv7`, and `x86_64`
 
-## Required links — fill before submission
+The demo video shows the release package running in the Vega Virtual Device, as
+required by the Fire TV track.
 
-- Private GitHub repository: https://github.com/dmrvcodes/contextcue-fire-tv
-- Public YouTube/Vimeo video: TODO
-- Open-source contribution URL (only if entering): TODO
-- GitHub username: dmrvcodes
+## Design decisions
+
+ContextCue is deliberately remote-first. It uses three primary actions, a clear
+focus treatment, 5% TV-safe margins, short copy, and chrome that hides during
+playback. Context cards occupy one side of the picture rather than covering the
+whole scene. The developer proof panel is hidden from the normal viewer flow and
+is available from the Menu button for judging evidence.
+
+The demo is video-on-demand because it provides a deterministic timeline for a
+repeatable judging demo. The code also contains a live-state presentation path
+(`LIVE` badge and “what has aired so far” safety wording), but live broadcast
+ingestion is not claimed as demonstrated functionality in this submission.
+
+## Potential impact
+
+The interaction can be integrated into long-form films, episodic content,
+sports replays, educational video, and family viewing. A production version
+could derive timeline metadata from studio assets, captions, or an approved
+content-understanding pipeline and expose the feature inside an existing Fire TV
+streaming application.
+
+The core value is broader than recap generation: it gives the model an explicit,
+testable knowledge boundary tied to the viewer's actual progress.
+
+## What was built during the hackathon
+
+ContextCue was created during the 2026 hackathon submission window. The work
+includes the Vega application, W3C player integration, remote-first TV UI,
+timeline data model, Spoiler Guard, Bedrock integration, Lambda/API Gateway/S3
+infrastructure, deployment scripts, tests, release packaging, product feedback,
+and submission documentation.
+
+## Verification
+
+- Vega release build succeeds for all three target architectures.
+- The release package installs and launches in the Vega Virtual Device.
+- Playback, D-pad focus, OK/select, Back, Menu, rewind, and fast-forward were
+  exercised in the simulator.
+- End-of-video state displays `Finished` and `Watch again` at 1:18 / 1:18.
+- Frontend test suite: 21 passing tests.
+- Backend test suite: 43 passing tests.
+- SAM template validation and build pass.
+- A real end-to-end Vega → API Gateway → Lambda → Bedrock → Vega answer was
+  verified.
+- The local fallback was verified with an unreachable endpoint.
+
+Re-run the release checklist immediately before submission so these counts and
+claims match the submitted commit.
+
+## Media and intellectual property
+
+The demo uses a 78.9-second silent excerpt from _Big Buck Bunny_, copyright ©
+2008 Blender Foundation, under the Creative Commons Attribution 3.0 license.
+The source, license, attribution, and modifications are documented in
+`docs/MEDIA_RIGHTS.md`. The submission video must include the attribution in its
+end card and YouTube/Vimeo description. No third-party music is used.
+
+## Links
+
+- Private repository: https://github.com/dmrvcodes/contextcue-fire-tv
+- Public YouTube/Vimeo demo: `<ADD_PUBLIC_VIDEO_URL_BEFORE_SUBMISSION>`
+- GitHub username: `dmrvcodes`
+
+Keep the private repository, hosted demo media, and deployed test endpoint
+available to judges through the end of the judging period.

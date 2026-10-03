@@ -1,46 +1,122 @@
-# ContextCue test plan
+# ContextCue release test plan
+
+Run this plan against the exact commit submitted to Devpost. Record the commit
+SHA and final package checksum in `DELIVERY_CHECKLIST.md`.
 
 ## Automated gates
 
-- `npm run typecheck` — no TypeScript errors.
-- `npm run lint` — no errors; system-distributed-library notices are expected.
-- `npm test` — timeline boundary and future-entity leakage tests.
-- `cd backend && npm run typecheck && npm test` — domain guard, use case, Bedrock adapter (faked client), request schema and HTTP status mapping.
-- `cd backend && npm run smoke:bedrock` — one real Bedrock call through the production modules.
-- `npm run build:release` — valid Vega manifest and VPKGs for all targets.
+```bash
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm --prefix backend ci
+npm --prefix backend run typecheck
+npm --prefix backend test
+sam validate --lint
+PATH="$PWD/backend/node_modules/.bin:$PATH" sam build
+npm run build:release
+```
 
-## Device matrix
+Acceptance criteria:
 
-| Scenario | Vega Virtual Device | Physical Fire TV |
-|---|---:|---:|
-| Install and launch | Passed | Not required by hackathon; optional |
-| D-pad focus order | Passed manually | Optional |
-| OK/select actions | Passed manually | Optional |
-| Back closes card, then returns home | Passed | Optional |
-| Play/Pause | Passed | Optional |
-| Current-time boundary updates | Passed | Optional |
-| Remote rewind/forward close the card | Passed | Optional |
-| Controls auto-hide during playback, D-pad reveals | Passed | Optional |
-| Back: card → controls → Home | Passed | Optional |
-| Layout at 1280×720 and 1920×1080 | Passed | Optional |
-| Menu toggles developer proof | Passed | Optional |
-| Bedrock response displayed | Passed | Optional |
-| Offline/local fallback | Passed (unreachable API build) + automated | Optional |
-| Captions and system caption styling | Pending | Optional |
+- TypeScript produces no errors.
+- ESLint produces no errors; the two documented Amazon
+  system-distributed-library warnings are acceptable.
+- Frontend tests pass (currently 21).
+- Backend tests pass (currently 43).
+- SAM validates and builds successfully.
+- Vega manifest validation reports zero errors.
+- Release VPKGs are produced for `aarch64`, `armv7`, and `x86_64`.
+- The staged package contains `assets/image/contextcue-icon.png` and
+  `assets/contextcue-demo.vtt`.
+
+## AWS smoke tests
+
+With the project-specific AWS profile and region active:
+
+```bash
+scripts/check-aws-account.sh
+(cd backend && npm run smoke:bedrock)
+```
+
+Then send one valid request to the deployed `/v1/context` endpoint and verify:
+
+- HTTP 200;
+- `x-request-id` response header;
+- `spoilerSafe: true`;
+- expected model identifier and source cue count;
+- corresponding structured Lambda log in CloudWatch;
+- no unexpected throttling, timeout, or error spike.
+
+Do not place credentials or account identifiers in screenshots or submission
+copy.
+
+## Vega Virtual Device matrix
+
+| Scenario                 | Expected result                                      |                                   Status |
+| ------------------------ | ---------------------------------------------------- | ---------------------------------------: |
+| Clean install and launch | Home screen renders with Start demo focused          |                                   Passed |
+| D-pad focus              | Focus moves predictably between visible actions      |                                   Passed |
+| OK/select                | Focused action executes once                         |                                   Passed |
+| Playback                 | H.264 video renders and time advances                |                                   Passed |
+| Play/Pause               | Screen and remote controls stay synchronized         |                                   Passed |
+| Chrome timeout           | Controls hide after 2.5 seconds while playing        |                                   Passed |
+| Chrome reveal            | A remote key reveals controls                        |                                   Passed |
+| Catch me up              | Playback pauses and a boundary-safe recap appears    |                                   Passed |
+| Who's that?              | Only characters introduced by the playhead are named |                                   Passed |
+| Rewind/forward           | Playhead changes and any stale context card closes   |                                   Passed |
+| Back from card           | Card closes without leaving player                   |                                   Passed |
+| Back from controls       | Controls hide                                        |                                   Passed |
+| Back from clean player   | App returns to Home                                  |                                   Passed |
+| Menu                     | Developer proof panel toggles                        |                                   Passed |
+| End of VOD               | `Finished`, 1:18 / 1:18, `Watch again`               |                                   Passed |
+| Watch again              | Same media restarts from 0:00                        | Code-verified; final VVD retest required |
+| 1280×720 layout          | No clipping; focus and text remain readable          |                                   Passed |
+| 1920×1080 layout         | No clipping; safe margins are preserved              |                                   Passed |
+| Real Bedrock answer      | Model answer and evidence display in Vega            |                                   Passed |
+| Unreachable API          | Reviewed local fallback appears                      |                                   Passed |
+| Live stream presentation | `LIVE` semantics; never `Watch again`                |                                  Pending |
+| Closed captions          | Caption selection and system styling                 |                                  Pending |
+| Screen reader            | Labels, order, and announcements                     |                                  Pending |
+
+Physical Fire TV hardware is optional under the hackathon rules because the
+video can demonstrate the app in the Fire TV/Vega simulator.
 
 ## Spoiler adversarial cases
 
-1. Ask at 0 seconds: no later character or event may appear.
-2. Inject a model answer naming a future-only entity: local fallback must replace it.
-3. Ask immediately before and after a character introduction: answer changes only after boundary crossing.
-4. Put future facts in an untrusted cue after the boundary: cue must never enter the request.
-5. Return invalid JSON or time out Bedrock: local answer appears within seven seconds.
+1. Ask at 0:00: no character or event introduced later may appear.
+2. Send cues out of order: the backend must sort eligible cues chronologically
+   before selecting the latest twelve.
+3. Include a cue after the boundary: it must be discarded before prompt
+   construction.
+4. Name a future-only character in the model answer: the guard must replace the
+   answer with the reviewed fallback.
+5. Ask immediately before and after a character introduction: the answer may
+   change only after the boundary crosses that cue.
+6. Return prose, malformed JSON, an empty answer, or an oversized answer: the
+   model candidate must not reach the TV unchanged.
+7. Throttle, deny, or time out Bedrock: the HTTP layer must map the typed error
+   and the Vega app must show its local answer.
+8. Seek while a card is open: the stale card must close because its evidence no
+   longer matches the playhead.
 
-## Release acceptance
+## Video evidence acceptance
 
-- No copyrighted or trademarked submission footage without documented permission.
-- Video, WebVTT and timeline descriptions refer to the same scene and timestamps.
-- Every interactive element has visible focus and an accessibility label.
-- Text remains readable at 10-foot distance and does not cover critical action.
+- Capture the actual release package in Vega Virtual Device.
+- Show the virtual remote briefly to prove D-pad/OK control.
+- Keep the app full-screen for the core interaction.
+- Show Catch me up, Who's that?, rewind boundary behavior, and developer proof.
+- Do not present the live-state code path as a tested live-broadcast integration.
+- Keep all UI and narration in English.
+- Keep the video under three minutes.
+- Include CC BY 3.0 attribution and no unlicensed music or footage.
+
+## Final release acceptance
+
+- Remote `main` SHA matches the locally tested SHA.
+- Private-repository reviewers have current invitations.
+- Public S3 media and API endpoint work without entrant credentials.
 - Demo succeeds from a clean install three consecutive times.
-- Public endpoint is throttled and CloudWatch shows no unexpected traffic/errors.
+- Public YouTube/Vimeo video works while signed out.
+- Repository, video, and AWS test surface remain available through judging.

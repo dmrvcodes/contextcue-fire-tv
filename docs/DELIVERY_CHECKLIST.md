@@ -1,45 +1,128 @@
-# Delivery checklist
+# Submission delivery checklist
 
-## Working product
+Deadline: **October 23, 2026 at 12:00 PM Pacific Time**
+(**22:00 Europe/Kyiv**, before the DST change). Submit earlier than the final
+hour. Keep judging access available through November 20, 2026 at 12:00 PM PT.
 
-- [x] Vega project builds and launches.
-- [x] W3C video playback and current timestamp work in VVD.
-- [x] Remote-first focus UI and ContextCue actions exist.
-- [x] Live API Gateway → Lambda → Bedrock result appears in Vega.
-- [x] Deterministic local fallback and Spoiler Guard exist.
-- [ ] Replace temporary clip with original/licensed 60–90 second story.
-- [ ] Add aligned WebVTT captions/audio descriptions.
-- [x] Add app icon and final brand assets.
-- [ ] Add loading, offline and retry states.
-- [ ] Verify Back behavior and every D-pad/media button.
-- [ ] Run the clean-install demo three times.
+## 1. Eligibility and entry
 
-## Repository
+- [ ] Confirm the entrant is of legal age and eligible under the official rules.
+- [ ] Confirm the intended individual/team identity and authorized representative
+      on Devpost.
+- [ ] Join the hackathon and create/save the Devpost draft.
+- [x] Primary track selected in project documentation: **Fire TV**.
+- [x] Mini challenge selected in project documentation: **AWS Builder**.
+- [x] Open Source mini challenge excluded unless a separate qualifying public
+      contribution is completed during the submission window.
 
-- [x] Source, infrastructure, tests and run instructions included.
-- [x] MIT license included.
-- [ ] Commit and push the release changes to the **private** GitHub repository.
-- [ ] Confirm no credentials/secrets or private user data are committed.
-- [ ] At submission time, invite `chris-trag`, `knmeiss`, `giolaq`,
-  `anishamalde`, `mosesroth`, and `emersonsklar`.
-- [ ] Confirm all invitations are pending/accepted and less than seven days old.
+## 2. Working Fire TV / Vega project
 
-## Devpost
+- [x] Release package builds for `aarch64`, `armv7`, and `x86_64`.
+- [x] Manifest validates with zero errors.
+- [x] Release package installs and launches in Vega Virtual Device.
+- [x] W3C video playback and advancing `currentTime` boundary work in VVD.
+- [x] D-pad, OK/select, Back, Menu, Play/Pause, rewind, and fast-forward tested.
+- [x] Context card and controls verified at 1280×720 and 1920×1080.
+- [x] End state verified: `Finished`, `Watch again`, and 1:18 / 1:18.
+- [x] App icon and build number included in the release package.
+- [x] Vega → API Gateway → Lambda → Bedrock → Vega response verified.
+- [x] Deterministic local fallback and Spoiler Guard verified.
+- [ ] Run the final submitted commit from a clean install three consecutive times.
+- [ ] Record the exact submitted commit SHA and VPKG checksum below.
 
-- [x] Project description draft.
-- [x] AWS integration description.
-- [x] Product feedback draft.
-- [x] Friction log draft for judging bonus.
-- [ ] Record/edit a public English demo under three minutes.
-- [ ] Fill repository and video URLs.
-- [ ] Select Fire TV primary track and AWS Builder mini challenge.
-- [ ] Enter Open Source only after confirming a qualifying public contribution.
-- [ ] Explain exactly what was built during the hackathon window.
-- [ ] Submit before the displayed Devpost deadline; do not rely on the final hour.
+Submitted commit: `<ADD_SHA>`
 
-## Operational safety
+VPKG SHA-256: `<ADD_CHECKSUM>`
 
-- [x] API input length is bounded and stage is throttled.
-- [ ] Add budget alert and inspect CloudWatch after demo recording.
-- [ ] Decide whether to keep or delete the AWS stack after judging.
-- [ ] For production, replace the public demo endpoint with authenticated access.
+## 3. Repository requirements
+
+- [x] Repository URL: https://github.com/dmrvcodes/contextcue-fire-tv
+- [x] Source, infrastructure, tests, assets/configuration, and run instructions
+      are present.
+- [x] MIT license is present, although the submission repository is private.
+- [x] Demo media source, license, attribution, modifications, and rebuild process
+      are documented.
+- [x] No tracked credentials, private keys, or private user data found in the
+      repository audit performed before this checklist update.
+- [ ] Commit and push every release/documentation change to `main`.
+- [ ] Verify the remote commit SHA matches the tested local commit.
+- [ ] Verify the public S3 demo media URLs remain accessible without credentials.
+- [ ] Verify the README clean-install commands work in a fresh checkout.
+
+## 4. Private repository access
+
+Add access when submitting, not weeks in advance; GitHub invitations expire
+after seven days. Keep access active through judging.
+
+- [ ] Invite `testing@devpost.com` if GitHub accepts the address for repository
+      collaboration.
+- [ ] Invite `chris-trag`.
+- [ ] Invite `knmeiss`.
+- [ ] Invite `giolaq`.
+- [ ] Invite `anishamalde`.
+- [ ] Invite `mosesroth`.
+- [ ] Invite `emersonsklar`.
+- [ ] Confirm each invitation is accepted or still pending and less than seven
+      days old at submission time.
+- [ ] Re-send any expired invitation.
+
+## 5. Demonstration video
+
+- [ ] Record the release build running in the Vega Virtual Device.
+- [ ] Show actual remote interaction, not only a mockup or architecture slide.
+- [ ] Keep the final edit under 3:00; target 2:40–2:50.
+- [ ] Use English narration and English on-screen text.
+- [ ] Show the core flow in the first minute: playback → Catch me up → spoiler
+      boundary.
+- [ ] Show Who's that? and the boundary changing after rewind.
+- [ ] Briefly show AWS/developer proof and offline fallback.
+- [ ] Do not claim live broadcast ingestion as demonstrated functionality.
+- [ ] Include Big Buck Bunny CC BY 3.0 attribution in the end card and video
+      description.
+- [ ] Use no copyrighted music or other unlicensed footage.
+- [ ] Upload publicly to YouTube or Vimeo.
+- [ ] Watch the uploaded video while signed out and verify audio, text size, and
+      public visibility.
+- [ ] Add the public URL to Devpost and `docs/SUBMISSION_DRAFT.md`.
+
+## 6. Devpost form
+
+- [x] English project description prepared.
+- [x] Fire TV implementation and simulator evidence described.
+- [x] AWS Builder services and integration described.
+- [x] Product feedback covers every Amazon tool/API/SDK/service used.
+- [x] Feature requests include rationale and priority.
+- [x] Friction logs contain every requested field for the potential 10% bonus.
+- [x] Work built during the hackathon window is explicitly described.
+- [x] Media rights and attribution are documented.
+- [ ] Paste and proofread the final description in Devpost.
+- [ ] Paste Product Feedback and Feature Requests.
+- [ ] Paste all friction log entries.
+- [ ] Select **Fire TV** and **AWS Builder** only.
+- [ ] Add repository and public demo-video URLs.
+- [ ] Verify every submission field and save the draft.
+- [ ] Submit before the deadline and capture the confirmation page/email.
+
+## 7. Operational safety and judging availability
+
+- [x] API input size is bounded.
+- [x] API Gateway stage is throttled.
+- [x] Bedrock call and client request have bounded timeouts.
+- [x] AWS budget alert exists (`monthly-cost-alerts`, USD 100).
+- [ ] Inspect CloudWatch immediately after the final recording for unexpected
+      errors, latency, or traffic.
+- [ ] Confirm the deployed stack and media bucket will remain available through
+      the judging period.
+- [ ] Do not delete the AWS stack or revoke judge access before judging ends.
+- [ ] After judging, decide whether to retain or delete the stack and public
+      media objects.
+
+## 8. Quality improvements that are not eligibility blockers
+
+- [ ] Add user-visible loading, offline, and retry states beyond the automatic
+      local fallback.
+- [ ] Add a real caption track to the W3C player; the current WebVTT file is
+      timeline context data, not demonstrated closed-caption playback.
+- [ ] Run a screen-reader/accessibility pass in addition to labels and focus QA.
+- [ ] Test the live-state presentation path with a known-good live stream before
+      describing it as a shipped feature.

@@ -1,0 +1,45 @@
+# Hackathon requirements matrix
+
+This matrix maps the supplied September 16, 2026 rules update to concrete
+submission evidence. It is an internal compliance aid, not Devpost copy.
+
+| Requirement                                      | Repository evidence                                                        | Demo/form evidence                                |                           Status |
+| ------------------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------- | -------------------------------: |
+| Fire TV theme and priority category fit          | Playhead-aware AI context inside a Vega viewing experience                 | Describe the project as AI-enhanced viewing       |                            Ready |
+| Working Fire TV app on Fire OS or Vega OS        | `manifest.toml`, `src/App.tsx`, release VPKGs                              | Show release build running in Vega Virtual Device |             Ready; video pending |
+| Demo-ready functionality                         | W3C playback, context actions, fallback, tests                             | Show Catch me up, Who's that?, rewind, resume     |             Ready; video pending |
+| Required source, assets, and run instructions    | `README.md`, `src/`, `backend/`, `assets/`, `scripts/`, `template.yaml`    | Private repository URL                            |                            Ready |
+| Public OSS repo or private judge access          | Private `dmrvcodes/contextcue-fire-tv`                                     | Invite Devpost/Amazon reviewers at submission     |              Pending invitations |
+| Demo under three minutes                         | `docs/DEMO_SCRIPT.md` targets 2:45                                         | Public YouTube/Vimeo URL                          |                          Pending |
+| Demo shows intended platform                     | Vega release and VVD test plan                                             | Include emulator and virtual remote footage       |                          Pending |
+| English materials                                | Repository and `docs/` are English                                         | English narration and form copy                   |             Ready; video pending |
+| Text description explains features/functionality | `docs/SUBMISSION_DRAFT.md`                                                 | Paste into Devpost                                |                            Ready |
+| Primary track identified                         | Fire TV in submission copy                                                 | Select Fire TV                                    |              Ready; form pending |
+| AWS Builder integration documented               | `template.yaml`, backend, Product Feedback                                 | Select AWS Builder and paste service explanation  |              Ready; form pending |
+| Product feedback for every tool/API/SDK          | `docs/PRODUCT_FEEDBACK.md`                                                 | Paste into required field                         |                            Ready |
+| What worked / needs work / onboarding / reuse    | Every Product Feedback section                                             | Paste into required field                         |                            Ready |
+| Friction log requested fields                    | `docs/FRICTION_LOG.md`                                                     | Paste entries for bonus consideration             |                            Ready |
+| Existing-project changes disclosed               | Project was created during the event window; git history begins 2026-09-26 | State “created during the hackathon”              |                            Ready |
+| Third-party rights respected                     | `docs/MEDIA_RIGHTS.md`, media config, rebuild script                       | Attribution end card and video description        |             Ready; video pending |
+| Free judge testing through judging               | Public demo endpoint/media; private repo instructions                      | Keep stack/media/access active through Nov. 20    | Pending operational confirmation |
+| Open Source mini-challenge evidence              | No separate qualifying public contribution documented                      | Do not select Open Source                         |                      Not entered |
+
+## Judging criteria coverage
+
+| Criterion           | Evidence to emphasize                                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tech Implementation | Real Vega package; W3C playhead; boundary filtering before Bedrock; deterministic post-model guard; typed backend errors; automated tests; SAM infrastructure |
+| Design              | Three remote-first actions; visible focus; TV-safe margins; short context card; hidden playback chrome; visible Watched / Upcoming boundary                   |
+| Potential Impact    | Interruption recovery, spoiler avoidance, family viewing, language learning, older adults, educational video, integration into existing streaming apps        |
+| Quality of the Idea | AI-enhanced viewing tied to individual playback progress; model knowledge is explicitly bounded and visibly auditable rather than generic Q&A                 |
+
+## Submission-day evidence values
+
+Fill these only after the final clean-install test:
+
+- Git commit: `<ADD_SHA>`
+- VPKG SHA-256: `<ADD_CHECKSUM>`
+- Public video: `<ADD_URL>`
+- Devpost project: `<ADD_URL>`
+- Reviewer invitations checked at: `<ADD_UTC_TIMESTAMP>`
+- AWS endpoint/media checked at: `<ADD_UTC_TIMESTAMP>`
