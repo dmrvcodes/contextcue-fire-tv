@@ -65,11 +65,38 @@ surface, and service requirements were assembled.
 **Would use again:** **Yes.** The accurate playback position is the foundation
 of ContextCue's boundary-aware behavior.
 
+## Strands Agents SDK
+
+**Used for:** the ContextCue Temporal Agent inside the existing TypeScript Lambda.
+The agent selects only request-scoped, read-only temporal tools: a watched
+timeline for **Catch me up** and the latest cue's visible characters for
+**Who's that?**. Each invocation is capped at two turns, 220 generated tokens,
+3,000 total tokens, and 5.5 seconds.
+
+**What worked well:** the TypeScript SDK fits an existing Node.js composition
+root without requiring a separate agent runtime. Zod-based tool definitions make
+the safe data boundary explicit and testable, while `AgentResult` exposes tool
+and token metrics useful for CloudWatch evidence.
+
+**What needs work:** a first-party Lambda example using a low-latency Amazon
+Nova model, two bounded tool turns, external cancellation, and a deterministic
+post-agent policy check would make the production path easier to discover.
+Examples tend to optimize for broad agent capability rather than a strict
+sub-second-to-seconds interaction budget.
+
+**Onboarding:** the core TypeScript API was quick to adopt; understanding how
+model tool-calling, agent turn limits, and AWS streamed-inference permissions
+fit together required reading several sections.
+
+**Would use again:** **Yes.** Strands makes the temporal-data selection visible
+as an agent capability without moving policy enforcement out of application code.
+
 ## Amazon Bedrock Runtime and Amazon Nova Lite
 
-**Used for:** concise `Catch me up` responses grounded only in timeline cues at
-or before the viewer's playhead. The AWS SDK for JavaScript invokes the Bedrock
-Converse API with a six-second total time budget and a structured JSON contract.
+**Used for:** concise **Catch me up** and **Who's that?** responses grounded
+only in data returned by the Temporal Agent's boundary-safe tools. The Strands
+SDK invokes Bedrock ConverseStream with a 5.5-second total agent budget and a
+structured JSON contract.
 
 **What worked well:** the Converse API required little integration code, Nova
 Lite was responsive enough for short TV cards, and the service fit a stateless
@@ -88,8 +115,9 @@ while leaving policy enforcement in testable application code.
 
 ## AWS Lambda
 
-**Used for:** request validation, use-case orchestration, Bedrock invocation,
-post-model spoiler validation, typed error mapping, and structured JSON logs.
+**Used for:** request validation, Temporal Agent orchestration, Bedrock
+invocation, post-model spoiler validation, typed error mapping, and structured
+JSON logs.
 
 **What worked well:** the Node.js 22 runtime and arm64 packaging produced a small
 serverless backend. A client created outside the handler can be reused by warm
@@ -141,8 +169,9 @@ asset.
 
 ## AWS SAM and CloudFormation
 
-**Used for:** defining and deploying API Gateway, Lambda, Bedrock permissions,
-the S3 bucket, bucket policy, parameters, and stack outputs.
+**Used for:** defining and deploying API Gateway, Lambda, Bedrock streaming and
+non-streaming invocation permissions, the S3 bucket, bucket policy, parameters,
+and stack outputs.
 
 **What worked well:** one template reproduced the complete backend and exported
 the endpoint used by the Vega application. `sam validate --lint` and `sam build`

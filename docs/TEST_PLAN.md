@@ -24,7 +24,8 @@ Acceptance criteria:
 - ESLint produces no errors; the two documented Amazon
   system-distributed-library warnings are acceptable.
 - Frontend tests pass (currently 21).
-- Backend tests pass (currently 43).
+- Backend tests pass (currently 51), including Strands tool isolation, mandatory
+  tool-use checks, loop-limit rejection, and error mapping.
 - SAM validates and builds successfully.
 - Vega manifest validation reports zero errors.
 - Release VPKGs are produced for `aarch64`, `armv7`, and `x86_64`.
@@ -96,9 +97,11 @@ video can demonstrate the app in the Fire TV/Vega simulator.
    change only after the boundary crosses that cue.
 6. Return prose, malformed JSON, an empty answer, or an oversized answer: the
    model candidate must not reach the TV unchanged.
-7. Throttle, deny, or time out Bedrock: the HTTP layer must map the typed error
+7. Make the agent skip its action-specific tool or exhaust its two-turn budget:
+   no model text may reach the TV; the reviewed fallback must be used.
+8. Throttle, deny, or time out Bedrock: the HTTP layer must map the typed error
    and the Vega app must show its local answer.
-8. Seek while a card is open: the stale card must close because its evidence no
+9. Seek while a card is open: the stale card must close because its evidence no
    longer matches the playhead.
 
 ## Video evidence acceptance

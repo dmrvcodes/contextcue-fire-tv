@@ -1,0 +1,179 @@
+import {Agent, BedrockModel, ModelThrottledError} from '@strands-agents/sdk';
+import type {ContextGenerator, Logger} from '../application/ports.ts';
+import {
+  createTemporalTools,
+  temporalResponseContract,
+  usedRequiredTemporalTool,
+  type TemporalToolAudit,
+} from '../agent/temporal-tools.ts';
+import {UpstreamError, type UpstreamFailure} from '../domain/context.errors.ts';
+import type {CandidateAnswer, ContextAction, ContextRequest} from '../domain/context.types.ts';
+import {parseCandidate} from './context-prompt.ts';
+
+const AGENT_NAME = 'ContextCue Temporal Agent';
+const MAX_AGENT_TURNS = 2;
+const MAX_AGENT_OUTPUT_TOKENS = 220;
+const MAX_AGENT_TOTAL_TOKENS = 3_000;
+
+type AgentStopReason = 'endTurn' | string;
+
+export interface TemporalAgentCompletion {
+  stopReason: AgentStopReason;
+  text: string;
+  audit: TemporalToolAudit;
+}
+
+export interface ParsedTemporalAgentCompletion {
+  candidate?: CandidateAnswer;
+  rejection?: 'incomplete' | 'required_tool_not_used' | 'invalid_output';
+}
+
+/**
+ * Rejecting an answer without the relevant tool call makes tool use a real
+ * security property instead of a prompt-only convention.
+ */
+export const parseTemporalAgentCompletion = (
+  request: Pick<ContextRequest, 'action'>,
+  completion: TemporalAgentCompletion,
+): ParsedTemporalAgentCompletion => {
+  if (completion.stopReason !== 'endTurn') {
+    return {rejection: 'incomplete'};
+  }
+  if (!usedRequiredTemporalTool(request.action, completion.audit)) {
+    return {rejection: 'required_tool_not_used'};
+  }
+  const candidate = parseCandidate(completion.text);
+  return candidate ? {candidate} : {rejection: 'invalid_output'};
+};
+
+const temporalSystemPrompt = (action: ContextAction) => {
+  const requiredTool = action === 'recap' ? 'get_watched_timeline' : 'get_visible_characters';
+  const answerStyle =
+    action === 'recap'
+      ? 'Write one or two short present-tense sentences: what is happening now and the key prior context.'
+      : 'Name every character returned by the tool. Use each approved description when it is available; write one short sentence per character.';
+  return `You are ${AGENT_NAME}, a spoiler-safe TV assistant.
+
+You have no factual knowledge about this programme. The request-scoped temporal tools are the only factual source. Before answering, you MUST call ${requiredTool}. Do not call external tools, infer unseen events, make predictions, or name a character that is not returned by the tool.
+
+${answerStyle}
+
+After reading the tool result, return strict JSON only:
+{"answer":"...","confidence":"high|medium|low"}
+
+The answer must be concise, factual, and suitable for a TV card. Do not repeat the viewer's question. The application applies an independent deterministic Spoiler Guard after you finish.`;
+};
+
+const agentInput = (request: ContextRequest) =>
+  JSON.stringify({
+    task: request.action === 'recap' ? 'Catch the viewer up without spoilers.' : "Identify who is on screen.",
+    ...temporalResponseContract(request.action),
+  });
+
+const errorChain = (error: unknown): Error[] => {
+  const errors: Error[] = [];
+  let current = error;
+  while (current instanceof Error && !errors.includes(current)) {
+    errors.push(current);
+    current = 'cause' in current ? current.cause : undefined;
+  }
+  return errors;
+};
+
+/** Normalizes both Strands SDK errors and their wrapped AWS SDK causes. */
+export const toTemporalAgentUpstreamError = (error: unknown): UpstreamError => {
+  if (error instanceof ModelThrottledError) {
+    return new UpstreamError('throttled', error);
+  }
+  const names = errorChain(error).map(item => item.name);
+  const failure: UpstreamFailure = names.some(name =>
+    ['ThrottlingException', 'ServiceQuotaExceededException', 'TooManyRequestsException'].includes(name),
+  )
+    ? 'throttled'
+    : names.some(name => ['AbortError', 'TimeoutError', 'ModelTimeoutException'].includes(name))
+      ? 'timeout'
+      : 'unavailable';
+  return new UpstreamError(failure, error);
+};
+
+export const createStrandsTemporalAgent = ({
+  modelId,
+  timeoutMs,
+  region,
+  logger,
+}: {
+  modelId: string;
+  /** Total agent budget, kept below the Vega client's own request timeout. */
+  timeoutMs: number;
+  region?: string;
+  logger: Logger;
+}): ContextGenerator => ({
+  modelId,
+  async generate(request) {
+    const {tools, audit} = createTemporalTools(request);
+    // Register exactly one capability per action. Besides reducing token spend,
+    // this prevents an otherwise valid recap from spending its second turn on an
+    // irrelevant character lookup and exhausting the response budget.
+    const actionTools = request.action === 'recap' ? [tools[0]] : [tools[1]];
+    // An Agent owns conversation state and cannot be invoked concurrently. Creating one
+    // per request prevents warm Lambda containers from sharing viewer context.
+    const agent = new Agent({
+      name: AGENT_NAME,
+      model: new BedrockModel({
+        modelId,
+        ...(region ? {region} : {}),
+        // Two model calls are possible (tool selection then final answer). Keeping
+        // each at 110 makes the 220-token invocation ceiling deterministic.
+        maxTokens: 110,
+        temperature: 0.1,
+        topP: 0.8,
+        requestTimeout: timeoutMs,
+      }),
+      tools: actionTools,
+      systemPrompt: temporalSystemPrompt(request.action),
+      toolExecutor: 'sequential',
+      // Bedrock errors are mapped to the existing HTTP contract; automatic retries
+      // would exceed the small TV interaction budget and make spend unpredictable.
+      retryStrategy: null,
+      printer: false,
+    });
+
+    let result;
+    try {
+      result = await agent.invoke(agentInput(request), {
+        cancelSignal: AbortSignal.timeout(timeoutMs),
+        limits: {
+          turns: MAX_AGENT_TURNS,
+          outputTokens: MAX_AGENT_OUTPUT_TOKENS,
+          totalTokens: MAX_AGENT_TOTAL_TOKENS,
+        },
+      });
+    } catch (error) {
+      throw toTemporalAgentUpstreamError(error);
+    }
+
+    const completion: TemporalAgentCompletion = {
+      stopReason: result.stopReason,
+      text: result.toString(),
+      audit,
+    };
+    const parsed = parseTemporalAgentCompletion(request, completion);
+    const invocation = result.metrics?.latestAgentInvocation;
+    const fields = {
+      action: request.action,
+      stopReason: result.stopReason,
+      watchedTimelineReads: audit.watchedTimelineReads,
+      visibleCharacterReads: audit.visibleCharacterReads,
+      cycles: invocation?.cycles.length,
+      inputTokens: invocation?.usage.inputTokens,
+      outputTokens: invocation?.usage.outputTokens,
+      totalTokens: invocation?.usage.totalTokens,
+    };
+    if (!parsed.candidate) {
+      logger.warn('temporal_agent_answer_rejected', {...fields, rejection: parsed.rejection});
+      return undefined;
+    }
+    logger.info('temporal_agent_answer_generated', fields);
+    return parsed.candidate;
+  },
+});

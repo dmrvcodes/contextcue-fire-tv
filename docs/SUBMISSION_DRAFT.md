@@ -45,15 +45,17 @@ The submitted demo is a Vega OS application built with React Native for Vega and
 the Amazon W3C Media Player. The player supplies the exact `currentTime`. The
 app selects only timeline cues whose start time is at or before that boundary.
 
-For **Catch me up**, the Vega app sends the boundary-safe cues through Amazon
-API Gateway to an AWS Lambda function. Lambda validates and bounds the request,
-then invokes Amazon Nova Lite through Amazon Bedrock. The model returns a small
-structured response. A deterministic Spoiler Guard rejects empty, oversized, or
-future-leaking answers and replaces them with a reviewed local answer.
+For both **Catch me up** and **Who's that?**, the Vega app sends only
+boundary-safe cues through Amazon API Gateway to AWS Lambda. Lambda runs the
+**ContextCue Temporal Agent**, built with the Strands Agents SDK and Amazon Nova
+Lite on Amazon Bedrock. The agent must call a request-scoped tool before it can
+answer: `get_watched_timeline` for recaps or `get_visible_characters` for
+identification. Neither tool can return future cues or unseen characters.
 
-For **Who's that?**, the app uses a local character catalog filtered to people
-already introduced by the current playhead. This avoids an unnecessary network
-round trip for a deterministic lookup.
+The model returns a small structured response. An independent deterministic
+Spoiler Guard rejects any response that skipped its required tool, is empty,
+oversized, or leaks a future/on-screen-invalid character, then replaces it with
+a reviewed local answer.
 
 If AWS or the network is unavailable, the same TV flow returns a reviewed local
 fallback. The viewer is never left without an answer and the spoiler boundary
@@ -65,7 +67,7 @@ does not depend on the model following a prompt.
 - Real W3C video playback, Play/Pause, rewind, fast-forward, and playhead-aware
   context.
 - **Catch me up** recap generated from already-watched scenes only.
-- **Who's that?** identification limited to characters already introduced.
+- **Who's that?** identification grounded in the latest visible cue only.
 - Two-layer spoiler protection: pre-model context filtering and post-model
   deterministic validation.
 - Watched / Upcoming visualization showing the active spoiler boundary.
@@ -83,15 +85,20 @@ ContextCue uses AWS as a bounded inference pipeline, not as a generic chatbot:
 2. **AWS Lambda** validates and truncates the request, constructs the
    playhead-specific use case, applies typed error mapping, and records
    structured request logs.
-3. **Amazon Bedrock Runtime** invokes **Amazon Nova Lite** with only the eligible
-   timeline cues and an explicit structured-output contract.
-4. The Lambda-side **Spoiler Guard** validates the model answer before it can be
-   returned to the TV.
-5. **Amazon S3** hosts the two allow-listed demo media objects used by the Vega
+3. **Strands Agents SDK** runs the ContextCue Temporal Agent inside the Lambda
+   process. It selects from two read-only request-scoped tools and has a bounded
+   two-turn, token-limited agent loop.
+4. **Amazon Bedrock Runtime** invokes **Amazon Nova Lite** through Strands. The
+   agent receives no raw future timeline data; its tool results are the only
+   factual source.
+5. The Lambda-side **Spoiler Guard** validates the model answer and required
+   tool usage before it can be returned to the TV.
+6. **Amazon S3** hosts the two allow-listed demo media objects used by the Vega
    player; bucket listing is disabled.
-6. **Amazon CloudWatch Logs** receives one structured JSON record per request,
-   including request ID, action, boundary, guard outcome, and latency.
-7. **AWS SAM / CloudFormation** defines and deploys the complete reproducible
+7. **Amazon CloudWatch Logs** receives one structured JSON record per request,
+   including request ID, action, boundary, agent tool counts, token usage, guard
+   outcome, and latency.
+8. **AWS SAM / CloudFormation** defines and deploys the complete reproducible
    backend.
 
 The application also has a client-side safety check and local fallback, so a
@@ -137,7 +144,7 @@ testable knowledge boundary tied to the viewer's actual progress.
 
 ContextCue was created during the 2026 hackathon submission window. The work
 includes the Vega application, W3C player integration, remote-first TV UI,
-timeline data model, Spoiler Guard, Bedrock integration, Lambda/API Gateway/S3
+timeline data model, Spoiler Guard, Strands temporal agent, Bedrock integration, Lambda/API Gateway/S3
 infrastructure, deployment scripts, tests, release packaging, product feedback,
 and submission documentation.
 
@@ -149,7 +156,7 @@ and submission documentation.
   exercised in the simulator.
 - End-of-video state displays `Finished` and `Watch again` at 1:18 / 1:18.
 - Frontend test suite: 21 passing tests.
-- Backend test suite: 43 passing tests.
+- Backend test suite: 51 passing tests.
 - SAM template validation and build pass.
 - A real end-to-end Vega → API Gateway → Lambda → Bedrock → Vega answer was
   verified.

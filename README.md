@@ -24,20 +24,22 @@ fully operable with a standard remote.
 ## Hackathon tracks
 
 - Primary: **Fire TV** — React Native for Vega OS, W3C Media Player, Vega Virtual Device.
-- Mini challenge: **AWS Builder** — API Gateway, AWS Lambda, and Amazon Bedrock
-  (Amazon Nova Lite) are used by the live product flow.
-- Possible mini challenge: **Open Source** — this repository is MIT licensed.
+- Mini challenge: **AWS Builder** — API Gateway, AWS Lambda, the Strands Agents
+  SDK, and Amazon Bedrock (Amazon Nova Lite) are used by the live product flow.
+- Open Source mini challenge: **not claimed** without a separate qualifying
+  public contribution made during the event window.
 
 ## Architecture
 
 ```text
 Vega W3C VideoPlayer
   └─ currentTime + prior timeline cues
-       ├─ Who's that? → character catalog (seen characters only)
-       └─ Catch me up
+       └─ Catch me up / Who's that?
             └─ API Gateway (rate limited)
                  └─ Lambda (TypeScript): schema validation
-                      └─ GenerateContextCue
+                      └─ ContextCue Temporal Agent (Strands SDK)
+                           ├─ get_watched_timeline (recap only)
+                           ├─ get_visible_characters (latest cue only)
                            ├─ Amazon Bedrock / Nova Lite
                            └─ deterministic Spoiler Guard
                                 └─ TV context card + Watched/Upcoming bar
@@ -89,7 +91,8 @@ is a plain function that is tested in isolation.
 backend/src/
 ├── domain/            contracts, typed errors, Spoiler Guard
 ├── application/       GenerateContextCue use case + ports (generator, logger)
-├── infrastructure/    Bedrock adapter, prompt, JSON logger
+├── agent/             Strands temporal tools: watched timeline and visible characters
+├── infrastructure/    Strands/Bedrock adapter, prompt, JSON logger
 ├── http/              request schema, responses and status codes, handler
 └── composition-root.ts  wires the above; the Lambda entry point
 ```
@@ -117,7 +120,7 @@ cd backend
 npm install
 npm run typecheck
 npm test
-AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run smoke:bedrock   # real Bedrock call
+AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run smoke:bedrock   # real Strands + Bedrock call
 ```
 
 Deploy (AWS SAM; esbuild bundles the handler and the AWS SDK into one minified
@@ -141,9 +144,11 @@ deployment would add authentication (API keys or IAM) and name its origins.
 
 The protection has two independent layers:
 
-1. Only cues whose start time is at or before `currentTime` are sent to Bedrock,
-   together with notes for characters already seen.
-2. The returned text is rejected if it names an entity introduced only after
+1. The Strands agent receives no programme facts in its prompt. It must read an
+   action-specific, request-scoped tool: the watched timeline for a recap or
+   characters visible in the latest cue for identification. Those tools never
+   expose cues or names after `currentTime`.
+2. The returned text is rejected if the required tool was not used, if it names an entity introduced only after
    that boundary, is too long for the TV card, or (for "Who's that?") names
    someone who is not on screen. The reviewed answer for that moment is shown
    instead.

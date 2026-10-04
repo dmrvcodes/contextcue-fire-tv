@@ -10,11 +10,15 @@ describe('requestContextCue', () => {
     global.fetch = realFetch;
   });
 
-  it("answers Who's that? from the catalog without calling the API", async () => {
-    global.fetch = jest.fn();
+  it("sends Who's that? to the temporal agent with only already-visible characters", async () => {
+    const fetchMock = respond({answer: 'Bunny is a big, gentle rabbit.', spoilerSafe: true});
+    global.fetch = fetchMock;
     const result = await requestContextCue('who', 50);
-    expect(global.fetch).not.toHaveBeenCalled();
-    expect(result.answer).toBe(createContextResponse('who', 50).answer);
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.action).toBe('who');
+    expect(Object.keys(body.characters)).toEqual(['Bunny', 'Frank', 'Rinky', 'Gimera']);
+    expect(body.futureOnlyEntities).toEqual([]);
+    expect(result.evidence).toMatch(/^ContextCue Temporal Agent/);
   });
 
   it('sends only cues and characters seen before the boundary', async () => {
@@ -26,11 +30,11 @@ describe('requestContextCue', () => {
     expect(Object.keys(body.characters)).toEqual(['Bunny']);
   });
 
-  it('uses the Bedrock answer when it passes the guard', async () => {
+  it('uses the Temporal Agent answer when it passes the guard', async () => {
     global.fetch = respond({answer: 'Bunny is out.', spoilerSafe: true, model: 'nova'});
     const result = await requestContextCue('recap', 20);
     expect(result.answer).toBe('Bunny is out.');
-    expect(result.evidence).toMatch(/^Amazon Bedrock/);
+    expect(result.evidence).toMatch(/^ContextCue Temporal Agent/);
   });
 
   it('falls back on-device when the API is unreachable', async () => {

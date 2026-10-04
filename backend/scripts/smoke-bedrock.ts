@@ -1,12 +1,11 @@
-// Calls the real model through the production adapter and guard at 0:54 of the demo.
+// Calls the real model through the production Strands agent and Spoiler Guard at 0:54.
 // Usage: AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run smoke:bedrock
-import {BedrockRuntimeClient} from '@aws-sdk/client-bedrock-runtime';
 import {readFileSync} from 'node:fs';
 import {createGenerateContextCue} from '../src/application/generate-context-cue.ts';
 import type {ContextAction, TimelineCue} from '../src/domain/context.types.ts';
 import {parseContextRequest} from '../src/http/context-request.schema.ts';
-import {createBedrockContextGenerator} from '../src/infrastructure/bedrock-context-generator.ts';
 import {createJsonLogger} from '../src/infrastructure/json-logger.ts';
+import {createStrandsTemporalAgent} from '../src/infrastructure/strands-temporal-agent.ts';
 
 const demo = JSON.parse(
   readFileSync(new URL('../../src/media/demoPackage.json', import.meta.url), 'utf8'),
@@ -28,11 +27,11 @@ const request = parseContextRequest({
 });
 
 const modelId = process.env.MODEL_ID ?? 'amazon.nova-lite-v1:0';
-const generator = createBedrockContextGenerator({
-  client: new BedrockRuntimeClient({region: process.env.AWS_REGION ?? 'us-east-1'}),
+const generator = createStrandsTemporalAgent({
   modelId,
-  timeoutMs: 6000,
-  logger: createJsonLogger({script: 'smoke-bedrock'}),
+  timeoutMs: 5500,
+  region: process.env.AWS_REGION ?? 'us-east-1',
+  logger: createJsonLogger({script: 'smoke-temporal-agent'}),
 });
 
 const result = await createGenerateContextCue({generator})(request);

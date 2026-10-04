@@ -28,7 +28,7 @@ submission evidence. It is an internal compliance aid, not Devpost copy.
 
 | Criterion           | Evidence to emphasize                                                                                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tech Implementation | Real Vega package; W3C playhead; boundary filtering before Bedrock; deterministic post-model guard; typed backend errors; automated tests; SAM infrastructure |
+| Tech Implementation | Real Vega package; W3C playhead; boundary filtering; Strands temporal agent with mandatory read-only tools; deterministic post-model guard; typed backend errors; automated tests; SAM infrastructure |
 | Design              | Three remote-first actions; visible focus; TV-safe margins; short context card; hidden playback chrome; visible Watched / Upcoming boundary                   |
 | Potential Impact    | Interruption recovery, spoiler avoidance, family viewing, language learning, older adults, educational video, integration into existing streaming apps        |
 | Quality of the Idea | AI-enhanced viewing tied to individual playback progress; model knowledge is explicitly bounded and visibly auditable rather than generic Q&A                 |

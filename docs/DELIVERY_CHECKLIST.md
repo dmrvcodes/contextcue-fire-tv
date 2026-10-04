@@ -25,7 +25,8 @@ hour. Keep judging access available through November 20, 2026 at 12:00 PM PT.
 - [x] Context card and controls verified at 1280×720 and 1920×1080.
 - [x] End state verified: `Finished`, `Watch again`, and 1:18 / 1:18.
 - [x] App icon and build number included in the release package.
-- [x] Vega → API Gateway → Lambda → Bedrock → Vega response verified.
+- [ ] Re-run Vega → API Gateway → Lambda → Strands → Bedrock → Vega after this
+      agent deployment and record the evidence in the demo.
 - [x] Deterministic local fallback and Spoiler Guard verified.
 - [ ] Run the final submitted commit from a clean install three consecutive times.
 - [ ] Record the exact submitted commit SHA and VPKG checksum below.
@@ -107,7 +108,7 @@ after seven days. Keep access active through judging.
 
 - [x] API input size is bounded.
 - [x] API Gateway stage is throttled.
-- [x] Bedrock call and client request have bounded timeouts.
+- [x] Strands agent, Bedrock call, and client request have bounded timeouts.
 - [x] AWS budget alert exists (`monthly-cost-alerts`, USD 100).
 - [ ] Inspect CloudWatch immediately after the final recording for unexpected
       errors, latency, or traffic.

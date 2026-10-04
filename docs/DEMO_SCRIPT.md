@@ -61,10 +61,10 @@ who have not appeared yet can no longer be named.”
 **Video:** Brief architecture graphic or repository diagram, followed by the
 Menu developer-proof panel in the app.
 
-**Narration:** “For catch-up, API Gateway sends a bounded request to Lambda.
-Lambda invokes Amazon Nova Lite through Bedrock, validates the structured
-answer, and applies a deterministic Spoiler Guard. S3 hosts only the allow-listed
-demo media objects, and SAM deploys the stack.”
+**Narration:** “For each question, API Gateway sends only prior scenes to Lambda.
+The ContextCue Temporal Agent uses Strands to read either the watched timeline
+or people visible now, then calls Nova Lite through Bedrock. A deterministic
+Spoiler Guard validates tool use and the answer before it reaches the TV.”
 
 ### 1:55–2:15 — Failure safety
 

@@ -49,13 +49,19 @@ Resources:
         Variables:
           MODEL_ID: !Ref ModelId
           # Below the Vega app's 7 s request timeout, retries included.
-          BEDROCK_TIMEOUT_MS: '6000'
+          # The Strands agent may make one tool call and one answer call. Keep its
+          # total budget below the Vega client's 7 s request timeout.
+          TEMPORAL_AGENT_TIMEOUT_MS: '5500'
           NODE_OPTIONS: --enable-source-maps
       Policies:
         - Statement:
             - Effect: Allow
-              Action: bedrock:InvokeModel
-              Resource: '*'
+              # Strands uses the Bedrock ConverseStream API for tool calls.
+              # No data-plane access beyond the configured Bedrock model is added.
+              Action:
+                - bedrock:InvokeModel
+                - bedrock:InvokeModelWithResponseStream
+              Resource: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}
       Events:
         Context:
           Type: Api

@@ -1,0 +1,86 @@
+import {tool} from '@strands-agents/sdk';
+import {z} from 'zod';
+import {MAX_WORDS} from '../domain/spoiler-guard.ts';
+import type {ContextAction, ContextRequest, TimelineCue} from '../domain/context.types.ts';
+
+/** Tool names are part of the agent's policy contract and are asserted after every invocation. */
+export const TEMPORAL_TOOL_NAMES = {
+  watchedTimeline: 'get_watched_timeline',
+  visibleCharacters: 'get_visible_characters',
+} as const;
+
+export interface TemporalToolAudit {
+  watchedTimelineReads: number;
+  visibleCharacterReads: number;
+}
+
+const noArguments = z.object({}).strict();
+
+const toWatchedCue = ({start, end, text, recap, entities}: TimelineCue) => ({
+  start,
+  end,
+  text,
+  ...(recap ? {recap} : {}),
+  entities,
+});
+
+const requiredReadFor = (action: ContextAction) =>
+  action === 'recap' ? 'watchedTimelineReads' : 'visibleCharacterReads';
+
+/**
+ * Creates request-scoped, read-only tools. The agent never receives raw future
+ * timeline data, character notes for unseen people, or a way to fetch them.
+ */
+export const createTemporalTools = (request: ContextRequest) => {
+  const audit: TemporalToolAudit = {watchedTimelineReads: 0, visibleCharacterReads: 0};
+  // The HTTP schema has already removed future cues. Keep this local guard as a
+  // second boundary in case another caller constructs a ContextRequest directly.
+  const watchedCues = request.cues.filter(cue => cue.start <= request.boundary);
+  const latestCue = watchedCues.at(-1);
+
+  const watchedTimeline = tool({
+    name: TEMPORAL_TOOL_NAMES.watchedTimeline,
+    description:
+      'Read the reviewed timeline through the viewer playback boundary. Use this before writing a catch-up answer.',
+    inputSchema: noArguments,
+    callback: () => {
+      audit.watchedTimelineReads += 1;
+      return {
+        playbackBoundarySeconds: request.boundary,
+        cues: watchedCues.map(toWatchedCue),
+        reviewedStorySoFar: latestCue?.recap ?? null,
+      };
+    },
+  });
+
+  const visibleCharacters = tool({
+    name: TEMPORAL_TOOL_NAMES.visibleCharacters,
+    description:
+      'Read only the characters visible in the latest watched cue and their already-approved descriptions. Use this before answering who is on screen.',
+    inputSchema: noArguments,
+    callback: () => {
+      audit.visibleCharacterReads += 1;
+      const visible = latestCue?.entities ?? [];
+      return {
+        playbackBoundarySeconds: request.boundary,
+        latestCue: latestCue ? {start: latestCue.start, end: latestCue.end, text: latestCue.text} : null,
+        characters: visible.map(name => ({
+          name,
+          description: request.characters[name] ?? 'is on screen.',
+        })),
+      };
+    },
+  });
+
+  return {tools: [watchedTimeline, visibleCharacters], audit};
+};
+
+/** The response is invalid when the model did not read the relevant safe source. */
+export const usedRequiredTemporalTool = (action: ContextAction, audit: TemporalToolAudit) =>
+  audit[requiredReadFor(action)] > 0;
+
+export const temporalResponseContract = (action: ContextAction) => ({
+  action,
+  maxWords: MAX_WORDS[action],
+  responseSchema: {answer: 'string', confidence: 'high | medium | low'},
+});

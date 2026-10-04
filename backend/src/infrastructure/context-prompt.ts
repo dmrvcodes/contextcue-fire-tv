@@ -52,21 +52,70 @@ ${latest?.recap ?? 'none yet'}`;
 const isConfidence = (value: unknown): value is Confidence =>
   CONFIDENCE_LEVELS.includes(value as Confidence);
 
+/**
+ * Some models prepend an internal reasoning tag despite the JSON-only contract.
+ * Collect complete JSON objects without interpreting any surrounding prose; the
+ * latest object is the final answer emitted after a tool result.
+ */
+const jsonObjectsIn = (value: string): string[] => {
+  const objects: string[] = [];
+  let start = -1;
+  let depth = 0;
+  let quoted = false;
+  let escaped = false;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    if (start === -1) {
+      if (char === '{') {
+        start = index;
+        depth = 1;
+      }
+      continue;
+    }
+    if (quoted) {
+      if (escaped) {
+        escaped = false;
+      } else if (char === '\\') {
+        escaped = true;
+      } else if (char === '"') {
+        quoted = false;
+      }
+      continue;
+    }
+    if (char === '"') {
+      quoted = true;
+    } else if (char === '{') {
+      depth += 1;
+    } else if (char === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        objects.push(value.slice(start, index + 1));
+        start = -1;
+      }
+    }
+  }
+  return objects;
+};
+
 /** Reads the model's JSON reply; `undefined` when it is not the agreed shape. */
 export const parseCandidate = (text: string): CandidateAnswer | undefined => {
   const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(cleaned);
-  } catch {
-    return undefined;
+  const candidates = [cleaned, ...jsonObjectsIn(cleaned).reverse()];
+  for (const value of candidates) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      continue;
+    }
+    if (typeof parsed !== 'object' || parsed === null) {
+      continue;
+    }
+    const {answer, confidence} = parsed as Record<string, unknown>;
+    if (typeof answer !== 'string') {
+      continue;
+    }
+    return isConfidence(confidence) ? {answer, confidence} : {answer};
   }
-  if (typeof parsed !== 'object' || parsed === null) {
-    return undefined;
-  }
-  const {answer, confidence} = parsed as Record<string, unknown>;
-  if (typeof answer !== 'string') {
-    return undefined;
-  }
-  return isConfidence(confidence) ? {answer, confidence} : {answer};
+  return undefined;
 };

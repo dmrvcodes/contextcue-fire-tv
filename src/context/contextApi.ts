@@ -22,14 +22,6 @@ export const requestContextCue = async (
   boundary: number,
 ): Promise<ContextResponse> => {
   const local = createContextResponse(action, boundary);
-  // "Who's that?" is a factual lookup: the character catalog filtered to the
-  // boundary is always correct, so it never needs a model.
-  if (action === 'who') {
-    return {
-      ...local,
-      evidence: 'Character catalog · only characters seen so far',
-    };
-  }
   const visible = cuesAtBoundary(boundary);
   const introduced = new Set(visible.flatMap(({cue}) => cue.entities));
   const controller = new AbortController();
@@ -66,8 +58,8 @@ export const requestContextCue = async (
       answer: data.answer,
       evidence:
         data.confidence === 'fallback'
-          ? `Amazon Bedrock answer replaced by the Spoiler Guard · ${data.sourceCueCount ?? visible.length} scenes sent`
-          : `Amazon Bedrock · ${data.model || 'Nova'} · ${data.sourceCueCount ?? visible.length} scenes sent · ${data.confidence || 'verified'} confidence`,
+          ? `Temporal Agent answer replaced by the Spoiler Guard · ${data.sourceCueCount ?? visible.length} scenes sent`
+          : `ContextCue Temporal Agent · Amazon Bedrock / ${data.model || 'Nova'} · ${data.sourceCueCount ?? visible.length} scenes sent · ${data.confidence || 'verified'} confidence`,
     };
   } catch {
     return local;

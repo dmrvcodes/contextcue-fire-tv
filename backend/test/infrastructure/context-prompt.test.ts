@@ -31,6 +31,15 @@ describe('parseCandidate', () => {
     });
   });
 
+  it('reads the final JSON object after a model reasoning tag', () => {
+    assert.deepEqual(
+      parseCandidate(
+        '<thinking>Use the watched timeline only.</thinking>\n{"answer":"Bunny is awake.","confidence":"high"}',
+      ),
+      {answer: 'Bunny is awake.', confidence: 'high'},
+    );
+  });
+
   it('drops a confidence outside the agreed levels', () => {
     assert.deepEqual(parseCandidate('{"answer":"Safe","confidence":"certain"}'), {answer: 'Safe'});
   });
