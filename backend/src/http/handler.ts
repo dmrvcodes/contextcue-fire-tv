@@ -46,6 +46,8 @@ export const createHandler =
         modelInvoked: cue.modelInvoked,
         confidence: cue.confidence,
         rejectedBecause: cue.rejectedBecause,
+        preferenceSource: cue.recapPreference?.source,
+        preferencePersisted: cue.recapPreference?.persisted,
         latencyMs: Date.now() - startedAt,
       });
       return jsonResponse(
@@ -57,6 +59,13 @@ export const createHandler =
           boundary: cue.boundary,
           sourceCueCount: cue.sourceCueCount,
           model: modelId,
+          ...(cue.recapPreference
+            ? {
+                recapPreference: cue.recapPreference.preference,
+                preferenceSource: cue.recapPreference.source,
+                preferencePersisted: cue.recapPreference.persisted,
+              }
+            : {}),
           requestId,
         },
         requestId,

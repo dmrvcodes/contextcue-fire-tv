@@ -8,6 +8,13 @@ import {
 } from './contextEngine';
 import {CONTEXT_API_URL} from '../config/environment';
 import {characters} from '../media/demoMedia';
+import {
+  applyRecapFeedback,
+  isViewerRecapPreference,
+  type PreferenceSource,
+  type RecapFeedback,
+  type ViewerSession,
+} from './viewerPreferences';
 
 interface ApiResponse {
   answer?: string;
@@ -15,13 +22,23 @@ interface ApiResponse {
   spoilerSafe?: boolean;
   sourceCueCount?: number;
   model?: string;
+  recapPreference?: unknown;
+  preferenceSource?: unknown;
+  preferencePersisted?: unknown;
 }
+
+const isPreferenceSource = (value: unknown): value is PreferenceSource =>
+  value === 'default' || value === 'memory' || value === 'feedback';
 
 export const requestContextCue = async (
   action: ContextAction,
   boundary: number,
+  viewer?: ViewerSession,
+  recapFeedback?: RecapFeedback,
 ): Promise<ContextResponse> => {
-  const local = createContextResponse(action, boundary);
+  const localPreference =
+    action === 'recap' && recapFeedback ? applyRecapFeedback(undefined, recapFeedback) : undefined;
+  const local = createContextResponse(action, boundary, localPreference);
   const visible = cuesAtBoundary(boundary);
   const introduced = new Set(visible.flatMap(({cue}) => cue.entities));
   const controller = new AbortController();
@@ -40,6 +57,8 @@ export const requestContextCue = async (
           Object.entries(characters).filter(([name]) => introduced.has(name)),
         ),
         futureOnlyEntities: futureOnlyEntities(boundary),
+        ...(viewer ? {viewer} : {}),
+        ...(recapFeedback ? {recapFeedback} : {}),
       }),
     });
     if (!response.ok) {
@@ -53,13 +72,34 @@ export const requestContextCue = async (
     ) {
       return local;
     }
+    const recapPreference = isViewerRecapPreference(data.recapPreference)
+      ? data.recapPreference
+      : local.recapPreference;
+    const preferenceSource = isPreferenceSource(data.preferenceSource)
+      ? data.preferenceSource
+      : recapFeedback
+        ? 'feedback'
+        : undefined;
+    const preferencePersisted = typeof data.preferencePersisted === 'boolean'
+      ? data.preferencePersisted
+      : undefined;
+    const evidence = [
+      data.confidence === 'fallback'
+        ? `Temporal Agent answer replaced by the Spoiler Guard · ${data.sourceCueCount ?? visible.length} scenes sent`
+        : `ContextCue Temporal Agent · Amazon Bedrock / ${data.model || 'Nova'} · ${data.sourceCueCount ?? visible.length} scenes sent · ${data.confidence || 'verified'} confidence`,
+      recapPreference && preferenceSource
+        ? `AgentCore Memory · ${preferencePersisted === false ? 'preference applied for this recap' : 'viewer style applied'}`
+        : undefined,
+    ]
+      .filter((part): part is string => part !== undefined)
+      .join(' · ');
     return {
       ...local,
       answer: data.answer,
-      evidence:
-        data.confidence === 'fallback'
-          ? `Temporal Agent answer replaced by the Spoiler Guard · ${data.sourceCueCount ?? visible.length} scenes sent`
-          : `ContextCue Temporal Agent · Amazon Bedrock / ${data.model || 'Nova'} · ${data.sourceCueCount ?? visible.length} scenes sent · ${data.confidence || 'verified'} confidence`,
+      evidence,
+      ...(recapPreference ? {recapPreference} : {}),
+      ...(preferenceSource ? {preferenceSource} : {}),
+      ...(preferencePersisted === undefined ? {} : {preferencePersisted}),
     };
   } catch {
     return local;

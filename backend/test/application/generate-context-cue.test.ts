@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 import {createGenerateContextCue} from '../../src/application/generate-context-cue.ts';
 import type {ContextGenerator} from '../../src/application/ports.ts';
+import type {ViewerPreferenceStore} from '../../src/application/ports.ts';
 import {UpstreamError} from '../../src/domain/context.errors.ts';
-import type {CandidateAnswer} from '../../src/domain/context.types.ts';
+import type {CandidateAnswer, ContextRequest} from '../../src/domain/context.types.ts';
 import {bunnyRequest} from '../fixtures.ts';
 
 const generatorReturning = (candidate: CandidateAnswer | undefined): ContextGenerator & {calls: number} => {
@@ -58,5 +59,69 @@ describe('GenerateContextCue', () => {
       },
     });
     await assert.rejects(generate(bunnyRequest()), UpstreamError);
+  });
+
+  it('uses a remembered style without making it a source of programme facts', async () => {
+    let generatedRequest: ContextRequest | undefined;
+    const preferenceStore: ViewerPreferenceStore = {
+      async read() {
+        return {recapDepth: 'detailed', languageComplexity: 'simple'};
+      },
+      async write() {
+        return true;
+      },
+    };
+    const generate = createGenerateContextCue({
+      preferenceStore,
+      generator: {
+        modelId: 'test-model',
+        async generate(request) {
+          generatedRequest = request;
+          return {answer: 'Bunny is awake.', confidence: 'high'};
+        },
+      },
+    });
+
+    const result = await generate(bunnyRequest({viewer: {actorId: 'viewer-a', sessionId: 'session-a'}}));
+    assert.deepEqual(generatedRequest?.recapPreference, {recapDepth: 'detailed', languageComplexity: 'simple'});
+    assert.deepEqual(result.recapPreference, {
+      preference: {recapDepth: 'detailed', languageComplexity: 'simple'},
+      source: 'memory',
+    });
+  });
+
+  it('writes only an explicit feedback choice and still returns a recap if memory fails', async () => {
+    let generatedRequest: ContextRequest | undefined;
+    const preferenceStore: ViewerPreferenceStore = {
+      async read() {
+        throw new Error('memory unavailable');
+      },
+      async write() {
+        return false;
+      },
+    };
+    const generate = createGenerateContextCue({
+      preferenceStore,
+      generator: {
+        modelId: 'test-model',
+        async generate(request) {
+          generatedRequest = request;
+          return {answer: 'Bunny is awake.', confidence: 'high'};
+        },
+      },
+    });
+
+    const result = await generate(
+      bunnyRequest({
+        viewer: {actorId: 'viewer-a', sessionId: 'session-a'},
+        recapFeedback: 'shorter',
+      }),
+    );
+    assert.equal(generatedRequest?.recapPreference?.recapDepth, 'quick');
+    assert.deepEqual(result.recapPreference, {
+      preference: {recapDepth: 'quick', languageComplexity: 'standard'},
+      source: 'feedback',
+      persisted: false,
+    });
   });
 });

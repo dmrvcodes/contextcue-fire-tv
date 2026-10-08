@@ -15,6 +15,18 @@ Globals:
     MemorySize: 256
 
 Resources:
+  # Short-term, anonymous viewing-session preferences only. Story facts never
+  # enter this resource: each event uses extractionMode=SKIP in the Lambda.
+  ContextCueViewerMemory:
+    Type: AWS::BedrockAgentCore::Memory
+    Properties:
+      Name: !Join ['', ['ContextCueViewerMemory', !Ref AWS::AccountId]]
+      Description: ContextCue anonymous session recap preferences; no programme content
+      EventExpiryDuration: 3
+      Tags:
+        Project: ContextCue
+        Purpose: ViewerPreference
+
   ContextCueApi:
     Type: AWS::Serverless::Api
     Properties:
@@ -52,6 +64,8 @@ Resources:
           # The Strands agent may make one tool call and one answer call. Keep its
           # total budget below the Vega client's 7 s request timeout.
           TEMPORAL_AGENT_TIMEOUT_MS: '5500'
+          AGENTCORE_MEMORY_TIMEOUT_MS: '750'
+          AGENTCORE_MEMORY_ID: !GetAtt ContextCueViewerMemory.MemoryId
           NODE_OPTIONS: --enable-source-maps
       Policies:
         - Statement:
@@ -62,6 +76,13 @@ Resources:
                 - bedrock:InvokeModel
                 - bedrock:InvokeModelWithResponseStream
               Resource: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}
+            - Effect: Allow
+              # The preference store is scoped to the one stack-owned Memory
+              # resource; no program context is written to AgentCore.
+              Action:
+                - bedrock-agentcore:CreateEvent
+                - bedrock-agentcore:ListEvents
+              Resource: !GetAtt ContextCueViewerMemory.MemoryArn
       Events:
         Context:
           Type: Api
@@ -108,6 +129,9 @@ Outputs:
   DemoMediaBucketName:
     Description: Bucket holding the public demo video and WebVTT
     Value: !Ref DemoMediaBucket
+  ViewerMemoryId:
+    Description: AgentCore Memory for anonymous, short-term recap preferences
+    Value: !GetAtt ContextCueViewerMemory.MemoryId
   DemoVideoUrl:
     Description: Public playback URL for the demo video
     Value: !Sub https://${DemoMediaBucket.RegionalDomainName}/contextcue-demo.mp4

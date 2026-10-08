@@ -9,6 +9,7 @@
     "smoke:bedrock": "node scripts/smoke-bedrock.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-agentcore": "^3.1146.0",
     "@aws-sdk/client-bedrock-runtime": "^3.893.0",
     "@strands-agents/sdk": "^1.19.0",
     "zod": "^4.6.5"

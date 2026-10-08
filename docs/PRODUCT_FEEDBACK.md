@@ -113,6 +113,31 @@ instructions alone are not a safety boundary.
 **Would use again:** **Yes.** Bedrock provides a compact managed inference API,
 while leaving policy enforcement in testable application code.
 
+## Amazon Bedrock AgentCore Memory
+
+**Used for:** retaining an anonymous viewer's explicit recap-style choices —
+more context, shorter recap, or simpler wording — within the current viewing
+session. ContextCue writes and reads a versioned JSON preference event only; it
+does not store media, timeline notes, subtitles, answers, or other story facts.
+
+**What worked well:** `CreateEvent` and `ListEvents` provided an immediate,
+typed short-term-memory path without requiring a separate database or an
+asynchronous LLM extraction cycle. Actor and session identifiers make the
+privacy and tenancy boundary explicit.
+
+**What needs work:** the TypeScript data-plane SDK and direct JSON event example
+are harder to discover than the Python quickstart. A first-party example for a
+strictly bounded UI-preference profile, including Lambda IAM policy and a
+fail-open latency budget, would reduce integration friction.
+
+**Onboarding:** resource creation through CloudFormation was straightforward;
+choosing between short-term events, long-term extraction, and direct memory
+records required careful reading. For immediate TV interaction, short-term
+events with extraction disabled were the correct fit.
+
+**Would use again:** **Yes.** It adds visible user-level personalization while
+leaving ContextCue's deterministic spoiler boundary intact.
+
 ## AWS Lambda
 
 **Used for:** request validation, Temporal Agent orchestration, Bedrock
@@ -170,8 +195,8 @@ asset.
 ## AWS SAM and CloudFormation
 
 **Used for:** defining and deploying API Gateway, Lambda, Bedrock streaming and
-non-streaming invocation permissions, the S3 bucket, bucket policy, parameters,
-and stack outputs.
+non-streaming invocation permissions, AgentCore Memory, the S3 bucket, bucket
+policy, parameters, and stack outputs.
 
 **What worked well:** one template reproduced the complete backend and exported
 the endpoint used by the Vega application. `sam validate --lint` and `sam build`
@@ -233,3 +258,10 @@ would make visual regression evidence and hackathon demo preparation easier.
 
 Provide a recommended API Gateway pattern for TV applications that avoids
 shipping a long-lived secret while remaining practical for prototypes.
+
+### TypeScript preference-memory Lambda reference — Important
+
+Publish a concise Node.js example that creates a session-scoped AgentCore Memory
+preference event, reads it with a bounded timeout, uses least-privilege IAM, and
+falls back when Memory is unavailable. This would make non-conversational TV and
+device experiences easier to build safely.

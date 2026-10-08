@@ -23,8 +23,8 @@ Acceptance criteria:
 - TypeScript produces no errors.
 - ESLint produces no errors; the two documented Amazon
   system-distributed-library warnings are acceptable.
-- Frontend tests pass (currently 21).
-- Backend tests pass (currently 51), including Strands tool isolation, mandatory
+- Frontend tests pass (currently 23).
+- Backend tests pass (currently 59), including Strands tool isolation, mandatory
   tool-use checks, loop-limit rejection, and error mapping.
 - SAM validates and builds successfully.
 - Vega manifest validation reports zero errors.
@@ -52,6 +52,16 @@ Then send one valid request to the deployed `/v1/context` endpoint and verify:
 
 Do not place credentials or account identifiers in screenshots or submission
 copy.
+
+## AgentCore Memory: viewer recap style
+
+- [ ] Open **Catch me up**, then select **Make this recap better** → **More context**.
+- [ ] Verify the refreshed answer is spoiler-safe and the card reads `TAILORED FOR THIS SESSION`.
+- [ ] Press Play, pause at another boundary, then open **Catch me up** again; verify the style is retained.
+- [ ] Repeat with **Keep it shorter** and verify the answer has no more than 14 words.
+- [ ] Repeat with **Explain more simply** and verify the answer uses the same spoiler boundary.
+- [ ] Make AgentCore unavailable; verify Catch me up still returns a safe answer and the preference control does not block playback.
+- [ ] Inspect CloudWatch for `agentcore_preference_saved` followed by `agentcore_preference_loaded`; verify logs contain no scene text, subtitles, actor ID or session ID.
 
 ## Vega Virtual Device matrix
 

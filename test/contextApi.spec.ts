@@ -1,5 +1,6 @@
 import {requestContextCue} from '../src/context/contextApi';
 import {createContextResponse} from '../src/context/contextEngine';
+import {createViewerSession} from '../src/context/viewerPreferences';
 
 const respond = (body: object, ok = true) =>
   jest.fn().mockResolvedValue({ok, json: async () => body});
@@ -56,5 +57,25 @@ describe('requestContextCue', () => {
     const result = await requestContextCue('recap', 20);
     expect(result.answer).not.toContain('Frank');
     expect(result.evidence).toMatch(/^On-device fallback/);
+  });
+
+  it('sends explicit recap feedback with an anonymous viewing session and returns the saved style', async () => {
+    const viewer = createViewerSession();
+    const fetchMock = respond({
+      answer: 'Bunny woke up and is resting under a tree.',
+      spoilerSafe: true,
+      recapPreference: {recapDepth: 'detailed', languageComplexity: 'standard'},
+      preferenceSource: 'feedback',
+      preferencePersisted: true,
+    });
+    global.fetch = fetchMock;
+
+    const result = await requestContextCue('recap', 20, viewer, 'more_context');
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.viewer).toEqual(viewer);
+    expect(body.recapFeedback).toBe('more_context');
+    expect(result.recapPreference).toEqual({recapDepth: 'detailed', languageComplexity: 'standard'});
+    expect(result.preferencePersisted).toBe(true);
+    expect(result.evidence).toContain('AgentCore Memory');
   });
 });

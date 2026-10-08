@@ -30,6 +30,13 @@ The answer is intentionally short and readable from across the room. A
 Watched / Upcoming boundary makes the safety rule visible instead of asking the
 viewer to trust an opaque AI response.
 
+Recap needs differ by viewer. After **Catch me up**, a remote-first **Make this
+recap better** menu lets the viewer choose **More context**, **Keep it shorter**,
+or **Explain more simply**. The current answer changes immediately; AgentCore
+Memory remembers only the bounded response-style setting for the anonymous
+viewing session. It never receives timeline cues, subtitles, model answers, or
+programme facts.
+
 ## The problem
 
 Searching the web for a recap or character name is disruptive and often exposes
@@ -73,6 +80,8 @@ does not depend on the model following a prompt.
 - Watched / Upcoming visualization showing the active spoiler boundary.
 - Automatic on-device fallback for API, Bedrock, timeout, or malformed-response
   failures.
+- Viewer-controlled recap depth and language simplicity, retained for the
+  anonymous viewing session by AgentCore Memory.
 - Developer proof panel showing the eligible scene count, model, and confidence.
 - TV-safe responsive layout verified at 1280×720 and 1920×1080.
 
@@ -91,14 +100,17 @@ ContextCue uses AWS as a bounded inference pipeline, not as a generic chatbot:
 4. **Amazon Bedrock Runtime** invokes **Amazon Nova Lite** through Strands. The
    agent receives no raw future timeline data; its tool results are the only
    factual source.
-5. The Lambda-side **Spoiler Guard** validates the model answer and required
+5. **Amazon Bedrock AgentCore Memory** stores a versioned preference event only
+   after the viewer explicitly changes recap style. It is session-scoped, expires
+   after three days, has long-term extraction disabled, and uses no story data.
+6. The Lambda-side **Spoiler Guard** validates the model answer and required
    tool usage before it can be returned to the TV.
-6. **Amazon S3** hosts the two allow-listed demo media objects used by the Vega
+7. **Amazon S3** hosts the two allow-listed demo media objects used by the Vega
    player; bucket listing is disabled.
-7. **Amazon CloudWatch Logs** receives one structured JSON record per request,
+8. **Amazon CloudWatch Logs** receives one structured JSON record per request,
    including request ID, action, boundary, agent tool counts, token usage, guard
-   outcome, and latency.
-8. **AWS SAM / CloudFormation** defines and deploys the complete reproducible
+   outcome, latency, and memory-operation outcome (without actor/session IDs).
+9. **AWS SAM / CloudFormation** defines and deploys the complete reproducible
    backend.
 
 The application also has a client-side safety check and local fallback, so a
@@ -118,11 +130,12 @@ required by the Fire TV track.
 
 ## Design decisions
 
-ContextCue is deliberately remote-first. It uses three primary actions, a clear
-focus treatment, 5% TV-safe margins, short copy, and chrome that hides during
-playback. Context cards occupy one side of the picture rather than covering the
-whole scene. The developer proof panel is hidden from the normal viewer flow and
-is available from the Menu button for judging evidence.
+ContextCue is deliberately remote-first. It uses clear focus treatment, 5%
+TV-safe margins, short copy, and chrome that hides during playback. Context cards
+occupy one side of the picture rather than covering the whole scene. The viewer
+can improve a recap with three concrete choices rather than writing a prompt. The
+developer proof panel is hidden from the normal viewer flow and is available from
+the Menu button for judging evidence.
 
 The demo is video-on-demand because it provides a deterministic timeline for a
 repeatable judging demo. The code also contains a live-state presentation path
@@ -144,7 +157,8 @@ testable knowledge boundary tied to the viewer's actual progress.
 
 ContextCue was created during the 2026 hackathon submission window. The work
 includes the Vega application, W3C player integration, remote-first TV UI,
-timeline data model, Spoiler Guard, Strands temporal agent, Bedrock integration, Lambda/API Gateway/S3
+timeline data model, Spoiler Guard, Strands temporal agent, Bedrock and AgentCore
+Memory integration, Lambda/API Gateway/S3
 infrastructure, deployment scripts, tests, release packaging, product feedback,
 and submission documentation.
 
@@ -155,11 +169,13 @@ and submission documentation.
 - Playback, D-pad focus, OK/select, Back, Menu, rewind, and fast-forward were
   exercised in the simulator.
 - End-of-video state displays `Finished` and `Watch again` at 1:18 / 1:18.
-- Frontend test suite: 21 passing tests.
-- Backend test suite: 51 passing tests.
+- Frontend test suite: 23 passing tests.
+- Backend test suite: 59 passing tests.
 - SAM template validation and build pass.
 - A real end-to-end Vega → API Gateway → Lambda → Bedrock → Vega answer was
   verified.
+- A real `default → feedback → AgentCore Memory recall` session was verified;
+  every response was `200`, `high` confidence, and spoiler-safe.
 - The local fallback was verified with an unreachable endpoint.
 
 Re-run the release checklist immediately before submission so these counts and

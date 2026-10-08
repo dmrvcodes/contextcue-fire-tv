@@ -1,4 +1,5 @@
 import {characters, timeline} from '../media/demoMedia';
+import type {ViewerRecapPreference} from './viewerPreferences';
 
 export type ContextAction = 'recap' | 'who';
 
@@ -12,6 +13,9 @@ export interface ContextResponse {
   // Scenes that had started by the boundary, out of the whole timeline.
   scenesUsed: number;
   scenesTotal: number;
+  recapPreference?: ViewerRecapPreference;
+  preferenceSource?: 'default' | 'memory' | 'feedback';
+  preferencePersisted?: boolean;
 }
 
 export const cuesAtBoundary = (boundary: number) =>
@@ -43,9 +47,32 @@ const labels: Record<ContextAction, string> = {
   who: "WHO'S THAT?",
 };
 
+const limitWords = (value: string, limit: number) => {
+  const words = value.trim().split(/\s+/);
+  return words.length > limit ? `${words.slice(0, limit).join(' ')}…` : value;
+};
+
+const firstSentence = (value: string) => value.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() ?? value;
+
+const fallbackRecap = (
+  recent: ReturnType<typeof cuesAtBoundary>,
+  preference: ViewerRecapPreference | undefined,
+) => {
+  const latest = recent.at(-1)?.cue;
+  const standard = latest?.recap ?? recent.map(({cue}) => cue.text).join(' ');
+  if (preference?.recapDepth === 'quick') {
+    return limitWords(firstSentence(standard), 14);
+  }
+  if (preference?.recapDepth === 'detailed') {
+    return limitWords(recent.map(({cue}) => cue.recap ?? cue.text).join(' '), 30);
+  }
+  return limitWords(standard, 22);
+};
+
 export const createContextResponse = (
   action: ContextAction,
   boundary: number,
+  preference?: ViewerRecapPreference,
 ): ContextResponse => {
   const visible = cuesAtBoundary(boundary);
   const recent = visible.slice(-3);
@@ -53,7 +80,7 @@ export const createContextResponse = (
 
   let answer = 'The story is just beginning. Keep watching to learn more.';
   if (action === 'recap' && recent.length) {
-    answer = latest?.recap ?? recent.map(({cue}) => cue.text).join(' ');
+    answer = fallbackRecap(recent, preference);
   } else if (action === 'who' && latest) {
     answer = latest.entities.length
       ? describeCharacters(latest.entities)
@@ -73,5 +100,6 @@ export const createContextResponse = (
     sourceCueIndexes: recent.map(({index}) => index),
     scenesUsed: visible.length,
     scenesTotal: timeline.length,
+    ...(action === 'recap' && preference ? {recapPreference: preference} : {}),
   };
 };

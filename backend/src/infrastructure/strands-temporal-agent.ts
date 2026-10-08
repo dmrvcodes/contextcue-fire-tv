@@ -9,6 +9,7 @@ import {
 import {UpstreamError, type UpstreamFailure} from '../domain/context.errors.ts';
 import type {CandidateAnswer, ContextAction, ContextRequest} from '../domain/context.types.ts';
 import {parseCandidate} from './context-prompt.ts';
+import {recapStyleInstruction} from '../domain/viewer-preferences.ts';
 
 const AGENT_NAME = 'ContextCue Temporal Agent';
 const MAX_AGENT_TURNS = 2;
@@ -46,11 +47,12 @@ export const parseTemporalAgentCompletion = (
   return candidate ? {candidate} : {rejection: 'invalid_output'};
 };
 
-const temporalSystemPrompt = (action: ContextAction) => {
+const temporalSystemPrompt = (request: Pick<ContextRequest, 'action' | 'recapPreference'>) => {
+  const {action} = request;
   const requiredTool = action === 'recap' ? 'get_watched_timeline' : 'get_visible_characters';
   const answerStyle =
     action === 'recap'
-      ? 'Write one or two short present-tense sentences: what is happening now and the key prior context.'
+      ? `${recapStyleInstruction(request.recapPreference)} State what is happening now and the key prior context.`
       : 'Name every character returned by the tool. Use each approved description when it is available; write one short sentence per character.';
   return `You are ${AGENT_NAME}, a spoiler-safe TV assistant.
 
@@ -67,7 +69,7 @@ The answer must be concise, factual, and suitable for a TV card. Do not repeat t
 const agentInput = (request: ContextRequest) =>
   JSON.stringify({
     task: request.action === 'recap' ? 'Catch the viewer up without spoilers.' : "Identify who is on screen.",
-    ...temporalResponseContract(request.action),
+    ...temporalResponseContract(request),
   });
 
 const errorChain = (error: unknown): Error[] => {
@@ -130,7 +132,7 @@ export const createStrandsTemporalAgent = ({
         requestTimeout: timeoutMs,
       }),
       tools: actionTools,
-      systemPrompt: temporalSystemPrompt(request.action),
+      systemPrompt: temporalSystemPrompt(request),
       toolExecutor: 'sequential',
       // Bedrock errors are mapped to the existing HTTP contract; automatic retries
       // would exceed the small TV interaction budget and make spend unpredictable.

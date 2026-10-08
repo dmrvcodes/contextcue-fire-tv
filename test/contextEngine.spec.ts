@@ -42,6 +42,15 @@ describe('ContextCue timeline boundary', () => {
   it('recaps at most the last three cues', () => {
     expect(createContextResponse('recap', 78).sourceCueIndexes).toEqual([7, 8, 9]);
   });
+
+  it('changes only recap density for an explicit viewer style, never its boundary', () => {
+    const quick = createContextResponse('recap', 72, {recapDepth: 'quick', languageComplexity: 'standard'});
+    const detailed = createContextResponse('recap', 72, {recapDepth: 'detailed', languageComplexity: 'simple'});
+    expect(quick.answer.split(/\s+/).length).toBeLessThanOrEqual(14);
+    expect(detailed.answer.split(/\s+/).length).toBeGreaterThanOrEqual(quick.answer.split(/\s+/).length);
+    expect(passesSpoilerGuard(quick.answer, 72)).toBe(true);
+    expect(passesSpoilerGuard(detailed.answer, 72)).toBe(true);
+  });
 });
 
 describe('ContextCue actions', () => {

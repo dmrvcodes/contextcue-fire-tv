@@ -5,9 +5,13 @@ import type {
   ContextRequest,
   GuardRejection,
 } from './context.types.ts';
+import {recapWordLimit} from './viewer-preferences.ts';
 
 // Longer answers do not fit the TV card; the reviewed fallback always does.
 export const MAX_WORDS: Record<ContextAction, number> = {recap: 30, who: 28};
+
+export const maxWordsFor = (request: ContextRequest) =>
+  request.action === 'recap' ? recapWordLimit(request.recapPreference) : MAX_WORDS.who;
 
 const normalize = (value: string) => value.toLocaleLowerCase();
 
@@ -60,7 +64,7 @@ const rejectionFor = (answer: string, request: ContextRequest): GuardRejection |
   if (!answer) {
     return 'no_answer';
   }
-  if (answer.split(/\s+/).length > MAX_WORDS[request.action]) {
+  if (answer.split(/\s+/).length > maxWordsFor(request)) {
     return 'too_long';
   }
   if (containsFutureEntity(answer, request.futureOnlyEntities)) {

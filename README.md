@@ -8,6 +8,12 @@ Amazon Bedrock, which only ever receives scenes at or before the current playbac
 position; a deterministic Spoiler Guard then checks every answer. "Who's that?"
 is answered from the character catalog, filtered to characters already seen.
 
+After a catch-up, the viewer can choose **Make this recap better** → **More
+context**, **Keep it shorter**, or **Explain more simply**. ContextCue applies
+the choice immediately and remembers only that response style for the anonymous
+viewing session through Amazon Bedrock AgentCore Memory. It never stores scenes,
+subtitles, model answers or programme facts in Memory.
+
 It works for both kinds of Fire TV viewing. For on-demand video (`kind: "vod"`)
 the player shows a progress bar and each card shows a Watched / Upcoming bar.
 For live TV (`kind: "live"`, or any stream without a finite duration) the player
@@ -25,7 +31,8 @@ fully operable with a standard remote.
 
 - Primary: **Fire TV** — React Native for Vega OS, W3C Media Player, Vega Virtual Device.
 - Mini challenge: **AWS Builder** — API Gateway, AWS Lambda, the Strands Agents
-  SDK, and Amazon Bedrock (Amazon Nova Lite) are used by the live product flow.
+  SDK, Amazon Bedrock (Amazon Nova Lite), and Amazon Bedrock AgentCore Memory
+  are used by the live product flow.
 - Open Source mini challenge: **not claimed** without a separate qualifying
   public contribution made during the event window.
 
@@ -40,6 +47,7 @@ Vega W3C VideoPlayer
                       └─ ContextCue Temporal Agent (Strands SDK)
                            ├─ get_watched_timeline (recap only)
                            ├─ get_visible_characters (latest cue only)
+                           ├─ AgentCore Memory: bounded response-style preference
                            ├─ Amazon Bedrock / Nova Lite
                            └─ deterministic Spoiler Guard
                                 └─ TV context card + Watched/Upcoming bar
@@ -62,6 +70,9 @@ Any network/AWS failure → reviewed on-device answer for the same moment
   Fire TV-style white focus. Scales uniformly from a 640×360 grid; verified at
   1920×1080 and 1280×720.
 - Live `Vega → API Gateway → Lambda → Bedrock → Vega` response.
+- **Make this recap better** works with the D-pad: an explicit style choice
+  changes the current response and the next Catch me up recalls it from
+  AgentCore Memory within the anonymous viewing session.
 - On-device fallback verified with the API unreachable.
 - Menu on the remote toggles a developer-proof panel (eligible scenes, model).
 - Local, client-API and backend spoiler-boundary tests.
@@ -139,6 +150,25 @@ Security notes for this demo: the endpoint is unauthenticated and rate limited
 (1 request/s, burst 2). CORS is `*` only so the API can be tried from a browser —
 the Vega app is a native client and is not subject to CORS. A production
 deployment would add authentication (API keys or IAM) and name its origins.
+
+### AgentCore Memory privacy boundary
+
+The stack owns a single `AWS::BedrockAgentCore::Memory` resource with a three-day
+short-term event expiry. The client creates opaque, in-memory `actorId` and
+`sessionId` values — no sign-in, name, email or programme identifier is sent.
+The backend accepts only three enum values (`more_context`, `shorter`,
+`simpler`) and stores a versioned JSON preference event with long-term
+extraction explicitly disabled. Memory access is best-effort and limited to
+`CreateEvent` and `ListEvents` on that one resource; if it is unavailable, the
+same spoiler-safe answer still returns without personalization.
+
+This is intentionally not a plot-memory feature:
+
+```text
+AgentCore Memory  → how to phrase the recap
+Temporal tools    → the only source of plot facts
+Spoiler Guard     → final enforcement before display
+```
 
 ## Spoiler Guard
 

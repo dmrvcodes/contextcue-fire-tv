@@ -41,14 +41,24 @@ Hold the result long enough to read it.
 **Narration:** “At the exact playhead, Catch me up pauses the video and creates a
 short TV-readable recap.”
 
-### 0:48–1:06 — Visible spoiler boundary
+### 0:48–1:08 — Viewer-tailored recap
+
+**Video:** Select **Make this recap better**, then **More context**. Show the
+revised card and its `TAILORED FOR THIS SESSION · MORE CONTEXT` label.
+
+**Narration:** “A recap is not one-size-fits-all. With the remote, the viewer
+can ask for more context, a shorter answer, or simpler language. ContextCue
+changes this answer immediately and remembers only that response style for this
+anonymous viewing session.”
+
+### 1:08–1:22 — Visible spoiler boundary
 
 **Video:** Tight crop on the context card and Watched / Upcoming indicator.
 
 **Narration:** “Only context through this moment is eligible. Upcoming scenes
 are excluded before any AI request is created.”
 
-### 1:06–1:30 — Who's that? and rewind proof
+### 1:22–1:42 — Who's that? and rewind proof
 
 **Video:** Ask **Who's that?** after the three animals appear. Rewind to before
 their introduction and ask again.
@@ -56,17 +66,19 @@ their introduction and ask again.
 **Narration:** “Character lookup uses the same boundary. After I rewind, people
 who have not appeared yet can no longer be named.”
 
-### 1:30–1:55 — AWS Builder implementation
+### 1:42–2:06 — AWS Builder implementation
 
 **Video:** Brief architecture graphic or repository diagram, followed by the
 Menu developer-proof panel in the app.
 
 **Narration:** “For each question, API Gateway sends only prior scenes to Lambda.
 The ContextCue Temporal Agent uses Strands to read either the watched timeline
-or people visible now, then calls Nova Lite through Bedrock. A deterministic
-Spoiler Guard validates tool use and the answer before it reaches the TV.”
+or people visible now, then calls Nova Lite through Bedrock. AgentCore Memory
+contains only the viewer’s bounded response-style setting, never story content.
+A deterministic Spoiler Guard validates tool use and the answer before it reaches
+the TV.”
 
-### 1:55–2:15 — Failure safety
+### 2:06–2:23 — Failure safety
 
 **Video:** Show a prepared unreachable-endpoint build or test state returning
 the same style of context card. Do not expose credentials or account IDs.
@@ -74,7 +86,7 @@ the same style of context card. Do not expose credentials or account IDs.
 **Narration:** “If the network, model, or response fails validation, ContextCue
 uses a reviewed on-device answer for the same moment.”
 
-### 2:15–2:35 — Product quality
+### 2:23–2:40 — Product quality
 
 **Video:** Resume playback so chrome hides; press a remote key to reveal it;
 then show the completed state with **Watch again**.
@@ -82,7 +94,7 @@ then show the completed state with **Watch again**.
 **Narration:** “The interface is designed for a standard remote, ten-foot text,
 and uninterrupted viewing. Playback remains the main experience.”
 
-### 2:35–2:45 — Impact and close
+### 2:40–2:50 — Impact and close
 
 **Video:** ContextCue mark, Fire TV track, AWS Builder mini challenge, media
 attribution.

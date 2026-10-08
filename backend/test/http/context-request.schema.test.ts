@@ -86,4 +86,23 @@ describe('parseContextRequest', () => {
       ['cues'],
     );
   });
+
+  it('accepts an opaque viewing session and bounded recap feedback', () => {
+    const request = parseContextRequest({
+      action: 'recap',
+      boundary: 10,
+      cues: [cue(0)],
+      viewer: {actorId: 'viewer-a1', sessionId: 'session-a1'},
+      recapFeedback: 'more_context',
+    });
+    assert.deepEqual(request.viewer, {actorId: 'viewer-a1', sessionId: 'session-a1'});
+    assert.equal(request.recapFeedback, 'more_context');
+  });
+
+  it('rejects feedback for character lookup or without a valid session', () => {
+    assert.deepEqual(
+      issuesOf({action: 'who', boundary: 10, cues: [cue(0)], recapFeedback: 'shorter'}),
+      ['recapFeedback', 'viewer'],
+    );
+  });
 });

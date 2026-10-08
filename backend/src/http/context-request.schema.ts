@@ -1,9 +1,12 @@
 import {RequestValidationError, type ValidationIssue} from '../domain/context.errors.ts';
 import {
   CONTEXT_ACTIONS,
+  RECAP_FEEDBACKS,
   type ContextAction,
   type ContextRequest,
+  type RecapFeedback,
   type TimelineCue,
+  type ViewerSession,
 } from '../domain/context.types.ts';
 
 export const LIMITS = {
@@ -29,6 +32,32 @@ const isFiniteNumber = (value: unknown): value is number =>
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every(item => typeof item === 'string');
+
+// Matches AgentCore's documented constraints while keeping IDs opaque to the API.
+const isActorId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9\-_/]{0,254}$/.test(value);
+
+const isSessionId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(value);
+
+const parseViewer = (
+  value: unknown,
+  issues: ValidationIssue[],
+): ViewerSession | undefined => {
+  if (!isObject(value)) {
+    issues.push({path: 'viewer', message: 'must be an object with opaque actorId and sessionId'});
+    return undefined;
+  }
+  if (!isActorId(value.actorId)) {
+    issues.push({path: 'viewer.actorId', message: 'must be an opaque AgentCore-compatible id'});
+  }
+  if (!isSessionId(value.sessionId)) {
+    issues.push({path: 'viewer.sessionId', message: 'must be an opaque AgentCore-compatible id'});
+  }
+  return isActorId(value.actorId) && isSessionId(value.sessionId)
+    ? {actorId: value.actorId, sessionId: value.sessionId}
+    : undefined;
+};
 
 const parseCue = (value: unknown, path: string, issues: ValidationIssue[]): TimelineCue | undefined => {
   if (!isObject(value)) {
@@ -73,7 +102,15 @@ export const parseContextRequest = (input: unknown): ContextRequest => {
     throw new RequestValidationError([{path: '$', message: 'must be a JSON object'}]);
   }
   const issues: ValidationIssue[] = [];
-  const {action, boundary, cues, characters = {}, futureOnlyEntities = []} = input;
+  const {
+    action,
+    boundary,
+    cues,
+    characters = {},
+    futureOnlyEntities = [],
+    viewer: rawViewer,
+    recapFeedback,
+  } = input;
 
   if (!CONTEXT_ACTIONS.includes(action as ContextAction)) {
     issues.push({path: 'action', message: `must be one of: ${CONTEXT_ACTIONS.join(', ')}`});
@@ -101,6 +138,16 @@ export const parseContextRequest = (input: unknown): ContextRequest => {
       message: `must be an array of at most ${LIMITS.maxFutureOnlyEntities} strings`,
     });
   }
+  const viewer = rawViewer === undefined ? undefined : parseViewer(rawViewer, issues);
+  if (recapFeedback !== undefined && !RECAP_FEEDBACKS.includes(recapFeedback as RecapFeedback)) {
+    issues.push({path: 'recapFeedback', message: `must be one of: ${RECAP_FEEDBACKS.join(', ')}`});
+  }
+  if (recapFeedback !== undefined && action !== 'recap') {
+    issues.push({path: 'recapFeedback', message: 'is only supported for recap'});
+  }
+  if (recapFeedback !== undefined && !viewer) {
+    issues.push({path: 'viewer', message: 'is required when recapFeedback is provided'});
+  }
   if (issues.length) {
     throw new RequestValidationError(issues);
   }
@@ -122,5 +169,7 @@ export const parseContextRequest = (input: unknown): ContextRequest => {
         .map(([name, note]) => [name, note.slice(0, LIMITS.maxCharacterNoteLength)]),
     ),
     futureOnlyEntities: futureOnlyEntities as string[],
+    ...(viewer ? {viewer} : {}),
+    ...(recapFeedback !== undefined ? {recapFeedback: recapFeedback as RecapFeedback} : {}),
   };
 };
