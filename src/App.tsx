@@ -65,8 +65,22 @@ const ActionButton = ({
   fullWidth?: boolean;
 }) => {
   const [focused, setFocused] = useState(false);
+  const buttonRef = useRef<
+    (React.ElementRef<typeof Pressable> & {requestTVFocus?: () => void}) | null
+  >(null);
+
+  // TV focus is not reliably reassigned when a conditional control replaces
+  // the previously focused one. Request it deliberately for the sole primary
+  // action in each screen state rather than leaving that decision to layout.
+  useEffect(() => {
+    if (preferred && !disabled) {
+      buttonRef.current?.requestTVFocus?.();
+    }
+  }, [disabled, preferred]);
+
   return (
     <Pressable
+      ref={buttonRef}
       accessibilityRole="button"
       accessibilityLabel={label}
       hasTVPreferredFocus={preferred}
@@ -493,6 +507,13 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
                 fullWidth
               />
             ))}
+            <ActionButton
+              label="Back"
+              onPress={() => setTuningRecap(false)}
+              styles={styles}
+              disabled={contextLoading}
+              fullWidth
+            />
           </View>
           <Text style={styles.tuningHint}>Your story data is never saved as a preference.</Text>
         </View>
@@ -509,7 +530,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
         </View>
       )}
 
-      {chrome && (
+      {chrome && !tuningRecap && (
         <View style={styles.bottomChrome}>
           {live ? (
             <View style={styles.progressRow}>
@@ -529,43 +550,38 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
             </View>
           )}
           <View style={styles.controls}>
-          <ActionButton
-            label={!live && ended ? 'Watch again' : playing ? 'Pause' : started ? 'Resume' : 'Play'}
-            onPress={togglePlayback}
-            styles={styles}
-            preferred
-            disabled={contextLoading}
-          />
-          {card && tuningRecap ? (
             <ActionButton
-              label="Back"
-              onPress={() => setTuningRecap(false)}
+              key={card ? 'resume-from-context' : 'playback-control'}
+              label={!live && ended ? 'Watch again' : playing ? 'Pause' : started ? 'Resume' : 'Play'}
+              onPress={togglePlayback}
               styles={styles}
+              preferred={!card || card.action !== 'recap'}
               disabled={contextLoading}
             />
-          ) : card?.action === 'recap' ? (
-            <ActionButton
-              label="Make this recap better"
-              onPress={() => setTuningRecap(true)}
-              styles={styles}
-              disabled={contextLoading}
-            />
-          ) : !card ? (
-            <>
+            {card?.action === 'recap' ? (
               <ActionButton
-                label="Catch me up"
-                onPress={() => openCue('recap')}
+                label="Make this recap better"
+                onPress={() => setTuningRecap(true)}
                 styles={styles}
+                preferred
                 disabled={contextLoading}
               />
-              <ActionButton
-                label="Who's that?"
-                onPress={() => openCue('who')}
-                styles={styles}
-                disabled={contextLoading}
-              />
-            </>
-          ) : null}
+            ) : !card ? (
+              <>
+                <ActionButton
+                  label="Catch me up"
+                  onPress={() => openCue('recap')}
+                  styles={styles}
+                  disabled={contextLoading}
+                />
+                <ActionButton
+                  label="Who's that?"
+                  onPress={() => openCue('who')}
+                  styles={styles}
+                  disabled={contextLoading}
+                />
+              </>
+            ) : null}
           </View>
         </View>
       )}
