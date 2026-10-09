@@ -43,10 +43,11 @@ describe('ContextCue temporal tools', () => {
 
     assert.deepEqual(characters, {
       playbackBoundarySeconds: 54,
-      latestCue: {start: 5, end: 16.5, text: 'Bunny wakes up and climbs out of his burrow.'},
+      latestCueRange: {start: 5, end: 16.5},
       characters: [{name: 'Bunny', description: 'a big, gentle rabbit'}],
     });
     assert.equal(JSON.stringify(characters).includes('Frank'), false);
+    assert.equal(JSON.stringify(characters).includes('wakes up'), false);
     assert.equal(audit.visibleCharacterReads, 1);
     assert.equal(usedRequiredTemporalTool('who', audit), true);
   });

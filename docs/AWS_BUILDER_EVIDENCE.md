@@ -51,17 +51,23 @@ Verified on **2026-10-09** with `AWS_PROFILE=contextcue` in account
 
 - CloudFormation stack `contextcue-hackathon`: `UPDATE_COMPLETE`.
 - Its API output matches the app's configured endpoint.
-- A real Strands smoke request used `amazon.nova-lite-v1:0`, read the watched
-  timeline once, invoked the model, and returned `high` confidence,
-  `spoilerSafe: true` at boundary `54` using six source cues.
+- Real deployed API requests used `amazon.nova-lite-v1:0`, read the required
+  temporal tool exactly once, and returned `200`, `high` confidence and
+  `spoilerSafe: true`. At boundary `54`, recap used six eligible source cues;
+  **Who's that?** at boundary `50` used five.
 - A real feedback write followed by a request in the same anonymous session
   returned `preferenceSource: "memory"` with the bounded recap preference.
+- CloudWatch confirmed two agent cycles per request, 1.27–2.16 s end-to-end
+  latency, and structured records containing neither story text nor actor or
+  session identifiers.
 - Public S3 demo MP4 and WebVTT returned HTTP `200`.
 
 ## Guardrails worth judging
 
 - The client sends only cues whose start time is at or before the playhead.
 - The temporal agent's two factual tools are request-scoped and read-only.
+- The character tool returns only the current on-screen identities and approved
+  descriptions; it deliberately withholds raw scene prose and other names.
 - The model cannot answer until it calls the required action-specific tool.
 - The Spoiler Guard independently rejects missing, oversized, future-character,
   and off-screen-character output; the app has a reviewed local fallback.

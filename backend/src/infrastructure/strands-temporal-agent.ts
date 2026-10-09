@@ -55,7 +55,7 @@ const temporalSystemPrompt = (request: Pick<ContextRequest, 'action' | 'recapPre
   const answerStyle =
     action === 'recap'
       ? `${recapStyleInstruction(request.recapPreference)} State what is happening now and the key prior context.`
-      : 'Name every character returned by the tool. Use each approved description when it is available; write one short sentence per character.';
+      : 'The characters returned by the tool are the entire permitted name set. Name every one of them once, use each approved description when available, and never mention or refer to any other character. Write one short sentence per returned character.';
   return `You are ${AGENT_NAME}, a spoiler-safe TV assistant.
 
 You have no factual knowledge about this programme. The request-scoped temporal tools are the only factual source. Before answering, you MUST call ${requiredTool}. Do not call external tools, infer unseen events, make predictions, or name a character that is not returned by the tool.

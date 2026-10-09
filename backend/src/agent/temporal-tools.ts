@@ -63,7 +63,9 @@ export const createTemporalTools = (request: ContextRequest) => {
       const visible = latestCue?.entities ?? [];
       return {
         playbackBoundarySeconds: request.boundary,
-        latestCue: latestCue ? {start: latestCue.start, end: latestCue.end, text: latestCue.text} : null,
+        // The action needs identities, not a scene transcript. Omitting the cue
+        // text prevents an incidental name in prose from becoming model context.
+        latestCueRange: latestCue ? {start: latestCue.start, end: latestCue.end} : null,
         characters: visible.map(name => ({
           name,
           description: request.characters[name] ?? 'is on screen.',

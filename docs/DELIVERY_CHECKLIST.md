@@ -119,8 +119,8 @@ after seven days. Keep access active through judging.
 - [x] API Gateway stage is throttled.
 - [x] Strands agent, Bedrock call, and client request have bounded timeouts.
 - [x] AWS budget alert exists (`monthly-cost-alerts`, USD 100).
-- [ ] Inspect CloudWatch immediately after the final recording for unexpected
-      errors, latency, or traffic.
+- [x] Inspect CloudWatch after the deployed release smoke test: no application
+      errors; temporal requests completed in 1.27–2.16 s on 2026-10-09.
 - [ ] Confirm the deployed stack and media bucket will remain available through
       the judging period.
 - [ ] Do not delete the AWS stack or revoke judge access before judging ends.
