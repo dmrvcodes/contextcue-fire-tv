@@ -36,11 +36,11 @@ submission evidence. It is an internal compliance aid, not Devpost copy.
 ## Submission-day evidence values
 
 Fill public-form values only when the video is public and the Devpost entry is
-submitted. The tested local release values are already recorded in
-`docs/DELIVERY_CHECKLIST.md`.
+submitted. The immutable source reference and tested local release evidence are
+recorded in `docs/DELIVERY_CHECKLIST.md`.
 
 - Git commit/tag: `<ADD_SUBMITTED_SHA_OR_TAG>`
-- VPKG SHA-256: `<ADD_SUBMITTED_AARCH64_CHECKSUM>`
+- Release build evidence: `<ADD_FRESH_CHECKOUT_BUILD_DATE>`
 - Public video: `<ADD_URL>`
 - Devpost project: `<ADD_URL>`
 - Reviewer invitations checked at: `<ADD_UTC_TIMESTAMP>`

@@ -29,13 +29,15 @@ hour. Keep judging access available through November 20, 2026 at 12:00 PM PT.
       agent deployment and record the evidence in the demo.
 - [x] Deterministic local fallback and Spoiler Guard verified.
 - [ ] Run the final submitted commit from a clean install three consecutive times.
-- [ ] Record the exact submitted commit SHA after the final repository push.
-- [x] Record the final `aarch64` VPKG checksum below.
+- [x] Build the tagged release successfully from a fresh checkout.
+- [x] Record the immutable submitted Git tag below.
 
-Submitted commit: `<ADD_SHA>`
+Submitted tag: `submission-ready-2026-10-09`
 
-VPKG SHA-256 (`aarch64`, release):
-`27346e4680f99d77cd8c58818ecb72e5f0b9f6398b9be6d818002ec1bb6d8a90`
+VPKG archive hashes are intentionally not recorded: Vega packaging embeds
+non-source metadata, so byte hashes change across clean builds of identical
+source. The immutable Git tag and fresh release build are the reproducible
+evidence.
 
 ## 3. Repository requirements
 
@@ -47,12 +49,13 @@ VPKG SHA-256 (`aarch64`, release):
       are documented.
 - [x] No tracked credentials, private keys, or private user data found in the
       repository audit performed before this checklist update.
-- [ ] Commit and push every release/documentation change to `main`.
-- [ ] Verify the remote commit SHA matches the tested local commit.
+- [x] Commit and push every release/documentation change to `main`.
+- [x] Verify the remote commit SHA matches the tagged local commit.
 - [x] Verify the public S3 demo media URLs remain accessible without credentials
       (`contextcue-demo.mp4` and `contextcue-demo.vtt` both returned HTTP 200
       on 2026-10-09).
-- [ ] Verify the README clean-install commands work in a fresh checkout.
+- [x] Verify the README clean-install commands work in a fresh checkout
+      (tag `submission-ready-2026-10-09`, 2026-10-09).
 
 ## 4. Private repository access
 
@@ -84,9 +87,9 @@ after seven days. Keep access active through judging.
 - [x] Keep offline fallback evidence in code/docs rather than weakening the
       product narrative with a simulated failure.
 - [ ] Do not claim live broadcast ingestion as demonstrated functionality.
-- [x] Include Big Buck Bunny CC BY 3.0 attribution in the end card and video
-      description.
-- [ ] Use no copyrighted music or other unlicensed footage.
+- [x] Include Big Buck Bunny CC BY 3.0 attribution in the end card.
+- [x] Use no copyrighted music or other unlicensed footage.
+- [ ] Paste the prepared CC BY attribution into the public-video description.
 - [ ] Upload the final 2:05.8 export publicly to YouTube or Vimeo.
 - [ ] Watch the uploaded video while signed out and verify audio, text size, and
       public visibility.
