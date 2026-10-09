@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {enforceSpoilerBoundary, safeFallback} from '../../src/domain/spoiler-guard.ts';
+import {
+  enforceSpoilerBoundary,
+  modelWordTargetFor,
+  safeFallback,
+} from '../../src/domain/spoiler-guard.ts';
 import {bunnyRequest} from '../fixtures.ts';
 
 const whoRequest = bunnyRequest({action: 'who'});
 
 describe('enforceSpoilerBoundary', () => {
+  it('gives the model a safety margin below the non-negotiable TV-card maximum', () => {
+    assert.equal(modelWordTargetFor(bunnyRequest()), 18);
+    assert.equal(modelWordTargetFor(whoRequest), 24);
+    assert.equal(
+      modelWordTargetFor(bunnyRequest({recapPreference: {recapDepth: 'quick', languageComplexity: 'standard'}})),
+      10,
+    );
+  });
+
   it('passes a safe model answer through with its confidence', () => {
     assert.deepEqual(
       enforceSpoilerBoundary({answer: 'Bunny is up and stretching.', confidence: 'high'}, bunnyRequest()),

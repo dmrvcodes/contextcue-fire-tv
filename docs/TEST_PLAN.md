@@ -24,7 +24,7 @@ Acceptance criteria:
 - ESLint produces no errors; the two documented Amazon
   system-distributed-library warnings are acceptable.
 - Frontend tests pass (currently 23).
-- Backend tests pass (currently 59), including Strands tool isolation, mandatory
+- Backend tests pass (currently 60), including Strands tool isolation, mandatory
   tool-use checks, loop-limit rejection, and error mapping.
 - SAM validates and builds successfully.
 - Vega manifest validation reports zero errors.

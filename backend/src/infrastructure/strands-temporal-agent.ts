@@ -10,6 +10,7 @@ import {UpstreamError, type UpstreamFailure} from '../domain/context.errors.ts';
 import type {CandidateAnswer, ContextAction, ContextRequest} from '../domain/context.types.ts';
 import {parseCandidate} from './context-prompt.ts';
 import {recapStyleInstruction} from '../domain/viewer-preferences.ts';
+import {modelWordTargetFor} from '../domain/spoiler-guard.ts';
 
 const AGENT_NAME = 'ContextCue Temporal Agent';
 const MAX_AGENT_TURNS = 2;
@@ -50,6 +51,7 @@ export const parseTemporalAgentCompletion = (
 const temporalSystemPrompt = (request: Pick<ContextRequest, 'action' | 'recapPreference'>) => {
   const {action} = request;
   const requiredTool = action === 'recap' ? 'get_watched_timeline' : 'get_visible_characters';
+  const modelWordTarget = modelWordTargetFor(request as ContextRequest);
   const answerStyle =
     action === 'recap'
       ? `${recapStyleInstruction(request.recapPreference)} State what is happening now and the key prior context.`
@@ -63,7 +65,11 @@ ${answerStyle}
 After reading the tool result, return strict JSON only:
 {"answer":"...","confidence":"high|medium|low"}
 
-The answer must be concise, factual, and suitable for a TV card. Do not repeat the viewer's question. The application applies an independent deterministic Spoiler Guard after you finish.`;
+The answer must be concise, factual, and suitable for a TV card. Its answer field
+must contain no more than ${modelWordTarget} whitespace-separated words; this is
+a strict output budget, so write fewer words if unsure. Do not repeat the
+viewer’s question. The application applies an independent deterministic Spoiler
+Guard after you finish.`;
 };
 
 const agentInput = (request: ContextRequest) =>

@@ -13,6 +13,13 @@ export const MAX_WORDS: Record<ContextAction, number> = {recap: 30, who: 28};
 export const maxWordsFor = (request: ContextRequest) =>
   request.action === 'recap' ? recapWordLimit(request.recapPreference) : MAX_WORDS.who;
 
+/**
+ * Models occasionally overrun an instruction by a few words. Ask for a smaller
+ * budget than the hard, viewer-facing TV-card maximum so the independent guard
+ * remains a safeguard rather than the normal response path.
+ */
+export const modelWordTargetFor = (request: ContextRequest) => Math.max(8, maxWordsFor(request) - 4);
+
 const normalize = (value: string) => value.toLocaleLowerCase();
 
 const mentions = (answer: string, name: string) => normalize(answer).includes(normalize(name));

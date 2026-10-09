@@ -1,6 +1,6 @@
 import {tool} from '@strands-agents/sdk';
 import {z} from 'zod';
-import {maxWordsFor} from '../domain/spoiler-guard.ts';
+import {modelWordTargetFor} from '../domain/spoiler-guard.ts';
 import type {ContextAction, ContextRequest, TimelineCue} from '../domain/context.types.ts';
 
 /** Tool names are part of the agent's policy contract and are asserted after every invocation. */
@@ -81,6 +81,6 @@ export const usedRequiredTemporalTool = (action: ContextAction, audit: TemporalT
 
 export const temporalResponseContract = (request: Pick<ContextRequest, 'action' | 'recapPreference'>) => ({
   action: request.action,
-  maxWords: maxWordsFor(request as ContextRequest),
+  maxWords: modelWordTargetFor(request as ContextRequest),
   responseSchema: {answer: 'string', confidence: 'high | medium | low'},
 });
