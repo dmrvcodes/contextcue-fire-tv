@@ -17,9 +17,11 @@ import {ContextAction, createContextResponse} from './context/contextEngine';
 import {requestContextCue} from './context/contextApi';
 import {
   createViewerSession,
+  DEFAULT_RECAP_PREFERENCE,
   feedbackLabel,
   preferenceLabel,
   type RecapFeedback,
+  type ViewerRecapPreference,
 } from './context/viewerPreferences';
 import {attributionLine, demoMedia, timeline} from './media/demoMedia';
 
@@ -192,6 +194,11 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
   const [contextLoading, setContextLoading] = useState(false);
   // No login or PII: this opaque pair scopes AgentCore Memory to one viewing session.
   const viewerSession = useRef(createViewerSession()).current;
+  // AgentCore is the durable source when reachable. This in-memory copy keeps
+  // an explicit viewing choice intact during a transient provider failure.
+  const [recapPreference, setRecapPreference] = useState<ViewerRecapPreference>(
+    DEFAULT_RECAP_PREFERENCE,
+  );
   const [started, setStarted] = useState(false);
   const [devProof, setDevProof] = useState(false);
   const [duration, setDuration] = useState(demoMedia.durationSeconds);
@@ -255,13 +262,22 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
     setTuningRecap(false);
     setContextLoading(true);
     try {
-      const result = await requestContextCue(action, currentTime, viewerSession);
+      const result = await requestContextCue(
+        action,
+        currentTime,
+        viewerSession,
+        undefined,
+        action === 'recap' ? recapPreference : undefined,
+      );
       setCard(result);
+      if (result.action === 'recap' && result.recapPreference) {
+        setRecapPreference(result.recapPreference);
+      }
       setStatus('Paused');
     } finally {
       setContextLoading(false);
     }
-  }, [viewerSession]);
+  }, [recapPreference, viewerSession]);
 
   const improveRecap = useCallback(async (feedback: RecapFeedback) => {
     const currentCard = card;
@@ -277,13 +293,17 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
         currentCard.boundary,
         viewerSession,
         feedback,
+        recapPreference,
       );
       setCard(result);
+      if (result.recapPreference) {
+        setRecapPreference(result.recapPreference);
+      }
       setStatus('Paused');
     } finally {
       setContextLoading(false);
     }
-  }, [card, viewerSession]);
+  }, [card, recapPreference, viewerSession]);
 
   useTVEventHandler((event: HWEvent) => {
     if (!Platform.isTV || event?.eventKeyAction !== EVENT_KEY_DOWN) {

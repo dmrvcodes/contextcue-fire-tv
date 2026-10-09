@@ -49,6 +49,25 @@ describe('requestContextCue', () => {
     );
   });
 
+  it('preserves the selected recap density in an on-device fallback', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+    const selected = {recapDepth: 'detailed' as const, languageComplexity: 'simple' as const};
+
+    const result = await requestContextCue('recap', 72, createViewerSession(), undefined, selected);
+
+    expect(result).toEqual(createContextResponse('recap', 72, selected));
+    expect(result.recapPreference).toEqual(selected);
+  });
+
+  it('composes More context with the current local preference during an outage', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
+    const current = {recapDepth: 'standard' as const, languageComplexity: 'simple' as const};
+
+    const result = await requestContextCue('recap', 72, createViewerSession(), 'more_context', current);
+
+    expect(result.recapPreference).toEqual({recapDepth: 'detailed', languageComplexity: 'simple'});
+  });
+
   it('rejects a model answer that names a future-only character', async () => {
     global.fetch = respond({answer: 'Frank is hiding nearby.', spoilerSafe: true});
     const result = await requestContextCue('recap', 20);

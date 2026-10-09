@@ -54,6 +54,22 @@ const limitWords = (value: string, limit: number) => {
 
 const firstSentence = (value: string) => value.match(/^.*?[.!?](?:\s|$)/)?.[0].trim() ?? value;
 
+// Fallback copy is still viewer-facing. Keep it inside the card without
+// cutting through a reviewed sentence when the network is unavailable.
+const completeSentencesWithin = (values: string[], limit: number) => {
+  const selected: string[] = [];
+  let remaining = limit;
+  for (const value of values) {
+    const sentence = value.trim();
+    const words = sentence.split(/\s+/).filter(Boolean);
+    if (words.length > 0 && words.length <= remaining) {
+      selected.push(sentence);
+      remaining -= words.length;
+    }
+  }
+  return selected.join(' ') || limitWords(firstSentence(values[0] ?? ''), limit);
+};
+
 const fallbackRecap = (
   recent: ReturnType<typeof cuesAtBoundary>,
   preference: ViewerRecapPreference | undefined,
@@ -67,7 +83,7 @@ const fallbackRecap = (
     const currentFirst = [latest, ...recent.slice(0, -1).reverse().map(({cue}) => cue)].filter(
       (cue): cue is NonNullable<typeof cue> => cue !== undefined,
     );
-    return limitWords(currentFirst.map(cue => cue.recap ?? cue.text).join(' '), 30);
+    return completeSentencesWithin(currentFirst.map(cue => cue.recap ?? cue.text), 30);
   }
   return limitWords(standard, 22);
 };

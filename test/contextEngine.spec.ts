@@ -50,6 +50,7 @@ describe('ContextCue timeline boundary', () => {
     expect(detailed.answer.split(/\s+/).length).toBeGreaterThanOrEqual(quick.answer.split(/\s+/).length);
     expect(detailed.answer).toMatch(/throwing fruit/i);
     expect(detailed.answer).toMatch(/apple/i);
+    expect(detailed.answer).toMatch(/[.!?]$/);
     expect(passesSpoilerGuard(quick.answer, 72)).toBe(true);
     expect(passesSpoilerGuard(detailed.answer, 72)).toBe(true);
   });

@@ -13,6 +13,7 @@ import {
   type PreferenceSource,
   type RecapFeedback,
   type ViewerSession,
+  type ViewerRecapPreference,
 } from './viewerPreferences';
 
 interface ApiResponse {
@@ -34,9 +35,14 @@ export const requestContextCue = async (
   boundary: number,
   viewer?: ViewerSession,
   recapFeedback?: RecapFeedback,
+  fallbackPreference?: ViewerRecapPreference,
 ): Promise<ContextResponse> => {
   const localPreference =
-    action === 'recap' && recapFeedback ? applyRecapFeedback(undefined, recapFeedback) : undefined;
+    action !== 'recap'
+      ? undefined
+      : recapFeedback
+        ? applyRecapFeedback(fallbackPreference, recapFeedback)
+        : fallbackPreference;
   const local = createContextResponse(action, boundary, localPreference);
   const visible = cuesAtBoundary(boundary);
   const controller = new AbortController();
