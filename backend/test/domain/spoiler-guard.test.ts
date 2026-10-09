@@ -66,6 +66,30 @@ describe('enforceSpoilerBoundary', () => {
       'off_screen_character',
     );
   });
+
+  it("requires Who's that? to cover every character in a multi-person frame", () => {
+    const group = bunnyRequest({
+      action: 'who',
+      cues: [
+        {
+          start: 46,
+          end: 52,
+          text: 'Frank, Rinky and Gimera watch Bunny.',
+          entities: ['Frank', 'Rinky', 'Gimera'],
+        },
+      ],
+      characters: {
+        Frank: 'a flying squirrel',
+        Rinky: 'a squirrel',
+        Gimera: 'a chinchilla',
+      },
+      futureOnlyEntities: [],
+    });
+    assert.equal(
+      enforceSpoilerBoundary({answer: 'Frank is a flying squirrel.'}, group).rejectedBecause,
+      'incomplete_character_set',
+    );
+  });
 });
 
 describe('safeFallback', () => {

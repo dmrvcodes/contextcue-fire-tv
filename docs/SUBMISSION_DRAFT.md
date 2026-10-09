@@ -169,7 +169,7 @@ and submission documentation.
   exercised in the simulator.
 - End-of-video state displays `Finished` and `Watch again` at 1:18 / 1:18.
 - Frontend test suite: 23 passing tests.
-- Backend test suite: 60 passing tests.
+- Backend test suite: 61 passing tests.
 - SAM template validation and build pass.
 - A real end-to-end Vega → API Gateway → Lambda → Bedrock → Vega answer was
   verified.

@@ -70,7 +70,8 @@ Verified on **2026-10-09** with `AWS_PROFILE=contextcue` in account
   descriptions; it deliberately withholds raw scene prose and other names.
 - The model cannot answer until it calls the required action-specific tool.
 - The Spoiler Guard independently rejects missing, oversized, future-character,
-  and off-screen-character output; the app has a reviewed local fallback.
+  off-screen-character, and incomplete multi-person output; the app has a
+  reviewed local fallback.
 - The agent is asked for four fewer words than the non-negotiable TV-card cap,
   leaving room for small model overruns without weakening the hard guard.
 - AgentCore receives no story data and has three-day short-term event expiry

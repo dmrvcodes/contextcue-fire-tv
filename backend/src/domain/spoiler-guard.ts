@@ -67,6 +67,12 @@ const namesOffScreenCharacter = (answer: string, request: ContextRequest) => {
   );
 };
 
+// A multi-person frame should not silently collapse to the first name the model
+// happened to produce. The reviewed fallback has all current descriptions.
+const omitsOnScreenCharacter = (answer: string, request: ContextRequest) =>
+  request.action === 'who' &&
+  (request.cues.at(-1)?.entities ?? []).some(name => !mentions(answer, name));
+
 const rejectionFor = (answer: string, request: ContextRequest): GuardRejection | undefined => {
   if (!answer) {
     return 'no_answer';
@@ -79,6 +85,9 @@ const rejectionFor = (answer: string, request: ContextRequest): GuardRejection |
   }
   if (namesOffScreenCharacter(answer, request)) {
     return 'off_screen_character';
+  }
+  if (omitsOnScreenCharacter(answer, request)) {
+    return 'incomplete_character_set';
   }
   return undefined;
 };

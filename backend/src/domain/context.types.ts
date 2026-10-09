@@ -72,7 +72,8 @@ export type GuardRejection =
   | 'no_answer'
   | 'too_long'
   | 'future_entity'
-  | 'off_screen_character';
+  | 'off_screen_character'
+  | 'incomplete_character_set';
 
 /** An answer that is safe to show at the request's boundary. */
 export interface ContextCue {
