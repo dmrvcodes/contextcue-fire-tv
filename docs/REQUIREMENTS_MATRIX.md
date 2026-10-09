@@ -22,7 +22,7 @@ submission evidence. It is an internal compliance aid, not Devpost copy.
 | Existing-project changes disclosed               | Project was created during the event window; git history begins 2026-09-26 | State “created during the hackathon”              |                            Ready |
 | Third-party rights respected                     | `docs/MEDIA_RIGHTS.md`, media config, rebuild script                       | Final video includes attribution end card; repeat it in public-video description | Hosting pending |
 | Free judge testing through judging               | Public demo endpoint/media; private repo instructions                      | Keep stack/media/access active through Nov. 20    | Pending operational confirmation |
-| Open Source mini-challenge evidence              | Public PR #12 adds `playhead-safe-ai` to AmazonAppDev/devices-agent-skills | Select Open Source; paste PR, fork, repo, username and write-up |         Ready |
+| Open Source mini-challenge evidence              | Public PR #12 adds `playhead-safe-ai` with 12 scenarios, 20 routing prompts, 26 executable checks, and primary-source citations | Select Open Source; paste PR, fork, repo, username and write-up |         Ready |
 
 ## Judging criteria coverage
 

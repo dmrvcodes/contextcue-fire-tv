@@ -166,7 +166,7 @@ and submission documentation.
 - Contribution URL: https://github.com/AmazonAppDev/devices-agent-skills/pull/12
 - Contribution fork/branch: https://github.com/dmrvcodes/devices-agent-skills/tree/feature/playhead-safe-ai
 - Project repository URL: https://github.com/dmrvcodes/contextcue-fire-tv
-- GitHub username: `dmrcodes`
+- GitHub username: `dmrvcodes`
 
 During the hackathon window, I added the `playhead-safe-ai` Agent Skill to the
 public Amazon Devices community skill collection. It provides reusable guidance
@@ -174,14 +174,20 @@ for video and audio assistants that must answer from the viewer's current
 playback boundary. The skill defines deterministic cue eligibility, request-
 scoped temporal tools, post-generation validation, stale-answer invalidation,
 privacy-safe memory/cache/logging boundaries, failure behavior, and a test
-matrix for exact boundary edges and adversarial model output.
+matrix for exact boundary edges and adversarial model output. The contribution
+includes 12 reusable task scenarios, 20 positive/negative routing prompts, and
+a zero-dependency evaluator that executes 26 structural and temporal-safety
+checks. Its platform and security claims link to primary Amazon Vega, W3C,
+Strands, Amazon Bedrock AgentCore, and OWASP documentation.
 
 The contribution matters because prompt wording alone cannot enforce a spoiler
 boundary. Future facts must be filtered before inference and the generated
 answer must be validated before it reaches a TV surface. The new skill is
 platform-neutral and complements the repository's existing TV focus and layout
 guidance. It is directly informed by the ContextCue implementation but does not
-copy application-specific code or media data.
+copy application-specific code or media data. The PR reports only reproducible
+repository checks and provides a protocol for host-model evaluation rather than
+claiming an unverified model score.
 
 ## Verification
 
