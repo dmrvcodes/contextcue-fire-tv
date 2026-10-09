@@ -64,7 +64,10 @@ const fallbackRecap = (
     return limitWords(firstSentence(standard), 14);
   }
   if (preference?.recapDepth === 'detailed') {
-    return limitWords(recent.map(({cue}) => cue.recap ?? cue.text).join(' '), 30);
+    const currentFirst = [latest, ...recent.slice(0, -1).reverse().map(({cue}) => cue)].filter(
+      (cue): cue is NonNullable<typeof cue> => cue !== undefined,
+    );
+    return limitWords(currentFirst.map(cue => cue.recap ?? cue.text).join(' '), 30);
   }
   return limitWords(standard, 22);
 };

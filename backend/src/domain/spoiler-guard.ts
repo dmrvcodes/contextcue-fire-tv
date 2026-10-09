@@ -5,7 +5,7 @@ import type {
   ContextRequest,
   GuardRejection,
 } from './context.types.ts';
-import {recapWordLimit} from './viewer-preferences.ts';
+import {recapWordLimit, recapWordRange} from './viewer-preferences.ts';
 
 // Longer answers do not fit the TV card; the reviewed fallback always does.
 export const MAX_WORDS: Record<ContextAction, number> = {recap: 30, who: 28};
@@ -14,13 +14,40 @@ export const maxWordsFor = (request: ContextRequest) =>
   request.action === 'recap' ? recapWordLimit(request.recapPreference) : MAX_WORDS.who;
 
 /**
+ * A very early playback boundary does not contain enough reviewed facts to
+ * require an artificial minimum. Once material exists, the style range is a
+ * product contract rather than a best-effort model suggestion.
+ */
+export const minimumWordsFor = (request: ContextRequest) => {
+  if (request.action !== 'recap') return 1;
+  const {recapDepth} = request.recapPreference ?? {recapDepth: 'standard'};
+  const requiredCueCount = recapDepth === 'detailed' ? 3 : recapDepth === 'standard' ? 2 : 1;
+  return request.cues.length >= requiredCueCount ? recapWordRange(request.recapPreference).min : 1;
+};
+
+/** The current cue plus two earlier reviewed cues make a detailed recap meaningfully additive. */
+export const requiredDetailedCueIds = (request: ContextRequest) =>
+  request.action === 'recap' && request.recapPreference?.recapDepth === 'detailed'
+    ? request.cues
+        .slice(-3)
+        .flatMap(cue => (cue.id ? [cue.id] : []))
+    : [];
+
+/**
  * Models occasionally overrun an instruction by a few words. Ask for a smaller
  * budget than the hard, viewer-facing TV-card maximum so the independent guard
  * remains a safeguard rather than the normal response path.
  */
-export const modelWordTargetFor = (request: ContextRequest) => Math.max(8, maxWordsFor(request) - 4);
+export const modelWordTargetFor = (request: ContextRequest) =>
+  request.action === 'recap' && request.recapPreference?.recapDepth === 'detailed'
+    ? maxWordsFor(request)
+    : Math.max(8, maxWordsFor(request) - 4);
 
 const normalize = (value: string) => value.toLocaleLowerCase();
+
+const wordCount = (value: string) => value.trim().split(/\s+/).filter(Boolean).length;
+
+const sentenceCount = (value: string) => value.match(/[^.!?]+(?:[.!?]+|$)/g)?.length ?? 0;
 
 const mentions = (answer: string, name: string) => normalize(answer).includes(normalize(name));
 
@@ -37,13 +64,26 @@ export const stripEchoedQuestion = (answer: string) =>
 const describe = (name: string, characters: Record<string, string>) =>
   characters[name] ? `${name} is ${characters[name]}.` : `${name} is on screen.`;
 
+const detailedFallback = (cues: ContextRequest['cues']) => {
+  const recent = cues.slice(-3);
+  const newestFirst = [recent.at(-1), ...recent.slice(0, -1).reverse()].filter(
+    (cue): cue is NonNullable<typeof cue> => cue !== undefined,
+  );
+  const words = newestFirst.flatMap(cue => (cue.recap ?? cue.text).trim().split(/\s+/));
+  return words.slice(0, MAX_WORDS.recap).join(' ');
+};
+
 /** The reviewed answer for this moment; always safe, used whenever the model's is not. */
-export const safeFallback = ({action, cues, characters}: ContextRequest): string => {
+export const safeFallback = (request: ContextRequest): string => {
+  const {action, cues, characters} = request;
   const latest = cues.at(-1);
   if (!latest) {
     return 'The story is just beginning. Keep watching to learn more.';
   }
   if (action === 'recap') {
+    if (request.recapPreference?.recapDepth === 'detailed') {
+      return detailedFallback(cues);
+    }
     return latest.recap ?? cues.slice(-3).map(cue => cue.text).join(' ');
   }
   return latest.entities.length
@@ -83,12 +123,35 @@ const omitsOnScreenDescription = (answer: string, request: ContextRequest) =>
     return Boolean(description) && !mentions(answer, description);
   });
 
-const rejectionFor = (answer: string, request: ContextRequest): GuardRejection | undefined => {
+const hasRequiredDetailedCoverage = (candidate: CandidateAnswer | undefined, request: ContextRequest) => {
+  const required = requiredDetailedCueIds(request);
+  if (required.length === 0) return true;
+  const grounded = candidate?.groundedCueIds ?? [];
+  const known = new Set(request.cues.flatMap(cue => (cue.id ? [cue.id] : [])));
+  return new Set(grounded).size === grounded.length && grounded.every(id => known.has(id)) && required.every(id => grounded.includes(id));
+};
+
+const rejectionFor = (
+  candidate: CandidateAnswer | undefined,
+  answer: string,
+  request: ContextRequest,
+): GuardRejection | undefined => {
   if (!answer) {
     return 'no_answer';
   }
-  if (answer.split(/\s+/).length > maxWordsFor(request)) {
+  if (wordCount(answer) > maxWordsFor(request)) {
     return 'too_long';
+  }
+  if (wordCount(answer) < minimumWordsFor(request)) {
+    return 'too_short';
+  }
+  if (request.action === 'recap' && request.recapPreference?.recapDepth === 'detailed') {
+    if (sentenceCount(answer) !== 2) {
+      return 'invalid_detailed_format';
+    }
+    if (!hasRequiredDetailedCoverage(candidate, request)) {
+      return 'insufficient_timeline_coverage';
+    }
   }
   if (containsFutureEntity(answer, request.futureOnlyEntities)) {
     return 'future_entity';
@@ -111,7 +174,7 @@ export const enforceSpoilerBoundary = (
   request: ContextRequest,
 ): ContextCue => {
   const answer = stripEchoedQuestion(candidate?.answer ?? '');
-  const rejectedBecause = rejectionFor(answer, request);
+  const rejectedBecause = rejectionFor(candidate, answer, request);
   if (rejectedBecause) {
     return {
       answer: safeFallback(request),

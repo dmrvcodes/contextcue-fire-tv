@@ -1,6 +1,6 @@
 import {tool} from '@strands-agents/sdk';
 import {z} from 'zod';
-import {modelWordTargetFor} from '../domain/spoiler-guard.ts';
+import {minimumWordsFor, modelWordTargetFor, requiredDetailedCueIds} from '../domain/spoiler-guard.ts';
 import type {ContextAction, ContextRequest, TimelineCue} from '../domain/context.types.ts';
 
 /** Tool names are part of the agent's policy contract and are asserted after every invocation. */
@@ -16,7 +16,8 @@ export interface TemporalToolAudit {
 
 const noArguments = z.object({}).strict();
 
-const toWatchedCue = ({start, end, text, recap, entities}: TimelineCue) => ({
+const toWatchedCue = ({id, start, end, text, recap, entities}: TimelineCue) => ({
+  ...(id ? {id} : {}),
   start,
   end,
   text,
@@ -81,8 +82,17 @@ export const createTemporalTools = (request: ContextRequest) => {
 export const usedRequiredTemporalTool = (action: ContextAction, audit: TemporalToolAudit) =>
   audit[requiredReadFor(action)] > 0;
 
-export const temporalResponseContract = (request: Pick<ContextRequest, 'action' | 'recapPreference'>) => ({
-  action: request.action,
-  maxWords: modelWordTargetFor(request as ContextRequest),
-  responseSchema: {answer: 'string', confidence: 'high | medium | low'},
-});
+export const temporalResponseContract = (request: Pick<ContextRequest, 'action' | 'recapPreference' | 'cues'>) => {
+  const detailed = request.action === 'recap' && request.recapPreference?.recapDepth === 'detailed';
+  return {
+    action: request.action,
+    minWords: minimumWordsFor(request as ContextRequest),
+    maxWords: modelWordTargetFor(request as ContextRequest),
+    ...(detailed ? {requiredGroundedCueIds: requiredDetailedCueIds(request as ContextRequest)} : {}),
+    responseSchema: {
+      answer: 'string',
+      confidence: 'high | medium | low',
+      ...(detailed ? {groundedCueIds: 'string[]'} : {}),
+    },
+  };
+};

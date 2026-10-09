@@ -10,7 +10,7 @@ import {UpstreamError, type UpstreamFailure} from '../domain/context.errors.ts';
 import type {CandidateAnswer, ContextAction, ContextRequest} from '../domain/context.types.ts';
 import {parseCandidate} from './context-prompt.ts';
 import {recapStyleInstruction} from '../domain/viewer-preferences.ts';
-import {modelWordTargetFor} from '../domain/spoiler-guard.ts';
+import {minimumWordsFor, modelWordTargetFor} from '../domain/spoiler-guard.ts';
 
 const AGENT_NAME = 'ContextCue Temporal Agent';
 const MAX_AGENT_TURNS = 2;
@@ -48,14 +48,22 @@ export const parseTemporalAgentCompletion = (
   return candidate ? {candidate} : {rejection: 'invalid_output'};
 };
 
-const temporalSystemPrompt = (request: Pick<ContextRequest, 'action' | 'recapPreference'>) => {
+const temporalSystemPrompt = (request: Pick<ContextRequest, 'action' | 'recapPreference' | 'cues'>) => {
   const {action} = request;
   const requiredTool = action === 'recap' ? 'get_watched_timeline' : 'get_visible_characters';
   const modelWordTarget = modelWordTargetFor(request as ContextRequest);
+  const minimumWords = minimumWordsFor(request as ContextRequest);
+  const detailedRecap = action === 'recap' && request.recapPreference?.recapDepth === 'detailed';
   const answerStyle =
     action === 'recap'
       ? `${recapStyleInstruction(request.recapPreference)} State what is happening now and the key prior context.`
       : 'The characters returned by the tool are the entire permitted name set. Return every one exactly once and in the tool order, using this compact format: "Name: approved description; Name: approved description." Do not omit a returned character. Never mention or refer to any other character.';
+  const responseSchema = detailedRecap
+    ? '{"answer":"...","confidence":"high|medium|low","groundedCueIds":["latest-cue-id","earlier-cue-id","earlier-cue-id"]}'
+    : '{"answer":"...","confidence":"high|medium|low"}';
+  const detailedEvidenceRule = detailedRecap
+    ? 'For a detailed recap, groundedCueIds must list the latest watched cue and the two earlier watched cues that ground the answer. Use only ids returned by the tool.'
+    : '';
   return `You are ${AGENT_NAME}, a spoiler-safe TV assistant.
 
 You have no factual knowledge about this programme. The request-scoped temporal tools are the only factual source. Before answering, you MUST call ${requiredTool}. Do not call external tools, infer unseen events, make predictions, or name a character that is not returned by the tool.
@@ -63,13 +71,12 @@ You have no factual knowledge about this programme. The request-scoped temporal 
 ${answerStyle}
 
 After reading the tool result, return strict JSON only:
-{"answer":"...","confidence":"high|medium|low"}
+${responseSchema}
 
 The answer must be concise, factual, and suitable for a TV card. Its answer field
-must contain no more than ${modelWordTarget} whitespace-separated words; this is
-a strict output budget, so write fewer words if unsure. Do not repeat the
-viewer’s question. The application applies an independent deterministic Spoiler
-Guard after you finish.`;
+must contain between ${minimumWords} and ${modelWordTarget} whitespace-separated words.
+Do not repeat the viewer’s question. ${detailedEvidenceRule} The application applies an
+independent deterministic Spoiler Guard after you finish.`;
 };
 
 const agentInput = (request: ContextRequest) =>

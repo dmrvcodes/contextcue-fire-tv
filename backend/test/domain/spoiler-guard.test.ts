@@ -2,21 +2,37 @@ import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 import {
   enforceSpoilerBoundary,
+  minimumWordsFor,
   modelWordTargetFor,
+  requiredDetailedCueIds,
   safeFallback,
 } from '../../src/domain/spoiler-guard.ts';
 import {bunnyRequest} from '../fixtures.ts';
 
 const whoRequest = bunnyRequest({action: 'who'});
 
+const detailedRequest = bunnyRequest({
+  recapPreference: {recapDepth: 'detailed', languageComplexity: 'standard'},
+  cues: [
+    {id: '3', start: 16, end: 29, text: 'Bunny stretches in the sunshine.', recap: 'Bunny stretches in the sunshine.', entities: ['Bunny']},
+    {id: '4', start: 29, end: 46, text: 'A butterfly circles Bunny as he picks up an apple.', recap: 'A butterfly circles Bunny as he picks up an apple.', entities: ['Bunny']},
+    {id: '5', start: 46, end: 52, text: 'Three animals watch Bunny from the grass.', recap: 'Three animals watch Bunny from the grass.', entities: ['Frank', 'Rinky', 'Gimera']},
+  ],
+  characters: {Bunny: 'a big, gentle rabbit', Frank: 'a flying squirrel', Rinky: 'a squirrel', Gimera: 'a chinchilla'},
+  futureOnlyEntities: [],
+});
+
 describe('enforceSpoilerBoundary', () => {
   it('gives the model a safety margin below the non-negotiable TV-card maximum', () => {
-    assert.equal(modelWordTargetFor(bunnyRequest()), 18);
+    assert.equal(modelWordTargetFor(bunnyRequest()), 16);
     assert.equal(modelWordTargetFor(whoRequest), 24);
     assert.equal(
       modelWordTargetFor(bunnyRequest({recapPreference: {recapDepth: 'quick', languageComplexity: 'standard'}})),
-      10,
+      8,
     );
+    assert.equal(modelWordTargetFor(detailedRequest), 30);
+    assert.equal(minimumWordsFor(detailedRequest), 22);
+    assert.deepEqual(requiredDetailedCueIds(detailedRequest), ['3', '4', '5']);
   });
 
   it('passes a safe model answer through with its confidence', () => {
@@ -36,6 +52,36 @@ describe('enforceSpoilerBoundary', () => {
   it('replaces answers too long for the TV card', () => {
     const long = Array.from({length: 31}, () => 'word').join(' ');
     assert.equal(enforceSpoilerBoundary({answer: long}, bunnyRequest()).rejectedBecause, 'too_long');
+  });
+
+  it('rejects a detailed recap that is shorter than its semantic contract', () => {
+    const result = enforceSpoilerBoundary(
+      {answer: 'Three animals watch Bunny from the grass.', groundedCueIds: ['3', '4', '5']},
+      detailedRequest,
+    );
+    assert.equal(result.rejectedBecause, 'too_short');
+    assert.equal(result.confidence, 'fallback');
+  });
+
+  it('accepts a detailed recap only when it names the required watched evidence', () => {
+    const answer = 'Three small animals watch Bunny from the grass. Earlier, Bunny wakes, stretches in sunshine, follows a butterfly, and picks up an apple in the meadow.';
+    const accepted = enforceSpoilerBoundary(
+      {answer, groundedCueIds: ['3', '4', '5'], confidence: 'high'},
+      detailedRequest,
+    );
+    assert.deepEqual(accepted, {answer, confidence: 'high', spoilerSafe: true});
+
+    const rejected = enforceSpoilerBoundary(
+      {answer, groundedCueIds: ['4', '5']},
+      detailedRequest,
+    );
+    assert.equal(rejected.rejectedBecause, 'insufficient_timeline_coverage');
+  });
+
+  it('rejects a detailed recap that does not use two sentences', () => {
+    const answer = 'Three small animals watch Bunny from the grass while Bunny wakes, stretches in sunshine, follows a butterfly, and picks up an apple in the meadow today.';
+    const result = enforceSpoilerBoundary({answer, groundedCueIds: ['3', '4', '5']}, detailedRequest);
+    assert.equal(result.rejectedBecause, 'invalid_detailed_format');
   });
 
   it('replaces a missing or empty answer', () => {
@@ -106,6 +152,13 @@ describe('enforceSpoilerBoundary', () => {
 describe('safeFallback', () => {
   it('uses the reviewed catch-up text for recap', () => {
     assert.equal(safeFallback(bunnyRequest()), 'Bunny just woke up. Nothing important has happened yet.');
+  });
+
+  it('uses several watched cues when the detailed model answer is rejected', () => {
+    const answer = safeFallback(detailedRequest);
+    assert.match(answer, /Three animals watch Bunny/);
+    assert.match(answer, /butterfly/i);
+    assert.ok(answer.split(/\s+/).length <= 30);
   });
 
   it('describes on-screen characters from the catalog notes', () => {

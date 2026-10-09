@@ -44,6 +44,14 @@ describe('parseCandidate', () => {
     assert.deepEqual(parseCandidate('{"answer":"Safe","confidence":"certain"}'), {answer: 'Safe'});
   });
 
+  it('preserves model-declared cue grounding only when every id is a string', () => {
+    assert.deepEqual(
+      parseCandidate('{"answer":"Safe","confidence":"high","groundedCueIds":["3","4","5"]}'),
+      {answer: 'Safe', confidence: 'high', groundedCueIds: ['3', '4', '5']},
+    );
+    assert.equal(parseCandidate('{"answer":"Safe","groundedCueIds":[3]}'), undefined);
+  });
+
   it('rejects prose and the wrong shape', () => {
     assert.equal(parseCandidate('Bunny is waking up.'), undefined);
     assert.equal(parseCandidate('{"answer":42}'), undefined);

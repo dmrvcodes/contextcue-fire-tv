@@ -2,16 +2,16 @@ import {
   CONFIDENCE_LEVELS,
   type CandidateAnswer,
   type Confidence,
-  type ContextAction,
   type ContextRequest,
   type TimelineCue,
 } from '../domain/context.types.ts';
+import {recapStyleInstruction} from '../domain/viewer-preferences.ts';
 
-const actionInstruction: Record<ContextAction, string> = {
+const actionInstruction = (request: ContextRequest): string => ({
   recap:
-    'Catch up a viewer who was interrupted, the way a friend would. Exactly 2 short sentences, at most 24 words in total: first what is happening right now, then the most important thing that has happened so far. Present tense, plain words. Never start with "Right now" or "So far" and do not open with scene-setting such as "In a peaceful forest". Base it on the reviewed summary below and use no facts that are not in it or in the cues.',
+    `Catch up a viewer who was interrupted, the way a friend would. ${recapStyleInstruction(request.recapPreference)} Present tense, plain words. Never start with "Right now" or "So far" and do not open with scene-setting such as "In a peaceful forest". Base it on the reviewed summary below and use no facts that are not in it or in the cues.`,
   who: 'Answer "Who\'s that?" for the LATEST cue only. For each character on screen in the latest cue, write one short sentence that gives the name and the description from the character notes. Do not repeat the question. Do not mention any other character.',
-};
+})[request.action];
 
 const formatCue = (cue: TimelineCue) =>
   `[${cue.start}-${cue.end}] ${cue.text}${cue.entities.length ? ` (on screen: ${cue.entities.join(', ')})` : ''}`;
@@ -27,7 +27,7 @@ export const buildPrompt = (request: ContextRequest) => {
   const latest = request.cues.at(-1);
   return `You are ContextCue, a spoiler-safe TV assistant.
 Playback boundary: ${request.boundary} seconds.
-Task: ${actionInstruction[request.action]}
+Task: ${actionInstruction(request)}
 
 Hard rules:
 1. Use only the timeline cues and character notes below. They are all at or before the boundary.
@@ -111,11 +111,18 @@ export const parseCandidate = (text: string): CandidateAnswer | undefined => {
     if (typeof parsed !== 'object' || parsed === null) {
       continue;
     }
-    const {answer, confidence} = parsed as Record<string, unknown>;
+    const {answer, confidence, groundedCueIds} = parsed as Record<string, unknown>;
     if (typeof answer !== 'string') {
       continue;
     }
-    return isConfidence(confidence) ? {answer, confidence} : {answer};
+    if (groundedCueIds !== undefined && (!Array.isArray(groundedCueIds) || groundedCueIds.some(id => typeof id !== 'string'))) {
+      continue;
+    }
+    return {
+      answer,
+      ...(isConfidence(confidence) ? {confidence} : {}),
+      ...(groundedCueIds ? {groundedCueIds} : {}),
+    };
   }
   return undefined;
 };

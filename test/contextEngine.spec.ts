@@ -48,6 +48,8 @@ describe('ContextCue timeline boundary', () => {
     const detailed = createContextResponse('recap', 72, {recapDepth: 'detailed', languageComplexity: 'simple'});
     expect(quick.answer.split(/\s+/).length).toBeLessThanOrEqual(14);
     expect(detailed.answer.split(/\s+/).length).toBeGreaterThanOrEqual(quick.answer.split(/\s+/).length);
+    expect(detailed.answer).toMatch(/throwing fruit/i);
+    expect(detailed.answer).toMatch(/apple/i);
     expect(passesSpoilerGuard(quick.answer, 72)).toBe(true);
     expect(passesSpoilerGuard(detailed.answer, 72)).toBe(true);
   });

@@ -8,6 +8,17 @@ export const DEFAULT_RECAP_PREFERENCE: ViewerRecapPreference = {
   languageComplexity: 'standard',
 };
 
+export interface RecapWordRange {
+  min: number;
+  max: number;
+}
+
+const RECAP_WORD_RANGES: Record<ViewerRecapPreference['recapDepth'], RecapWordRange> = {
+  quick: {min: 1, max: 12},
+  standard: {min: 12, max: 20},
+  detailed: {min: 22, max: 30},
+};
+
 /** Merges a deliberately small, remote-friendly feedback control into a safe profile. */
 export const applyRecapFeedback = (
   current: ViewerRecapPreference | undefined,
@@ -24,16 +35,10 @@ export const applyRecapFeedback = (
   }
 };
 
-export const recapWordLimit = (preference: ViewerRecapPreference | undefined) => {
-  switch (preference?.recapDepth ?? DEFAULT_RECAP_PREFERENCE.recapDepth) {
-    case 'quick':
-      return 14;
-    case 'detailed':
-      return 30;
-    case 'standard':
-      return 22;
-  }
-};
+export const recapWordRange = (preference: ViewerRecapPreference | undefined) =>
+  RECAP_WORD_RANGES[preference?.recapDepth ?? DEFAULT_RECAP_PREFERENCE.recapDepth];
+
+export const recapWordLimit = (preference: ViewerRecapPreference | undefined) => recapWordRange(preference).max;
 
 /**
  * Fixed instructions rather than user-provided prose keep response tailoring
@@ -42,9 +47,10 @@ export const recapWordLimit = (preference: ViewerRecapPreference | undefined) =>
 export const recapStyleInstruction = (preference: ViewerRecapPreference | undefined) => {
   const resolved = preference ?? DEFAULT_RECAP_PREFERENCE;
   const depth = {
-    quick: 'Use exactly one concise sentence, up to 14 words.',
-    standard: 'Use one or two concise sentences, up to 22 words.',
-    detailed: 'Use up to two concise sentences, up to 30 words. Include one causal link when the reviewed timeline supports it.',
+    quick: 'Use exactly one concise sentence, at most 12 words.',
+    standard: 'Use one or two concise sentences, between 12 and 20 words.',
+    detailed:
+      'Use exactly two sentences, between 22 and 30 words. First state what is happening now. Then connect it to at least two distinct earlier watched moments that explain it.',
   }[resolved.recapDepth];
   const language =
     resolved.languageComplexity === 'simple'

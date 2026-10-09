@@ -81,11 +81,16 @@ export type Confidence = (typeof CONFIDENCE_LEVELS)[number];
 export interface CandidateAnswer {
   answer: string;
   confidence?: Confidence;
+  /** Required only for a detailed recap; never returned to the TV client. */
+  groundedCueIds?: string[];
 }
 
 export type GuardRejection =
   | 'no_answer'
   | 'too_long'
+  | 'too_short'
+  | 'invalid_detailed_format'
+  | 'insufficient_timeline_coverage'
   | 'future_entity'
   | 'off_screen_character'
   | 'incomplete_character_set'

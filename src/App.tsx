@@ -436,6 +436,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
 
   const statusLine =
     status === 'Playing' ? '' : status === 'Paused' ? 'Paused' : status === 'Ready' ? 'Ready to watch' : status;
+  const cardAnswerLines = card?.recapPreference?.recapDepth === 'detailed' ? 5 : 4;
 
   return (
     <View style={styles.player}>
@@ -461,7 +462,7 @@ const PlayerScreen = ({onExit}: {onExit: () => void}) => {
             <View style={styles.cardAccent} />
             <Text style={styles.cardLabel}>{card.label}</Text>
           </View>
-          <Text style={styles.cardAnswer} numberOfLines={4}>
+          <Text style={styles.cardAnswer} numberOfLines={cardAnswerLines}>
             {card.answer}
           </Text>
           {card.action === 'recap' && card.recapPreference && card.preferenceSource !== 'default' && (
