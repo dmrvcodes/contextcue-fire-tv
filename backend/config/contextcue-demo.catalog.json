@@ -17,5 +17,17 @@
       "description": "a chinchilla",
       "aliases": ["Gimera", "chinchilla", "chinchillas", "three animals"]
     }
+  },
+  "visibleEntitiesByCueId": {
+    "1": [],
+    "2": ["Bunny"],
+    "3": ["Bunny"],
+    "4": ["Bunny"],
+    "5": ["Frank", "Rinky", "Gimera"],
+    "6": ["Bunny"],
+    "7": ["Bunny", "Frank", "Rinky"],
+    "8": ["Bunny"],
+    "9": ["Bunny", "Frank", "Rinky", "Gimera"],
+    "10": ["Bunny"]
   }
 }

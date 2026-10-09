@@ -11,6 +11,7 @@ const catalogSchema = z
       z.string().min(1),
       z.object({description: z.string().trim().min(1), aliases: z.array(z.string().trim().min(1)).min(1)}).strict(),
     ),
+    visibleEntitiesByCueId: z.record(z.string().min(1), z.array(z.string().trim().min(1))).optional(),
   })
   .strict();
 
@@ -45,6 +46,7 @@ const main = async () => {
     assetId: catalog.assetId,
     vtt,
     characters: catalog.characters as CharacterCatalog,
+    ...(catalog.visibleEntitiesByCueId ? {visibleEntitiesByCueId: catalog.visibleEntitiesByCueId} : {}),
     generator: createBedrockCueSummaryGenerator({modelId: args.modelId, region: process.env.AWS_REGION}),
   });
   const out = resolve(args.out);

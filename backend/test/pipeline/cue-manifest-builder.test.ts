@@ -53,4 +53,31 @@ describe('buildCueManifest', () => {
   it('uses approved catalog aliases for entities rather than model-selected names', () => {
     assert.deepEqual(entitiesForCue('A squirrel watches the rabbit.', catalog), ['Bunny', 'Rinky']);
   });
+
+  it('uses reviewed timed visibility annotations when a cue mentions someone outside the frame', async () => {
+    const manifest = await buildCueManifest({
+      assetId: 'demo',
+      vtt,
+      characters: catalog,
+      visibleEntitiesByCueId: {first: ['Bunny'], second: ['Rinky']},
+      generatedAt: '2026-10-10T10:00:00.000Z',
+      generator: {modelId: 'test-model', async generate(cue) { return cue.text; }},
+    });
+
+    assert.deepEqual(manifest.cues[1].entities, ['Rinky']);
+  });
+
+  it('rejects incomplete timed visibility annotations', async () => {
+    await assert.rejects(
+      buildCueManifest({
+        assetId: 'demo',
+        vtt,
+        characters: catalog,
+        visibleEntitiesByCueId: {first: ['Bunny']},
+        generatedAt: '2026-10-10T10:00:00.000Z',
+        generator: {modelId: 'test-model', async generate(cue) { return cue.text; }},
+      }),
+      /cover every source cue exactly once/,
+    );
+  });
 });

@@ -211,7 +211,7 @@ claiming an unverified model score.
 - Playback, D-pad focus, OK/select, Back, Menu, rewind, and fast-forward were
   exercised in the simulator.
 - End-of-video state displays `Finished` and `Watch again` at 1:18 / 1:18.
-- Frontend test suite: 23 passing tests.
+- Frontend test suite: 24 passing tests.
 - Backend test suite: 61 passing tests.
 - SAM template validation and build pass.
 - A real end-to-end Vega → API Gateway → Lambda → Bedrock → Vega answer was

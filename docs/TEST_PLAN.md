@@ -26,8 +26,8 @@ Acceptance criteria:
 - TypeScript produces no errors.
 - ESLint produces no errors; the two documented Amazon
   system-distributed-library warnings are acceptable.
-- Frontend tests pass (currently 23).
-- Backend tests pass (currently 70), including private-manifest S3 loading and
+- Frontend tests pass (currently 24).
+- Backend tests pass (currently 72), including private-manifest S3 loading and
   caching, WebVTT parsing, one-segment-at-a-time generation, source-hash
   provenance, server-side playhead filtering, Strands tool isolation, mandatory
   tool-use checks, loop-limit rejection, and error mapping.

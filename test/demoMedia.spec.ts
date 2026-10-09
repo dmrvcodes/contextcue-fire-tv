@@ -63,6 +63,12 @@ describe('demo media package', () => {
     });
   });
 
+  it("uses the three visible animals, not Bunny's off-screen mention, for the Who's that? frame", () => {
+    const threeAnimalsCue = timeline.find(cue => cue.start === 46.5);
+    expect(threeAnimalsCue?.entities).toEqual(['Frank', 'Rinky', 'Gimera']);
+    expect(threeAnimalsCue?.entities).not.toContain('Bunny');
+  });
+
   // Metro resolves `.json` before `.ts`, so `./demoMedia` would silently load
   // a sibling `demoMedia.json` instead of the module.
   it('has no source files that share a basename', () => {

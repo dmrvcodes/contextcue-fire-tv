@@ -9,6 +9,7 @@ export interface CatalogCharacter {
 }
 
 export type CharacterCatalog = Record<string, CatalogCharacter>;
+export type VisibleEntitiesByCueId = Record<string, readonly string[]>;
 
 export interface CueSummaryGenerator {
   readonly modelId: string;
@@ -33,6 +34,39 @@ export const entitiesForCue = (text: string, catalog: CharacterCatalog) =>
     .filter(([name, character]) => hasAlias(text, name) || character.aliases.some(alias => hasAlias(text, alias)))
     .map(([name]) => name);
 
+/**
+ * Captions can mention a character who is not in frame (for example, “Frank
+ * watches Bunny”). Publishers can attach reviewed timed visibility metadata.
+ * When supplied, it must describe every source cue so incomplete annotations
+ * cannot silently fall back to textual mention matching.
+ */
+const validateVisibleEntitiesByCueId = (
+  sourceCues: ParsedWebVttCue[],
+  characters: CharacterCatalog,
+  visibleEntitiesByCueId?: VisibleEntitiesByCueId,
+) => {
+  if (!visibleEntitiesByCueId) return undefined;
+
+  const expectedCueIds = new Set(sourceCues.map(cue => cue.id));
+  const suppliedCueIds = Object.keys(visibleEntitiesByCueId);
+  if (suppliedCueIds.length !== expectedCueIds.size || suppliedCueIds.some(id => !expectedCueIds.has(id))) {
+    throw new Error('visible entity annotations must cover every source cue exactly once');
+  }
+
+  const knownCharacters = new Set(Object.keys(characters));
+  for (const [cueId, entities] of Object.entries(visibleEntitiesByCueId)) {
+    if (new Set(entities).size !== entities.length) {
+      throw new Error(`visible entity annotation contains duplicates for cue ${cueId}`);
+    }
+    for (const entity of entities) {
+      if (!knownCharacters.has(entity)) {
+        throw new Error(`visible entity annotation references character not in catalog: ${entity}`);
+      }
+    }
+  }
+  return visibleEntitiesByCueId;
+};
+
 const normalizeSummary = (value: string) => {
   const summary = value.replace(/\s+/g, ' ').trim();
   if (!summary) {
@@ -48,16 +82,20 @@ export const buildCueManifest = async ({
   assetId,
   vtt,
   characters,
+  visibleEntitiesByCueId,
   generator,
   generatedAt = new Date().toISOString(),
 }: {
   assetId: string;
   vtt: string;
   characters: CharacterCatalog;
+  /** Reviewed per-cue visual metadata; takes precedence over textual mentions. */
+  visibleEntitiesByCueId?: VisibleEntitiesByCueId;
   generator: CueSummaryGenerator;
   generatedAt?: string;
 }): Promise<CueManifest> => {
   const sourceCues = parseWebVtt(vtt);
+  const reviewedVisibility = validateVisibleEntitiesByCueId(sourceCues, characters, visibleEntitiesByCueId);
   const catalogNotes = Object.fromEntries(
     Object.entries(characters).map(([name, character]) => [name, character.description]),
   );
@@ -72,7 +110,7 @@ export const buildCueManifest = async ({
       end: sourceCue.end,
       text: sourceCue.text,
       recap,
-      entities: entitiesForCue(sourceCue.text, characters),
+      entities: [...(reviewedVisibility?.[sourceCue.id] ?? entitiesForCue(sourceCue.text, characters))],
       source: {vttCueIds: [sourceCue.id], sourceTextSha256: sha256(sourceCue.text)},
     });
   }

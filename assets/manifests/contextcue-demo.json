@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetId": "contextcue-demo",
-  "generatedAt": "2026-10-09T21:37:11.397Z",
+  "generatedAt": "2026-10-09T22:21:38.304Z",
   "pipeline": {
     "name": "ContextCue Cue Generation Pipeline",
     "modelId": "amazon.nova-lite-v1:0",
@@ -84,7 +84,6 @@
       "text": "Three small animals watch Bunny from the grass: a chinchilla, a squirrel and a flying squirrel.",
       "recap": "Three small animals, a chinchilla, a squirrel, and a flying squirrel, watch Bunny from the grass.",
       "entities": [
-        "Bunny",
         "Frank",
         "Rinky",
         "Gimera"
@@ -117,7 +116,7 @@
       "start": 56.5,
       "end": 67.93299999999999,
       "text": "The squirrels sneak up behind Bunny and hide in the tree around him.",
-      "recap": "Squirrels sneak behind Bunny and hide in a tree around him.",
+      "recap": "Squirrels sneak up behind Bunny and hide in the tree around him.",
       "entities": [
         "Bunny",
         "Frank",
