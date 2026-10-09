@@ -64,14 +64,15 @@ after seven days. Keep access active through judging.
 
 - [ ] Invite `testing@devpost.com` if GitHub accepts the address for repository
       collaboration.
-- [ ] Invite `chris-trag`.
-- [ ] Invite `knmeiss`.
-- [ ] Invite `giolaq`.
-- [ ] Invite `anishamalde`.
-- [ ] Invite `mosesroth`.
-- [ ] Invite `emersonsklar`.
+- [x] Invite `chris-trag` (sent 2026-10-09).
+- [x] Invite `knmeiss` (sent 2026-10-09).
+- [x] Invite `giolaq` (sent 2026-10-09).
+- [x] Invite `anishamalde` (sent 2026-10-09).
+- [x] Invite `mosesroth` (accepted; collaborator as of 2026-10-09 12:07 UTC).
+- [x] Invite `emersonsklar` (sent 2026-10-09).
 - [ ] Confirm each invitation is accepted or still pending and less than seven
-      days old at submission time.
+      days old at submission time. Pending invitations are visible only to the
+      repository owner (`dmrvcodes`) under Settings → Collaborators.
 - [ ] Re-send any expired invitation.
 
 ## 5. Demonstration video

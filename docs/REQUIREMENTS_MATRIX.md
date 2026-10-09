@@ -9,7 +9,7 @@ submission evidence. It is an internal compliance aid, not Devpost copy.
 | Working Fire TV app on Fire OS or Vega OS        | `manifest.toml`, `src/App.tsx`, release VPKGs                              | Final video shows release build in Vega Virtual Device |                         Ready |
 | Demo-ready functionality                         | W3C playback, context actions, fallback, tests                             | Final video shows Catch me up, Who's that?, recap tailoring, and resume | Ready |
 | Required source, assets, and run instructions    | `README.md`, `src/`, `backend/`, `assets/`, `scripts/`, `template.yaml`    | Private repository URL                            |                            Ready |
-| Public OSS repo or private judge access          | Private `dmrvcodes/contextcue-fire-tv`                                     | Invite Devpost/Amazon reviewers at submission     |              Pending invitations |
+| Public OSS repo or private judge access          | Private `dmrvcodes/contextcue-fire-tv`                                     | Amazon reviewers invited 2026-10-09; `mosesroth` accepted |              Invitations sent |
 | Demo under three minutes                         | Local final export: 2:05.8; `docs/DEMO_SCRIPT.md`                         | Public YouTube: https://www.youtube.com/watch?v=pzuLkEY8f7g | Ready |
 | Demo shows intended platform                     | Vega release and VVD test plan                                             | Final video includes VVD and virtual remote footage |                         Ready |
 | English materials                                | Repository and `docs/` are English                                         | Final video narration and form copy are English   |                         Ready |
@@ -41,7 +41,8 @@ recorded in `docs/DELIVERY_CHECKLIST.md`.
 
 - Git commit/tag: `<ADD_SUBMITTED_SHA_OR_TAG>`
 - Release build evidence: `<ADD_FRESH_CHECKOUT_BUILD_DATE>`
-- Public video: `<ADD_URL>`
+- Public video: https://www.youtube.com/watch?v=pzuLkEY8f7g
 - Devpost project: `<ADD_URL>`
-- Reviewer invitations checked at: `<ADD_UTC_TIMESTAMP>`
+- Reviewer invitations checked at: 2026-10-09 12:07 UTC (`mosesroth` accepted;
+  others pending acceptance)
 - AWS endpoint/media checked at: `<ADD_UTC_TIMESTAMP>`
