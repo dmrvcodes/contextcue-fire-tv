@@ -171,13 +171,6 @@ To generate a new title manifest at catalog ingest time, run the deliberately
 offline command below. It invokes Nova Lite once per timed source segment, so a
 later subtitle line never enters an earlier cue-generation request.
 
-When a caption or descriptive metadata segment mentions somebody outside the
-frame, the catalog can provide `visibleEntitiesByCueId`: reviewed timed visual
-metadata. If present, it must cover every source cue and may name only catalog
-characters; it takes precedence over text-alias matching. This keeps a
-reference such as “the animals watch Bunny” from making off-screen Bunny a
-valid answer to **Who's that?**.
-
 ```bash
 cd backend
 AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run cues:generate -- \

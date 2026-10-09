@@ -23,14 +23,12 @@ description remain the authoritative implementation evidence.
 
 The earlier implementation described Frank as someone who “leads the group.”
 Leadership is not observable in the current scene, so that wording was removed
-before the final export. The timed visibility metadata for this close-up names
-only the three animals actually in frame; Bunny is a textual reference, not a
-valid **Who's that?** result. The submitted demo text is observation-safe:
+before the final export. The submitted demo text is observation-safe:
 
-> “Frank is a flying squirrel. Rinky is a squirrel. Gimera is a chinchilla.”
+> “Frank, the flying squirrel; Rinky, the squirrel; and Gimera, the chinchilla
+> are watching Bunny from the grass.”
 
-Names are the purpose of the feature; future-looking role descriptions and
-off-screen references are not.
+Names are the purpose of the feature; future-looking role descriptions are not.
 
 ## Before recording
 
