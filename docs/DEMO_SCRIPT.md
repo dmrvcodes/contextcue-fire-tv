@@ -78,11 +78,11 @@ word-for-word; leave them on screen long enough to be read.
 | **0:00–0:07** | Full-bleed clip at about 00:50: Bunny is unaware while three animals watch from the grass. One brief pause-frame suggests an interruption. | “You come back to a film after an interruption. You need context, but a generic recap can reveal what happens next.” |
 | **0:07–0:15** | ContextCue home in Vega Virtual Device. Keep the remote visible for two seconds. Press `OK` on **Start demo**, then cut to the player at 00:49–00:51. | “ContextCue is a remote-first Fire TV experience on Vega OS. It brings viewers back into the moment without looking ahead.” |
 | **0:15–0:28** | Reveal the player chrome. `RIGHT` to **Catch me up**, then `OK`. Hold the loaded **CATCH ME UP** card for three seconds; the user must be able to read it. | “At this exact moment, Catch me up pauses the film and creates a short explanation for the TV.” |
-| **0:28–0:40** | Hold the card and its Watched / Upcoming bar for two seconds. Then make one clean cut to the **Temporal Safety** diagram specified below. | “Five watched scene cues are eligible. Everything after this playhead is locked before a request is made.” |
+| **0:28–0:40** | Hold the card and its Watched / Upcoming bar for two seconds. Then make one clean cut to the **Temporal Safety** diagram specified below. | “Five watched scene cues are eligible. Everything after this playhead is excluded before the model receives context.” |
 | **0:40–0:56** | Return to the app. `OK` opens **MAKE THIS RECAP BETTER**; `OK` chooses **More context**. Hold the tailored result and its `TAILORED FOR THIS SESSION · MORE CONTEXT` label. | “The viewer can refine the answer with the D-pad. I choose more context, and the current answer changes immediately.” |
 | **0:56–1:10** | `BACK`, `RIGHT`, `OK` to ask **Catch me up** again. Hold the second tailored card. No editorial caption: the narration carries the AgentCore point, and the Request Path diagram repeats it. | “On the next request, AgentCore Memory recalls only that response style. It does not store the video, plot, answer, or a viewer profile.” |
-| **1:10–1:25** | `BACK`, `RIGHT`, `RIGHT`, `OK` to open **WHO'S THAT?**. Hold the corrected answer over the frame with all three animals clearly visible. | “Who’s that uses the same boundary. It identifies characters visible now, without using future scenes.” |
-| **1:25–1:40** | Show the **Request Path** diagram specified below as a full-screen, readable editorial card. This is the only architecture shot. | “Vega sends only eligible cues through API Gateway and Lambda. The Strands temporal agent calls Bedrock Nova Lite. A deterministic Spoiler Guard checks the answer before it reaches the TV.” |
+| **1:10–1:25** | `BACK`, `RIGHT`, `RIGHT`, `OK` to open **WHO'S THAT?**. Hold the corrected answer over the frame with all three animals clearly visible. | “Who’s that uses the same server-side boundary. It identifies characters visible now, without using future scenes.” |
+| **1:25–1:40** | Show the **Request Path** diagram specified below as a full-screen, readable editorial card. This is the only architecture shot. | “Vega sends an asset ID, playhead, and the requested action — never a scene list. Lambda reads a private cue manifest and gives the Strands agent only watched cues. Bedrock Nova Lite drafts the answer; Spoiler Guard checks it before it reaches TV.” |
 | **1:40–1:49** | Return to the actual player. `BACK`, then `OK` on **Resume**. Let playback run and its chrome hide after the idle timeout. | “Back returns directly to the film. The controls disappear because the viewing experience, not the AI, is the main event.” |
 | **1:49–1:57** | **Impact.** Playback continues with no UI; only the film is on screen. | “ContextCue helps families keep watching together instead of making people choose between confusion and spoilers.” |
 | **1:57–2:06** | Static, non-animated end card over the blurred film: `ContextCue` / `Fire TV Track · AWS Builder` / `Understand what you’re watching. Without spoilers.` Keep the media attribution readable at the bottom for five seconds. | “ContextCue. Understand what you’re watching, without spoilers.” |
@@ -102,24 +102,27 @@ PLAYHEAD  0:51
 [ 01 ][ 02 ][ 03 ][ 04 ][ 05 ]  →  Eligible scene cues
                                           ↓
 [ 🔒 ][ 🔒 ][ 🔒 ][ 🔒 ][ 🔒 ]     Temporal Agent (Strands) → Nova Lite
- Future scenes: never sent                         ↓
+ Future cues: never reach the agent                ↓
                                              Spoiler Guard → TV answer
 ```
 
 - Tiles 01–05 are teal and animate in once, left to right.
 - Future tiles are dark grey with a lock; no arrow may leave them.
-- Keep the on-screen statement to one sentence: **“Future scenes are never
-  sent.”**
+- Keep the on-screen statement to one sentence: **“Future cues never reach
+  the agent.”**
 - Do not show API service names here. The point is the data boundary.
 
 ### Request Path — 1:25–1:40
 
 ```text
-Vega player  →  5 eligible cues  →  API Gateway + Lambda
-                                              ↓
-                         Temporal Agent (Strands) → Bedrock Nova Lite
-                                              ↓
-                                  Spoiler Guard → Context card
+Vega player
+asset ID + playhead + action  →  API Gateway + Lambda  ←  Private cue manifest (S3)
+                                  ↓
+                     5 watched cues only  →  Temporal Agent (Strands)
+                                                        ↓
+                                              Bedrock Nova Lite
+                                                        ↓
+                                        Spoiler Guard → Context card
 
 AgentCore Memory: response style only — never story data
 ```
