@@ -22,8 +22,9 @@ one purpose to avoid inconsistent claims.
 - Demonstrated platform: **Vega OS in Vega Virtual Device**
 - Demonstrated media mode: **video on demand**
 - Repository: **private GitHub repository shared with judges at submission**
-- Open Source mini challenge: **not claimed** without a separate qualifying
-  public contribution created during the event window
+- Open Source mini challenge: **entered** with the public
+  [`playhead-safe-ai` contribution](https://github.com/AmazonAppDev/devices-agent-skills/pull/12)
+  to the Amazon Devices Agent Skills repository
 
 ## Source-of-truth rules
 

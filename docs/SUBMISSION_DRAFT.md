@@ -15,8 +15,8 @@ Understand what you are watching — without spoilers.
 
 - Primary track: **Fire TV** — priority category: **AI-enhanced viewing**
 - Mini challenge: **AWS Builder**
-- Open Source mini challenge: **do not select** unless a separate qualifying
-  public contribution is completed during the hackathon window.
+- Open Source mini challenge: **select** — contribution PR:
+  https://github.com/AmazonAppDev/devices-agent-skills/pull/12
 
 ## What it does
 
@@ -160,6 +160,28 @@ timeline data model, Spoiler Guard, Strands temporal agent, Bedrock and AgentCor
 Memory integration, Lambda/API Gateway/S3
 infrastructure, deployment scripts, tests, release packaging, product feedback,
 and submission documentation.
+
+## Open Source mini challenge
+
+- Contribution URL: https://github.com/AmazonAppDev/devices-agent-skills/pull/12
+- Contribution fork/branch: https://github.com/dmrvcodes/devices-agent-skills/tree/feature/playhead-safe-ai
+- Project repository URL: https://github.com/dmrvcodes/contextcue-fire-tv
+- GitHub username: `dmrcodes`
+
+During the hackathon window, I added the `playhead-safe-ai` Agent Skill to the
+public Amazon Devices community skill collection. It provides reusable guidance
+for video and audio assistants that must answer from the viewer's current
+playback boundary. The skill defines deterministic cue eligibility, request-
+scoped temporal tools, post-generation validation, stale-answer invalidation,
+privacy-safe memory/cache/logging boundaries, failure behavior, and a test
+matrix for exact boundary edges and adversarial model output.
+
+The contribution matters because prompt wording alone cannot enforce a spoiler
+boundary. Future facts must be filtered before inference and the generated
+answer must be validated before it reaches a TV surface. The new skill is
+platform-neutral and complements the repository's existing TV focus and layout
+guidance. It is directly informed by the ContextCue implementation but does not
+copy application-specific code or media data.
 
 ## Verification
 

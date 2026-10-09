@@ -12,8 +12,12 @@ hour. Keep judging access available through November 20, 2026 at 12:00 PM PT.
 - [ ] Join the hackathon and create/save the Devpost draft.
 - [x] Primary track selected in project documentation: **Fire TV**.
 - [x] Mini challenge selected in project documentation: **AWS Builder**.
-- [x] Open Source mini challenge excluded unless a separate qualifying public
-      contribution is completed during the submission window.
+- [x] Open Source mini challenge contribution created during the submission
+      window: https://github.com/AmazonAppDev/devices-agent-skills/pull/12
+- [x] Contribution fork/branch is public:
+      https://github.com/dmrvcodes/devices-agent-skills/tree/feature/playhead-safe-ai
+- [ ] Select Open Source mini challenge and paste the contribution URL into
+      Devpost.
 
 ## 2. Working Fire TV / Vega project
 

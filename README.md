@@ -36,8 +36,11 @@ fully operable with a standard remote.
   SDK, Amazon Bedrock (Amazon Nova Lite), and Amazon Bedrock AgentCore Memory
   are used by the deployed product flow. See the concise
   [AWS Builder evidence guide](docs/AWS_BUILDER_EVIDENCE.md).
-- Open Source mini challenge: **not claimed** without a separate qualifying
-  public contribution made during the event window.
+- Open Source mini challenge: **entered** with a separate public contribution
+  to [AmazonAppDev/devices-agent-skills](https://github.com/AmazonAppDev/devices-agent-skills/pull/12).
+  The contribution adds the reusable
+  [`playhead-safe-ai`](https://github.com/dmrvcodes/devices-agent-skills/tree/feature/playhead-safe-ai)
+  Agent Skill for timeline-bounded media AI.
 
 ## Architecture
 
