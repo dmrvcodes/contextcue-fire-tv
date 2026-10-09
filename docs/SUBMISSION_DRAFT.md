@@ -165,7 +165,7 @@ and submission documentation.
 
 - Contribution URL: https://github.com/AmazonAppDev/devices-agent-skills/pull/12
 - Contribution fork/branch: https://github.com/dmrvcodes/devices-agent-skills/tree/feature/playhead-safe-ai
-- Project repository URL: https://github.com/dmrvcodes/contextcue-fire-tv
+- Project repository URL: https://github.com/dmrvcodes/devices-agent-skills
 - GitHub username: `dmrvcodes`
 
 During the hackathon window, I added the `playhead-safe-ai` Agent Skill to the
