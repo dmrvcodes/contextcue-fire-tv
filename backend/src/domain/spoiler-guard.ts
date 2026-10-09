@@ -69,8 +69,17 @@ const detailedFallback = (cues: ContextRequest['cues']) => {
   const newestFirst = [recent.at(-1), ...recent.slice(0, -1).reverse()].filter(
     (cue): cue is NonNullable<typeof cue> => cue !== undefined,
   );
-  const words = newestFirst.flatMap(cue => (cue.recap ?? cue.text).trim().split(/\s+/));
-  return words.slice(0, MAX_WORDS.recap).join(' ');
+  const selected: string[] = [];
+  let remaining = MAX_WORDS.recap;
+  for (const cue of newestFirst) {
+    const sentence = (cue.recap ?? cue.text).trim();
+    const words = wordCount(sentence);
+    if (words <= remaining) {
+      selected.push(sentence);
+      remaining -= words;
+    }
+  }
+  return selected.join(' ') || newestFirst[0]?.recap || newestFirst[0]?.text || '';
 };
 
 /** The reviewed answer for this moment; always safe, used whenever the model's is not. */
@@ -146,7 +155,8 @@ const rejectionFor = (
     return 'too_short';
   }
   if (request.action === 'recap' && request.recapPreference?.recapDepth === 'detailed') {
-    if (sentenceCount(answer) !== 2) {
+    const sentences = sentenceCount(answer);
+    if (sentences < 2 || sentences > 3) {
       return 'invalid_detailed_format';
     }
     if (!hasRequiredDetailedCoverage(candidate, request)) {

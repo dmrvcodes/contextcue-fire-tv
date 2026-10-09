@@ -78,10 +78,18 @@ describe('enforceSpoilerBoundary', () => {
     assert.equal(rejected.rejectedBecause, 'insufficient_timeline_coverage');
   });
 
-  it('rejects a detailed recap that does not use two sentences', () => {
+  it('rejects a detailed recap that does not contain at least two sentences', () => {
     const answer = 'Three small animals watch Bunny from the grass while Bunny wakes, stretches in sunshine, follows a butterfly, and picks up an apple in the meadow today.';
     const result = enforceSpoilerBoundary({answer, groundedCueIds: ['3', '4', '5']}, detailedRequest);
     assert.equal(result.rejectedBecause, 'invalid_detailed_format');
+  });
+
+  it('tolerates a third complete sentence when the model otherwise meets the detailed contract', () => {
+    const answer = 'Three small animals watch Bunny from the grass. Earlier, Bunny wakes and stretches in sunshine. A butterfly circles him as he picks up an apple.';
+    assert.equal(
+      enforceSpoilerBoundary({answer, groundedCueIds: ['3', '4', '5']}, detailedRequest).rejectedBecause,
+      undefined,
+    );
   });
 
   it('replaces a missing or empty answer', () => {
@@ -159,6 +167,7 @@ describe('safeFallback', () => {
     assert.match(answer, /Three animals watch Bunny/);
     assert.match(answer, /butterfly/i);
     assert.ok(answer.split(/\s+/).length <= 30);
+    assert.match(answer, /[.!?]$/);
   });
 
   it('describes on-screen characters from the catalog notes', () => {
