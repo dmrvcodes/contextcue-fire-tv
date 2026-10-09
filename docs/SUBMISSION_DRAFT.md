@@ -82,7 +82,6 @@ does not depend on the model following a prompt.
   failures.
 - Viewer-controlled recap depth and language simplicity, retained for the
   anonymous viewing session by AgentCore Memory.
-- Developer proof panel showing the eligible scene count, model, and confidence.
 - TV-safe responsive layout verified at 1280×720 and 1920×1080.
 
 ## AWS Builder integration
@@ -133,9 +132,9 @@ required by the Fire TV track.
 ContextCue is deliberately remote-first. It uses clear focus treatment, 5%
 TV-safe margins, short copy, and chrome that hides during playback. Context cards
 occupy one side of the picture rather than covering the whole scene. The viewer
-can improve a recap with three concrete choices rather than writing a prompt. The
-developer proof panel is hidden from the normal viewer flow and is available from
-the Menu button for judging evidence.
+can improve a recap with three concrete choices rather than writing a prompt.
+The submitted video explains the safety boundary with an editorial diagram,
+leaving the viewer experience free of developer-only UI.
 
 The demo is video-on-demand because it provides a deterministic timeline for a
 repeatable judging demo. The code also contains a live-state presentation path
@@ -177,6 +176,9 @@ and submission documentation.
 - A real `default → feedback → AgentCore Memory recall` session was verified;
   every response was `200`, `high` confidence, and spoiler-safe.
 - The local fallback was verified with an unreachable endpoint.
+- The final English demo export is 2:05.8, includes the Big Buck Bunny
+  attribution, and shows the Vega Virtual Device, remote flow, spoiler
+  boundary, recap tailoring, AgentCore recall, character lookup, and AWS path.
 
 Re-run the release checklist immediately before submission so these counts and
 claims match the submitted commit.

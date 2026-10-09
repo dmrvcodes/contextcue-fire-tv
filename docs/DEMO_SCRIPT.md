@@ -1,100 +1,157 @@
 # ContextCue — final demo-video director's script
 
-**Final cut target:** 2:42. The Devpost limit is *under 3:00*; do not use the
-remaining 18 seconds. Record the submitted release package in Vega Virtual
-Device. Spoken narration and every edited title card must be in English.
+**Final export:** 2:05.8. The Devpost limit is *under 3:00*. The final capture
+uses the submitted release package in Vega Virtual Device; spoken narration and
+edited text are in English.
 
-This is a product demo, not a setup tutorial or a test report. It proves the
-primary **Fire TV** track and the **AWS Builder** integration in one coherent
-viewer journey.
+The final video proves a complete **Fire TV** viewer experience first. The AWS
+implementation is explained with one deliberate edit, not a consumer-facing
+debug screen.
+
+## Decision: no Developer Proof in the final video
+
+Do **not** press `MENU` and do not show the in-app `DEVELOPER PROOF` panel.
+It is useful for local QA, but it exists only to prove implementation and makes
+the product feel like a debug build when placed beside consumer cards.
+
+Replace it with a short, full-screen editorial diagram. That diagram explains
+the actual differentiator — the temporal safety boundary — more clearly than a
+list of component names. The repository, infrastructure and Devpost AWS Builder
+description remain the authoritative implementation evidence.
+
+## Final character-safety correction
+
+The earlier implementation described Frank as someone who “leads the group.”
+Leadership is not observable in the current scene, so that wording was removed
+before the final export. The submitted demo text is observation-safe:
+
+> “Frank, the flying squirrel; Rinky, the squirrel; and Gimera, the chinchilla
+> are watching Bunny from the grass.”
+
+Names are the purpose of the feature; future-looking role descriptions are not.
 
 ## Before recording
 
-1. Launch the release `aarch64` VPKG in Vega Virtual Device and leave it on
-   the ContextCue home screen. Start a fresh app process so the first recap is
-   the default one; the later request in this same recording can then prove
-   that the session preference was recalled.
-2. Use the regular VOD demo. After starting playback, let it reach
-   **00:49–00:51** before requesting context. At that point the three animals
-   are visible and exactly **5 of 10** timeline scenes are eligible. Do not
-   seek past that point before the first request.
-3. Capture the Vega Virtual Device window at 1080p. For the first two seconds
-   leave the title bar and virtual remote visible; this is the Vega/remote
-   proof. After that, cut to a 16:9 crop of the app viewport. The macOS desktop,
-   terminal, AWS console, account IDs, and browser chrome must never appear.
-4. Turn off notifications. Record the narration separately in a quiet room and
-   lay it over the footage. The sample video is muted; use **no music**.
-5. Do not show a failure state, raw logs, tests, or an AWS console. The fallback
-   behaviour is important, but it is evidenced by code and documentation. The
-   video must make the working viewer experience feel inevitable.
+1. Launch the release `aarch64` VPKG in Vega Virtual Device and leave it on the
+   ContextCue home screen. Start a fresh app process, so the first recap is the
+   default one and the second request can prove that the style was remembered.
+2. Start regular VOD playback and let it reach **00:49–00:51** before the first
+   request. The three animals are visible and exactly **5 of 10** timeline scenes
+   are eligible. Do not seek past this point before the first request.
+3. Record the entire Vega Virtual Device window at 1080p. For the first two
+   seconds leave the title bar and virtual remote visible. Then cut to a stable
+   16:9 crop of the app viewport. Do not show the macOS desktop, terminal, AWS
+   console, account IDs or browser chrome.
+4. Record the voice-over separately. Do not use background music. Do not leave
+   a still UI state silent for more than four seconds, except for the five-second
+   final end card.
+5. Do not show failed calls, test output, raw logs, an AWS console, or
+   `DEVELOPER PROOF`. Fallback behaviour belongs in the repository and Devpost
+   explanation, not the hero video.
 
 ## Remote choreography
 
-Use a single fresh-app take for the functional sequence below. `OK`, `RIGHT`,
-`BACK`, and `MENU` refer to the Vega virtual remote. Let every generated card
-remain completely still for at least three seconds; a judge needs time to read
-it.
+Use a single fresh-app take. `OK`, `RIGHT`, and `BACK` refer to the Vega virtual
+remote. The final cut may remove waiting time, but not alter the order or outcome
+of real interactions.
 
 | Moment | Exact remote action | Expected visible state |
 | --- | --- | --- |
 | Home | `OK` | **Start demo** opens the player. |
-| Start playback | `OK` | Playback begins from the **Play** control. Do not record the 49-second wait; cut from an earlier captured clip to the 00:49–00:51 state. |
-| First recap | `RIGHT`, then `OK` | Focus moves from **Pause** to **Catch me up**; a spoiler-safe recap card appears. |
-| Refine it | `OK`, then `OK` | **Make this recap better** is already focused; then **More context** is already focused. The next recap is marked `TAILORED FOR THIS SESSION · MORE CONTEXT`. |
-| Recall the preference | `BACK`, then `RIGHT`, `OK` | Close the tailored card. **Resume** is focused; move once to **Catch me up** and request it again. The new result uses the saved session style. |
-| Technical proof | `MENU` | Toggle **DEVELOPER PROOF** over this second recap. It must show `Eligible scenes: 5 of 10` and say later scenes are never used or sent. |
-| Character question | `MENU`, `BACK`, then `RIGHT`, `RIGHT`, `OK` | Hide the developer panel, close the recap, move from **Resume** past **Catch me up** to **Who's that?**, and open the character card. |
+| Start playback | `OK` | Playback begins from **Play**. Do not record the 49-second wait; use a clean cut to the player at 00:49–00:51. |
+| First recap | `RIGHT`, then `OK` | Focus moves from **Pause** to **Catch me up**; the spoiler-safe recap card appears. |
+| Tailor it | `OK`, then `OK` | **Make this recap better** is focused, then **More context** is focused. The result is marked `TAILORED FOR THIS SESSION · MORE CONTEXT`. |
+| Recall style | `BACK`, then `RIGHT`, `OK` | Close the tailored card, move from **Resume** to **Catch me up**, and request it again. The same style is recalled. |
+| Character question | `BACK`, then `RIGHT`, `RIGHT`, `OK` | Close the recap, move from **Resume** past **Catch me up** to **Who's that?**, and show the corrected observation-safe answer. |
 | Return to viewing | `BACK`, then `OK` | Close the card; **Resume** is focused. Resume playback and wait for the chrome to hide naturally. |
 
-If focus is ever not where the table says, stop and restart the take. Do not
-show searching around the controls in the final cut.
+If focus is not where the table says, restart the take. Never include control
+searching or missed button presses in the final edit.
 
-## Time-coded final cut and exact narration
+## Time-coded cut and exact narration
 
-The text in the **Say exactly** column is the entire voice-over. Do not read the
-generated answer aloud: hold it on screen instead. Natural pauses are deliberate
-and give the viewer time to inspect the proof.
+The **Say exactly** column is the full voice-over. Do not read generated cards
+word-for-word; leave them on screen long enough to be read.
 
 | Final time | Show exactly | Say exactly |
 | --- | --- | --- |
-| **0:00–0:09** | Full-bleed clip around 00:49: Bunny is unaware while the three animals are in the grass. No UI for the first second; then a subtle pause-frame or quick interruption cut. | “You come back to a film after an interruption. You need context, but a generic recap can reveal what is about to happen.” |
-| **0:09–0:19** | ContextCue home in Vega Virtual Device. Keep the virtual remote visible for two seconds. Press `OK` on **Start demo**. Cut to the player at 00:49–00:51, with the three animals visible. | “ContextCue is a remote-first Fire TV experience running on Vega OS. It brings viewers back into the moment without looking ahead.” |
-| **0:19–0:34** | Reveal the player chrome. Show `RIGHT` moving focus to **Catch me up**, then `OK`. Let the loaded **CATCH ME UP** card fill the screen for four seconds. | “I am at fifty seconds. On the remote, Catch me up pauses exactly here and creates a TV-readable explanation.” |
-| **0:34–0:51** | Tight, legible view of the recap card and its Watched/Upcoming bar. The answer remains on screen. Do not use red callout boxes or a cursor. | “This is the spoiler boundary. The five green segments are what the viewer has watched. The five dark segments are upcoming. Those later scenes are excluded before the agent receives a request.” |
-| **0:51–1:11** | Press `OK` to open **MAKE THIS RECAP BETTER**. The focused **More context** option is clear; press `OK`. Hold the new recap and its `TAILORED FOR THIS SESSION · MORE CONTEXT` label. | “The viewer can refine the explanation with the D-pad. I choose more context. The next answer changes immediately and is tailored for this viewing session.” |
-| **1:11–1:28** | `BACK`, `RIGHT`, `OK` to request **Catch me up** again. Hold the second recap. It must visibly retain the `TAILORED FOR THIS SESSION · MORE CONTEXT` label. | “When I ask again, AgentCore Memory recalls only that response style. It does not store a profile, the video, or the viewer’s story history.” |
-| **1:28–1:45** | Press `MENU`. Hold **DEVELOPER PROOF** with the visible `Eligible scenes: 5 of 10` line. Add one small lower-third, only while the panel is open: `Vega → API Gateway + Lambda → Strands → Bedrock Nova Lite`. | “This panel makes the boundary auditable. Only five eligible scene cues were sent. Later scenes were never included in the request.” |
-| **1:45–2:04** | Keep the proof panel visible for the architecture explanation; optionally cut to a clean three-node diagram using the same lower-third styling, then immediately return to the app. Do not show SDK logs or a cloud dashboard. | “API Gateway and Lambda invoke the ContextCue Temporal Agent, built with Strands. It calls Amazon Bedrock Nova Lite. A deterministic Spoiler Guard validates the result before it reaches the TV. AgentCore Memory is limited to the explicit recap preference.” |
-| **2:04–2:20** | Hide developer proof, close recap, navigate to **Who's that?**, press `OK`, and hold the resulting card. The original video frame with the three animals should still be recognizable behind it. | “Who’s that uses the same point in time. It can explain characters visible now, but cannot use names introduced later.” |
-| **2:20–2:34** | `BACK`, then `OK` on **Resume**. Let the card disappear, playback continue, and all playback chrome hide after the idle timeout. The last two seconds are only the film. | “Back returns directly to the film. The controls disappear because the viewing experience—not the AI—is the main event.” |
-| **2:34–2:42** | Clean end card over a paused/darkened movie frame: `ContextCue` / `Fire TV track · AWS Builder` / `Understand what you’re watching. Without spoilers.` Then show the media-attribution line in small but readable text. | “ContextCue. Understand what you’re watching, without spoilers.” |
+| **0:00–0:07** | Full-bleed clip at about 00:50: Bunny is unaware while three animals watch from the grass. One brief pause-frame suggests an interruption. | “You come back to a film after an interruption. You need context, but a generic recap can reveal what happens next.” |
+| **0:07–0:15** | ContextCue home in Vega Virtual Device. Keep the remote visible for two seconds. Press `OK` on **Start demo**, then cut to the player at 00:49–00:51. | “ContextCue is a remote-first Fire TV experience on Vega OS. It brings viewers back into the moment without looking ahead.” |
+| **0:15–0:28** | Reveal the player chrome. `RIGHT` to **Catch me up**, then `OK`. Hold the loaded **CATCH ME UP** card for three seconds; the user must be able to read it. | “At this exact moment, Catch me up pauses the film and creates a short explanation for the TV.” |
+| **0:28–0:40** | Hold the card and its Watched / Upcoming bar for two seconds. Then make one clean cut to the **Temporal Safety** diagram specified below. | “Five watched scene cues are eligible. Everything after this playhead is locked before a request is made.” |
+| **0:40–0:56** | Return to the app. `OK` opens **MAKE THIS RECAP BETTER**; `OK` chooses **More context**. Hold the tailored result and its `TAILORED FOR THIS SESSION · MORE CONTEXT` label. | “The viewer can refine the answer with the D-pad. I choose more context, and the current answer changes immediately.” |
+| **0:56–1:10** | `BACK`, `RIGHT`, `OK` to ask **Catch me up** again. Hold the second tailored card. No editorial caption: the narration carries the AgentCore point, and the Request Path diagram repeats it. | “On the next request, AgentCore Memory recalls only that response style. It does not store the video, plot, answer, or a viewer profile.” |
+| **1:10–1:25** | `BACK`, `RIGHT`, `RIGHT`, `OK` to open **WHO'S THAT?**. Hold the corrected answer over the frame with all three animals clearly visible. | “Who’s that uses the same boundary. It identifies characters visible now, without using future scenes.” |
+| **1:25–1:40** | Show the **Request Path** diagram specified below as a full-screen, readable editorial card. This is the only architecture shot. | “Vega sends only eligible cues through API Gateway and Lambda. The Strands temporal agent calls Bedrock Nova Lite. A deterministic Spoiler Guard checks the answer before it reaches the TV.” |
+| **1:40–1:49** | Return to the actual player. `BACK`, then `OK` on **Resume**. Let playback run and its chrome hide after the idle timeout. | “Back returns directly to the film. The controls disappear because the viewing experience, not the AI, is the main event.” |
+| **1:49–1:57** | **Impact.** Playback continues with no UI; only the film is on screen. | “ContextCue helps families keep watching together instead of making people choose between confusion and spoilers.” |
+| **1:57–2:06** | Static, non-animated end card over the blurred film: `ContextCue` / `Fire TV Track · AWS Builder` / `Understand what you’re watching. Without spoilers.` Keep the media attribution readable at the bottom for five seconds. | “ContextCue. Understand what you’re watching, without spoilers.” |
 
-## Editing and visual bar
+## Editorial diagrams — required visual specification
 
-- Keep the viewer UI as the hero. The developer-proof panel appears for 17
-  seconds total, not longer; it is evidence, not the product.
-- The normal viewer flow must contain no developer labels, architecture text,
-  raw model names, or red annotations. `DEVELOPER PROOF` appears only after the
-  explicit `MENU` action.
-- Use hard cuts only at natural state transitions: home → player at 00:50,
-  generated-answer wait, and proof-panel architecture insert. Never cut in a
-  way that suggests a response was prewritten.
-- Keep all on-screen app type at native size. If a card cannot be read in the
-  export, enlarge the viewport crop rather than adding subtitles that duplicate
-  the interface.
-- Do not say “live TV,” “works with every streaming service,” “personalized
-  profile,” or “no data is sent.” The submitted demo is a VOD proof of concept;
-  scene cues are sent, while AgentCore Memory retains only the explicit response
-  style for the anonymous session.
+The diagrams replace Developer Proof. They are editorial inserts, not product UI:
+use a fully opaque deep-navy background (`#071827`), white copy, and the same
+teal accent used by ContextCue. Do not blur a paused product screen behind them,
+and do not put the diagram over an active UI card.
+
+### Temporal Safety — 0:30–0:40
+
+```text
+PLAYHEAD  0:51
+
+[ 01 ][ 02 ][ 03 ][ 04 ][ 05 ]  →  Eligible scene cues
+                                          ↓
+[ 🔒 ][ 🔒 ][ 🔒 ][ 🔒 ][ 🔒 ]     Temporal Agent (Strands) → Nova Lite
+ Future scenes: never sent                         ↓
+                                             Spoiler Guard → TV answer
+```
+
+- Tiles 01–05 are teal and animate in once, left to right.
+- Future tiles are dark grey with a lock; no arrow may leave them.
+- Keep the on-screen statement to one sentence: **“Future scenes are never
+  sent.”**
+- Do not show API service names here. The point is the data boundary.
+
+### Request Path — 1:25–1:40
+
+```text
+Vega player  →  5 eligible cues  →  API Gateway + Lambda
+                                              ↓
+                         Temporal Agent (Strands) → Bedrock Nova Lite
+                                              ↓
+                                  Spoiler Guard → Context card
+
+AgentCore Memory: response style only — never story data
+```
+
+- This diagram must appear by itself and remain static after a short 250 ms
+  fade-in. No blinking, no zoom and no component-by-component typing effect.
+- The data boundary is a first-class node, not a small note under infrastructure.
+- The AgentCore line is secondary, visually separated below the request path.
+
+## Final-edit constraints
+
+- No digital zoom may crop a card edge or its label. Use one stable app crop;
+  if a card needs emphasis, use a pre-composed crop that preserves the entire
+  card and the Watched / Upcoming bar.
+- Use one transition language: a hard cut for product state changes and one
+  250 ms dissolve for editorial diagrams. Do not fade through a blank, blurred
+  frame.
+- One idea per frame: never combine a recap card, Developer Proof, lower-third
+  architecture label and diagram.
+- Keep the normal app free from developer labels and raw service names. The
+  AWS terms live in the two explicit editorial diagrams and narration.
+- Do not leave a silent static span longer than four seconds, except for the
+  five-second end card. The end card must be static so the attribution is
+  readable.
 
 ## Upload checklist
 
-- Export H.264 MP4, 1920×1080, with clean English narration and no copyrighted
+- Export H.264 MP4, 1920×1080, with clear English narration and no copyrighted
   music.
-- Confirm the final duration is **2:42 or shorter** after export — never rely
-  on the editor’s timeline alone.
-- Upload publicly to YouTube or Vimeo and confirm playback while logged out.
-- Put this exact description below the video.
+- Confirm the final duration is **2:05.8** after export.
+- Upload publicly to YouTube or Vimeo; verify playback while logged out.
+- Use this exact video description.
 
 ## Video description
 

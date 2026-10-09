@@ -80,7 +80,7 @@ copy.
 | Back from card           | Card closes without leaving player                   |                                   Passed |
 | Back from controls       | Controls hide                                        |                                   Passed |
 | Back from clean player   | App returns to Home                                  |                                   Passed |
-| Menu                     | Developer proof panel toggles                        |                                   Passed |
+| Menu                     | Internal diagnostic panel toggles (not part of submitted UX or video) | Passed |
 | End of VOD               | `Finished`, 1:18 / 1:18, `Watch again`               |                                   Passed |
 | Watch again              | Same media restarts from 0:00                        | Code-verified; final VVD retest required |
 | 1280×720 layout          | No clipping; focus and text remain readable          |                                   Passed |
@@ -119,7 +119,8 @@ video can demonstrate the app in the Fire TV/Vega simulator.
 - Capture the actual release package in Vega Virtual Device.
 - Show the virtual remote briefly to prove D-pad/OK control.
 - Keep the app full-screen for the core interaction.
-- Show Catch me up, Who's that?, rewind boundary behavior, and developer proof.
+- Show Catch me up, recap tailoring, Who's that?, the boundary explanation,
+  and resume playback. Do not show internal diagnostic UI.
 - Do not present the live-state code path as a tested live-broadcast integration.
 - Keep all UI and narration in English.
 - Keep the video under three minutes.

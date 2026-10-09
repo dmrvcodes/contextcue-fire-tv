@@ -32,7 +32,8 @@ fully operable with a standard remote.
 - Primary: **Fire TV** — React Native for Vega OS, W3C Media Player, Vega Virtual Device.
 - Mini challenge: **AWS Builder** — API Gateway, AWS Lambda, the Strands Agents
   SDK, Amazon Bedrock (Amazon Nova Lite), and Amazon Bedrock AgentCore Memory
-  are used by the live product flow.
+  are used by the deployed product flow. See the concise
+  [AWS Builder evidence guide](docs/AWS_BUILDER_EVIDENCE.md).
 - Open Source mini challenge: **not claimed** without a separate qualifying
   public contribution made during the event window.
 
@@ -69,12 +70,11 @@ Any network/AWS failure → reviewed on-device answer for the same moment
   controls bottom, answer card in the right column, gradient scrims instead of boxes,
   Fire TV-style white focus. Scales uniformly from a 640×360 grid; verified at
   1920×1080 and 1280×720.
-- Live `Vega → API Gateway → Lambda → Bedrock → Vega` response.
+- Deployed `Vega → API Gateway → Lambda → Bedrock → Vega` response.
 - **Make this recap better** works with the D-pad: an explicit style choice
   changes the current response and the next Catch me up recalls it from
   AgentCore Memory within the anonymous viewing session.
 - On-device fallback verified with the API unreachable.
-- Menu on the remote toggles a developer-proof panel (eligible scenes, model).
 - Local, client-API and backend spoiler-boundary tests.
 
 ## Run the Vega app
@@ -219,12 +219,20 @@ Hosted copy: the public S3 bucket defined in `template.yaml` serves only
 - `test/` and `backend/test/` — spoiler and prompt tests.
 - `docs/` — submission copy, test plan, feedback and delivery checklist.
 
-## Current status
+## Submission readiness
 
-This is a working vertical slice, not yet the final submission. Remaining work:
-original 60–90 second story media, WebVTT captions/audio descriptions, final TV
-polish, accessibility checks, full failure-state QA, commit/push of the release
-changes, reviewer invitations, and the under-three-minute English demo video.
+The submitted scope is a VOD proof of concept with a deterministic, licensed
+demo timeline. The final English demo edit is 2:05.8 and shows Vega Virtual
+Device, remote-first context recovery, temporal safety, recap tailoring,
+AgentCore preference recall and the deployed AWS request path.
+
+Before Devpost submission, publish the final video, add its public URL to
+[`docs/SUBMISSION_DRAFT.md`](docs/SUBMISSION_DRAFT.md), share this private
+repository with the listed reviewers, and use
+[`docs/DELIVERY_CHECKLIST.md`](docs/DELIVERY_CHECKLIST.md) for the remaining
+human submission actions. Captions, a full accessibility pass and a tested live
+stream remain post-submission improvements; they are not claimed as demonstrated
+features.
 
 ## License
 

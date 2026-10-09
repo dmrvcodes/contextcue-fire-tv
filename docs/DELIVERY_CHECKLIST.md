@@ -29,11 +29,13 @@ hour. Keep judging access available through November 20, 2026 at 12:00 PM PT.
       agent deployment and record the evidence in the demo.
 - [x] Deterministic local fallback and Spoiler Guard verified.
 - [ ] Run the final submitted commit from a clean install three consecutive times.
-- [ ] Record the exact submitted commit SHA and VPKG checksum below.
+- [ ] Record the exact submitted commit SHA after the final repository push.
+- [x] Record the final `aarch64` VPKG checksum below.
 
 Submitted commit: `<ADD_SHA>`
 
-VPKG SHA-256: `<ADD_CHECKSUM>`
+VPKG SHA-256 (`aarch64`, release):
+`27346e4680f99d77cd8c58818ecb72e5f0b9f6398b9be6d818002ec1bb6d8a90`
 
 ## 3. Repository requirements
 
@@ -47,7 +49,9 @@ VPKG SHA-256: `<ADD_CHECKSUM>`
       repository audit performed before this checklist update.
 - [ ] Commit and push every release/documentation change to `main`.
 - [ ] Verify the remote commit SHA matches the tested local commit.
-- [ ] Verify the public S3 demo media URLs remain accessible without credentials.
+- [x] Verify the public S3 demo media URLs remain accessible without credentials
+      (`contextcue-demo.mp4` and `contextcue-demo.vtt` both returned HTTP 200
+      on 2026-10-09).
 - [ ] Verify the README clean-install commands work in a fresh checkout.
 
 ## 4. Private repository access
@@ -69,19 +73,21 @@ after seven days. Keep access active through judging.
 
 ## 5. Demonstration video
 
-- [ ] Record the release build running in the Vega Virtual Device.
-- [ ] Show actual remote interaction, not only a mockup or architecture slide.
-- [ ] Keep the final edit under 3:00; target 2:40–2:50.
-- [ ] Use English narration and English on-screen text.
-- [ ] Show the core flow in the first minute: playback → Catch me up → spoiler
+- [x] Record the release build running in the Vega Virtual Device.
+- [x] Show actual remote interaction, not only a mockup or architecture slide.
+- [x] Keep the final edit under 3:00: final export is 2:05.8.
+- [x] Use English narration and English on-screen text.
+- [x] Show the core flow in the first minute: playback → Catch me up → spoiler
       boundary.
-- [ ] Show Who's that? and the boundary changing after rewind.
-- [ ] Briefly show AWS/developer proof and offline fallback.
+- [x] Show Who's that? with its current-boundary safety treatment.
+- [x] Show AWS implementation through temporal-safety and request-path diagrams.
+- [x] Keep offline fallback evidence in code/docs rather than weakening the
+      product narrative with a simulated failure.
 - [ ] Do not claim live broadcast ingestion as demonstrated functionality.
-- [ ] Include Big Buck Bunny CC BY 3.0 attribution in the end card and video
+- [x] Include Big Buck Bunny CC BY 3.0 attribution in the end card and video
       description.
 - [ ] Use no copyrighted music or other unlicensed footage.
-- [ ] Upload publicly to YouTube or Vimeo.
+- [ ] Upload the final 2:05.8 export publicly to YouTube or Vimeo.
 - [ ] Watch the uploaded video while signed out and verify audio, text size, and
       public visibility.
 - [ ] Add the public URL to Devpost and `docs/SUBMISSION_DRAFT.md`.

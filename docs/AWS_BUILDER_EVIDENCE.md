@@ -1,0 +1,71 @@
+# AWS Builder evidence — ContextCue
+
+ContextCue enters the **AWS Builder** mini challenge alongside the Fire TV
+track. AWS services are on the request path of the submitted product, not merely
+mentioned in documentation.
+
+## Paste-ready AWS Builder response
+
+> ContextCue uses AWS to make spoiler-safe TV context retrieval auditable. A
+> Vega app sends only scene cues at or before the viewer's current playhead to
+> Amazon API Gateway and a TypeScript AWS Lambda. Lambda runs the ContextCue
+> Temporal Agent with the Strands Agents SDK. The agent must use a
+> request-scoped temporal tool before it can call Amazon Nova Lite through
+> Amazon Bedrock; it never receives future timeline cues or unseen character
+> facts. A deterministic Spoiler Guard validates the required tool use, answer
+> length and character boundary before returning text to the TV. Amazon Bedrock
+> AgentCore Memory records only an explicit recap-style choice for the anonymous
+> viewing session, never plot, transcript, model answer or viewer profile. S3
+> hosts the allow-listed licensed demo media, and CloudWatch records structured,
+> privacy-bounded request outcomes. AWS SAM/CloudFormation defines the complete
+> backend.
+
+## Judge evidence map
+
+| AWS service / SDK | Runtime responsibility | Repository evidence |
+| --- | --- | --- |
+| API Gateway | Rate-limited public `/v1/context` endpoint | [`template.yaml`](../template.yaml) |
+| AWS Lambda | Validates the request, invokes the use case, maps typed errors | [`backend/src/http/handler.ts`](../backend/src/http/handler.ts), [`backend/src/composition-root.ts`](../backend/src/composition-root.ts) |
+| Strands Agents SDK | Executes the bounded temporal agent and required tool loop | [`backend/src/infrastructure/strands-temporal-agent.ts`](../backend/src/infrastructure/strands-temporal-agent.ts) |
+| Amazon Bedrock / Nova Lite | Generates structured, timeline-bounded recap or character text | [`backend/src/infrastructure/bedrock-context-generator.ts`](../backend/src/infrastructure/bedrock-context-generator.ts) |
+| Bedrock AgentCore Memory | Stores only explicit recap-depth/language preference events | [`backend/src/infrastructure/agentcore-viewer-preference-store.ts`](../backend/src/infrastructure/agentcore-viewer-preference-store.ts) |
+| Amazon S3 | Hosts only the allow-listed, licensed demo MP4 and WebVTT | [`template.yaml`](../template.yaml), [`docs/MEDIA_RIGHTS.md`](MEDIA_RIGHTS.md) |
+| CloudWatch Logs | Receives structured, request-scoped operational events without viewer identifiers | [`backend/src/infrastructure/json-logger.ts`](../backend/src/infrastructure/json-logger.ts) |
+| AWS SAM / CloudFormation | Defines and deploys the full backend and its scoped permissions | [`template.yaml`](../template.yaml), [`samconfig.toml`](../samconfig.toml) |
+
+## What the final demo proves
+
+1. The Vega Virtual Device runs the real remote-first product.
+2. At playhead `0:51`, the video makes the temporal boundary explicit: five
+   watched cues are eligible and future cues are locked before the request.
+3. **More context** changes the current recap; a subsequent Catch me up retains
+   the selected style, demonstrating the bounded AgentCore Memory use case.
+4. **Who's that?** identifies only characters present at the current boundary.
+5. The request-path diagram ties the visible product flow to API Gateway,
+   Lambda, Strands, Bedrock Nova Lite, Spoiler Guard and AgentCore Memory.
+
+## Verified deployed evidence
+
+Verified on **2026-10-09** with `AWS_PROFILE=contextcue` in account
+`471112929866`, region `us-east-1`:
+
+- CloudFormation stack `contextcue-hackathon`: `UPDATE_COMPLETE`.
+- Its API output matches the app's configured endpoint.
+- A real Strands smoke request used `amazon.nova-lite-v1:0`, read the watched
+  timeline once, invoked the model, and returned `high` confidence,
+  `spoilerSafe: true` at boundary `54` using six source cues.
+- A real feedback write followed by a request in the same anonymous session
+  returned `preferenceSource: "memory"` with the bounded recap preference.
+- Public S3 demo MP4 and WebVTT returned HTTP `200`.
+
+## Guardrails worth judging
+
+- The client sends only cues whose start time is at or before the playhead.
+- The temporal agent's two factual tools are request-scoped and read-only.
+- The model cannot answer until it calls the required action-specific tool.
+- The Spoiler Guard independently rejects missing, oversized, future-character,
+  and off-screen-character output; the app has a reviewed local fallback.
+- AgentCore receives no story data and has three-day short-term event expiry
+  with long-term extraction disabled.
+- API Gateway is rate-limited; Lambda, Strands, Bedrock, AgentCore and client
+  calls all have bounded timeouts.

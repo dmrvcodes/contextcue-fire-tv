@@ -6,6 +6,7 @@ one purpose to avoid inconsistent claims.
 | File                     | Purpose                                                                  |
 | ------------------------ | ------------------------------------------------------------------------ |
 | `SUBMISSION_DRAFT.md`    | Source copy for the Devpost project description and AWS Builder response |
+| `AWS_BUILDER_EVIDENCE.md` | Judge-oriented AWS Builder implementation and verification map             |
 | `DEMO_SCRIPT.md`         | Under-three-minute English video plan and narration                      |
 | `PRODUCT_FEEDBACK.md`    | Required feedback for every Amazon tool, API, SDK, and AWS service used  |
 | `FRICTION_LOG.md`        | Optional structured entries for the potential judging bonus              |
