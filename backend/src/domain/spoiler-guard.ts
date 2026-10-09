@@ -73,6 +73,16 @@ const omitsOnScreenCharacter = (answer: string, request: ContextRequest) =>
   request.action === 'who' &&
   (request.cues.at(-1)?.entities ?? []).some(name => !mentions(answer, name));
 
+// Identity alone is not a useful "Who's that?" response. Requiring the
+// approved catalog description also prevents the agent from replacing grounded
+// information with an unsupported model guess about a visible character.
+const omitsOnScreenDescription = (answer: string, request: ContextRequest) =>
+  request.action === 'who' &&
+  (request.cues.at(-1)?.entities ?? []).some(name => {
+    const description = request.characters[name];
+    return Boolean(description) && !mentions(answer, description);
+  });
+
 const rejectionFor = (answer: string, request: ContextRequest): GuardRejection | undefined => {
   if (!answer) {
     return 'no_answer';
@@ -88,6 +98,9 @@ const rejectionFor = (answer: string, request: ContextRequest): GuardRejection |
   }
   if (omitsOnScreenCharacter(answer, request)) {
     return 'incomplete_character_set';
+  }
+  if (omitsOnScreenDescription(answer, request)) {
+    return 'incomplete_character_description';
   }
   return undefined;
 };

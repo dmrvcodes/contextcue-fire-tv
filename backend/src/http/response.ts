@@ -1,5 +1,7 @@
 import type {APIGatewayProxyResult} from 'aws-lambda';
 import {
+  CueManifestNotFoundError,
+  CueManifestUnavailableError,
   MalformedJsonError,
   RequestValidationError,
   UpstreamError,
@@ -42,6 +44,12 @@ export const describeError = (error: unknown): ErrorDescription => {
   }
   if (error instanceof RequestValidationError) {
     return {status: 422, code: error.code, message: 'Request does not match the contract', issues: error.issues};
+  }
+  if (error instanceof CueManifestNotFoundError) {
+    return {status: 404, code: error.code, message: error.message};
+  }
+  if (error instanceof CueManifestUnavailableError) {
+    return {status: 503, code: error.code, message: error.message, headers: {'retry-after': '1'}};
   }
   if (error instanceof UpstreamError) {
     switch (error.failure) {

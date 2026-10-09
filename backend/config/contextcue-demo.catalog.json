@@ -1,0 +1,21 @@
+{
+  "assetId": "contextcue-demo",
+  "characters": {
+    "Bunny": {
+      "description": "a big, gentle rabbit",
+      "aliases": ["Bunny", "rabbit"]
+    },
+    "Frank": {
+      "description": "a flying squirrel",
+      "aliases": ["Frank", "flying squirrel", "flying squirrels", "squirrels", "three animals"]
+    },
+    "Rinky": {
+      "description": "a squirrel",
+      "aliases": ["Rinky", "squirrel", "squirrels", "three animals"]
+    },
+    "Gimera": {
+      "description": "a chinchilla",
+      "aliases": ["Gimera", "chinchilla", "chinchillas", "three animals"]
+    }
+  }
+}

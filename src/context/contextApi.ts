@@ -3,11 +3,10 @@ import {
   ContextResponse,
   createContextResponse,
   cuesAtBoundary,
-  futureOnlyEntities,
   passesSpoilerGuard,
 } from './contextEngine';
 import {CONTEXT_API_URL} from '../config/environment';
-import {characters} from '../media/demoMedia';
+import {demoMedia} from '../media/demoMedia';
 import {
   applyRecapFeedback,
   isViewerRecapPreference,
@@ -40,7 +39,6 @@ export const requestContextCue = async (
     action === 'recap' && recapFeedback ? applyRecapFeedback(undefined, recapFeedback) : undefined;
   const local = createContextResponse(action, boundary, localPreference);
   const visible = cuesAtBoundary(boundary);
-  const introduced = new Set(visible.flatMap(({cue}) => cue.entities));
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 7000);
 
@@ -51,12 +49,10 @@ export const requestContextCue = async (
       signal: controller.signal,
       body: JSON.stringify({
         action,
+        // The backend resolves every programme fact from a private, versioned
+        // S3 manifest. A compromised client cannot inject or reveal timeline data.
+        assetId: demoMedia.id,
         boundary,
-        cues: visible.map(({cue}) => cue),
-        characters: Object.fromEntries(
-          Object.entries(characters).filter(([name]) => introduced.has(name)),
-        ),
-        futureOnlyEntities: futureOnlyEntities(boundary),
         ...(viewer ? {viewer} : {}),
         ...(recapFeedback ? {recapFeedback} : {}),
       }),

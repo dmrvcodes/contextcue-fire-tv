@@ -93,10 +93,12 @@ as an agent capability without moving policy enforcement out of application code
 
 ## Amazon Bedrock Runtime and Amazon Nova Lite
 
-**Used for:** concise **Catch me up** and **Who's that?** responses grounded
-only in data returned by the Temporal Agent's boundary-safe tools. The Strands
-SDK invokes Bedrock ConverseStream with a 5.5-second total agent budget and a
-structured JSON contract.
+**Used for:** two bounded operations: concise **Catch me up** and **Who's that?**
+responses grounded only in data returned by the Temporal Agent's boundary-safe
+tools, plus offline generation of one scene summary per WebVTT source segment.
+The Strands SDK invokes Bedrock ConverseStream with a 5.5-second total agent
+budget and a structured JSON contract; the catalog pipeline uses Converse with
+one segment per request and validates its result before persistence.
 
 **What worked well:** the Converse API required little integration code, Nova
 Lite was responsive enough for short TV cards, and the service fit a stateless
@@ -140,9 +142,9 @@ leaving ContextCue's deterministic spoiler boundary intact.
 
 ## AWS Lambda
 
-**Used for:** request validation, Temporal Agent orchestration, Bedrock
-invocation, post-model spoiler validation, typed error mapping, and structured
-JSON logs.
+**Used for:** request validation, private cue-manifest retrieval, Temporal Agent
+orchestration, Bedrock invocation, post-model spoiler validation, typed error
+mapping, and structured JSON logs.
 
 **What worked well:** the Node.js 22 runtime and arm64 packaging produced a small
 serverless backend. A client created outside the handler can be reused by warm
@@ -176,8 +178,10 @@ client security and show an appropriate device authentication path.
 
 ## Amazon S3
 
-**Used for:** hosting the H.264 demo excerpt and generated WebVTT timeline file.
-The bucket policy exposes only those two object keys and does not allow listing.
+**Used for:** hosting the H.264 demo excerpt and generated WebVTT timeline file,
+plus the private versioned cue manifest that Lambda retrieves at playback time.
+The bucket policy exposes only the two media object keys publicly, does not
+allow listing, and grants `s3:GetObject` on `manifests/*` only to the Lambda role.
 
 **What worked well:** direct regional object URLs played reliably in the Vega
 Virtual Device after third-party sample URLs proved unreliable.
@@ -195,8 +199,8 @@ asset.
 ## AWS SAM and CloudFormation
 
 **Used for:** defining and deploying API Gateway, Lambda, Bedrock streaming and
-non-streaming invocation permissions, AgentCore Memory, the S3 bucket, bucket
-policy, parameters, and stack outputs.
+non-streaming invocation permissions, AgentCore Memory, the S3 bucket, private
+manifest read policy, parameters, and stack outputs.
 
 **What worked well:** one template reproduced the complete backend and exported
 the endpoint used by the Vega application. `sam validate --lint` and `sam build`

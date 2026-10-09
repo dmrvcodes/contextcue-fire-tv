@@ -66,6 +66,10 @@ Resources:
           TEMPORAL_AGENT_TIMEOUT_MS: '5500'
           AGENTCORE_MEMORY_TIMEOUT_MS: '750'
           AGENTCORE_MEMORY_ID: !GetAtt ContextCueViewerMemory.MemoryId
+          # Programme facts are resolved from an immutable, private S3 manifest.
+          # The TV client supplies only an asset id and playback boundary.
+          CUE_MANIFEST_BUCKET: !Ref DemoMediaBucket
+          CUE_MANIFEST_KEY_PREFIX: manifests/
           NODE_OPTIONS: --enable-source-maps
       Policies:
         - Statement:
@@ -83,6 +87,10 @@ Resources:
                 - bedrock-agentcore:CreateEvent
                 - bedrock-agentcore:ListEvents
               Resource: !GetAtt ContextCueViewerMemory.MemoryArn
+            - Effect: Allow
+              # Cue manifests are catalog-ingest artifacts, not public client data.
+              Action: s3:GetObject
+              Resource: !Sub ${DemoMediaBucket.Arn}/manifests/*
       Events:
         Context:
           Type: Api
@@ -135,3 +143,6 @@ Outputs:
   DemoVideoUrl:
     Description: Public playback URL for the demo video
     Value: !Sub https://${DemoMediaBucket.RegionalDomainName}/contextcue-demo.mp4
+  DemoCueManifestKey:
+    Description: Private versioned cue-manifest object read by the ContextCue Lambda
+    Value: manifests/contextcue-demo.json

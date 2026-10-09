@@ -25,6 +25,26 @@ export class RequestValidationError extends Error {
   }
 }
 
+/** The requested title has no deployed cue manifest. */
+export class CueManifestNotFoundError extends Error {
+  readonly code = 'cue_manifest_not_found';
+
+  constructor() {
+    super('No cue manifest is available for this title');
+    this.name = 'CueManifestNotFoundError';
+  }
+}
+
+/** The title manifest could not be safely read or validated. */
+export class CueManifestUnavailableError extends Error {
+  readonly code = 'cue_manifest_unavailable';
+
+  constructor(cause?: unknown) {
+    super('The cue manifest is temporarily unavailable', {cause});
+    this.name = 'CueManifestUnavailableError';
+  }
+}
+
 export type UpstreamFailure = 'throttled' | 'timeout' | 'unavailable';
 
 /** The model provider could not produce an answer. Never the caller's fault. */

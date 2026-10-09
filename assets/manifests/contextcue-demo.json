@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "assetId": "contextcue-demo",
+  "generatedAt": "2026-10-09T21:37:11.397Z",
+  "pipeline": {
+    "name": "ContextCue Cue Generation Pipeline",
+    "modelId": "amazon.nova-lite-v1:0",
+    "sourceFormat": "webvtt",
+    "generationMode": "bounded-per-segment"
+  },
+  "characters": {
+    "Bunny": "a big, gentle rabbit",
+    "Frank": "a flying squirrel",
+    "Rinky": "a squirrel",
+    "Gimera": "a chinchilla"
+  },
+  "cues": [
+    {
+      "id": "1",
+      "start": 0,
+      "end": 5,
+      "text": "A quiet forest morning. Something stirs inside a dark burrow.",
+      "recap": "A quiet forest morning, something stirs inside a dark burrow.",
+      "entities": [],
+      "source": {
+        "vttCueIds": [
+          "1"
+        ],
+        "sourceTextSha256": "e6db21cae2af6d30b52016c0eccaf85b7eafd02cefb82e847064fa1d396621b6"
+      }
+    },
+    {
+      "id": "2",
+      "start": 5,
+      "end": 16.5,
+      "text": "Bunny wakes up and climbs out of his burrow.",
+      "recap": "Bunny wakes up and climbs out of his burrow.",
+      "entities": [
+        "Bunny"
+      ],
+      "source": {
+        "vttCueIds": [
+          "2"
+        ],
+        "sourceTextSha256": "55249ce129e64ad0d2ddd4ec1b64aca5ee7a901f9350a7e5ea2a2a1403cb0454"
+      }
+    },
+    {
+      "id": "3",
+      "start": 16.5,
+      "end": 29.833,
+      "text": "Bunny stretches in the sunshine, smiles and smells the flowers.",
+      "recap": "Bunny stretches in the sunshine, smiles, and smells the flowers.",
+      "entities": [
+        "Bunny"
+      ],
+      "source": {
+        "vttCueIds": [
+          "3"
+        ],
+        "sourceTextSha256": "2581697d02dde5f04b48cbe4d73f9331353bb34243af2f09ea86ddfc71a32be5"
+      }
+    },
+    {
+      "id": "4",
+      "start": 29.833,
+      "end": 46.5,
+      "text": "A butterfly flutters around Bunny. He happily picks up an apple, then wanders across the meadow.",
+      "recap": "A butterfly flutters around Bunny, who picks up an apple and wanders across the meadow.",
+      "entities": [
+        "Bunny"
+      ],
+      "source": {
+        "vttCueIds": [
+          "4"
+        ],
+        "sourceTextSha256": "8bf30fc85db7edcadc24f22cf887b1bf9e90b4bc4d6cc0ad3ffb21ff525237f6"
+      }
+    },
+    {
+      "id": "5",
+      "start": 46.5,
+      "end": 52.233,
+      "text": "Three small animals watch Bunny from the grass: a chinchilla, a squirrel and a flying squirrel.",
+      "recap": "Three small animals, a chinchilla, a squirrel, and a flying squirrel, watch Bunny from the grass.",
+      "entities": [
+        "Bunny",
+        "Frank",
+        "Rinky",
+        "Gimera"
+      ],
+      "source": {
+        "vttCueIds": [
+          "5"
+        ],
+        "sourceTextSha256": "90378e167647e08cf08bc6f10138db8379ff4912de9dfcb56967ec1090cf50a2"
+      }
+    },
+    {
+      "id": "6",
+      "start": 52.233,
+      "end": 56.5,
+      "text": "Bunny relaxes under a big tree while a butterfly rests on his ear.",
+      "recap": "Bunny relaxes under a big tree while a butterfly rests on his ear.",
+      "entities": [
+        "Bunny"
+      ],
+      "source": {
+        "vttCueIds": [
+          "6"
+        ],
+        "sourceTextSha256": "91412b213dd0ba92d8a3b5319727cf78ff2956bbb80d7e61494ee4f6ecae5a62"
+      }
+    },
+    {
+      "id": "7",
+      "start": 56.5,
+      "end": 67.93299999999999,
+      "text": "The squirrels sneak up behind Bunny and hide in the tree around him.",
+      "recap": "Squirrels sneak behind Bunny and hide in a tree around him.",
+      "entities": [
+        "Bunny",
+        "Frank",
+        "Rinky"
+      ],
+      "source": {
+        "vttCueIds": [
+          "7"
+        ],
+        "sourceTextSha256": "44986b19cb941f1ee8b960bf5cdb91e28b9ee0fbce556089169b96086c38bee9"
+      }
+    },
+    {
+      "id": "8",
+      "start": 67.93299999999999,
+      "end": 70.7,
+      "text": "An apple hits Bunny on the head, and he looks around, confused.",
+      "recap": "An apple hits Bunny on the head, and he looks around, confused.",
+      "entities": [
+        "Bunny"
+      ],
+      "source": {
+        "vttCueIds": [
+          "8"
+        ],
+        "sourceTextSha256": "dbf5ef90863ecacccbd9f808e54ab23dda27e2ba96acc7c61a3cb88d388b7916"
+      }
+    },
+    {
+      "id": "9",
+      "start": 70.7,
+      "end": 76.2,
+      "text": "The three animals grin from behind a log. They are the ones throwing fruit at Bunny.",
+      "recap": "Three animals grin behind a log and throw fruit at Bunny.",
+      "entities": [
+        "Bunny",
+        "Frank",
+        "Rinky",
+        "Gimera"
+      ],
+      "source": {
+        "vttCueIds": [
+          "9"
+        ],
+        "sourceTextSha256": "f601532c689d074d36821d0217d90976f6230fbbf084f29ef75127e3950a7423"
+      }
+    },
+    {
+      "id": "10",
+      "start": 76.2,
+      "end": 78.93299999999999,
+      "text": "Bunny stands among the scattered fruit and realizes the trouble is on purpose.",
+      "recap": "Bunny finds scattered fruit and realizes the trouble is intentional.",
+      "entities": [
+        "Bunny"
+      ],
+      "source": {
+        "vttCueIds": [
+          "10"
+        ],
+        "sourceTextSha256": "bac5f19811710c4eb1027379f6f7b8e072ca7ead5e5b377f56a8c8cad4fb867e"
+      }
+    }
+  ]
+}

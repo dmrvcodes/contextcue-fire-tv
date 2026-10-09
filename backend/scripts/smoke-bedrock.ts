@@ -2,29 +2,23 @@
 // Usage: AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run smoke:bedrock
 import {readFileSync} from 'node:fs';
 import {createGenerateContextCue} from '../src/application/generate-context-cue.ts';
-import type {ContextAction, TimelineCue} from '../src/domain/context.types.ts';
-import {parseContextRequest} from '../src/http/context-request.schema.ts';
+import {contextRequestFromManifest} from '../src/application/load-context-request.ts';
+import {parseCueManifest} from '../src/domain/cue-manifest.ts';
+import type {ContextAction} from '../src/domain/context.types.ts';
 import {createJsonLogger} from '../src/infrastructure/json-logger.ts';
 import {createStrandsTemporalAgent} from '../src/infrastructure/strands-temporal-agent.ts';
 
-const demo = JSON.parse(
-  readFileSync(new URL('../../src/media/demoPackage.json', import.meta.url), 'utf8'),
-) as {cues: TimelineCue[]; characters: Record<string, string>};
+const manifest = parseCueManifest(
+  JSON.parse(readFileSync(new URL('../../assets/manifests/contextcue-demo.json', import.meta.url), 'utf8')),
+);
 
 const boundary = Number(process.env.BOUNDARY ?? 54);
 const action = (process.env.ACTION ?? 'recap') as ContextAction;
-const seen = demo.cues.filter(cue => cue.start <= boundary);
-const seenNames = new Set(seen.flatMap(cue => cue.entities));
-
-const request = parseContextRequest({
+const request = contextRequestFromManifest({
   action,
+  assetId: manifest.assetId,
   boundary,
-  cues: seen,
-  characters: demo.characters,
-  futureOnlyEntities: [
-    ...new Set(demo.cues.filter(cue => cue.start > boundary).flatMap(cue => cue.entities)),
-  ].filter(name => !seenNames.has(name)),
-});
+}, manifest);
 
 const modelId = process.env.MODEL_ID ?? 'amazon.nova-lite-v1:0';
 const generator = createStrandsTemporalAgent({

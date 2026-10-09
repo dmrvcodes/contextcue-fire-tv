@@ -50,10 +50,19 @@ load.
 
 The submitted demo is a Vega OS application built with React Native for Vega and
 the Amazon W3C Media Player. The player supplies the exact `currentTime`. The
-app selects only timeline cues whose start time is at or before that boundary.
+app sends only `assetId`, action, and that boundary to the backend — never a
+client-supplied scene list, character catalog, or future-entity list.
 
-For both **Catch me up** and **Who's that?**, the Vega app sends only
-boundary-safe cues through Amazon API Gateway to AWS Lambda. Lambda runs the
+ContextCue includes a subtitle-first **Cue Generation Pipeline** for catalog
+ingest. It parses a timed WebVTT or approved timed catalog track, sends one
+source segment at a time to Amazon Nova Lite for a concise scene summary,
+resolves identities from approved title-catalog aliases, validates timestamps and
+source hashes, then publishes a versioned cue manifest. At playback, Lambda
+loads that private S3 manifest and derives the exact prefix at or before the
+viewer’s playhead. The interactive model never receives later source segments.
+
+For both **Catch me up** and **Who's that?**, AWS Lambda resolves only the
+boundary-safe prefix from the private manifest, then runs the
 **ContextCue Temporal Agent**, built with the Strands Agents SDK and Amazon Nova
 Lite on Amazon Bedrock. The agent must call a request-scoped tool before it can
 answer: `get_watched_timeline` for recaps or `get_visible_characters` for
@@ -61,8 +70,9 @@ identification. Neither tool can return future cues or unseen characters.
 
 The model returns a small structured response. An independent deterministic
 Spoiler Guard rejects any response that skipped its required tool, is empty,
-oversized, or leaks a future/on-screen-invalid character, then replaces it with
-a reviewed local answer.
+oversized, leaks a future/on-screen-invalid character, or omits an approved
+description for a currently visible character, then replaces it with a reviewed
+local answer.
 
 If AWS or the network is unavailable, the same TV flow returns a reviewed local
 fallback. The viewer is never left without an answer and the spoiler boundary
@@ -90,9 +100,10 @@ ContextCue uses AWS as a bounded inference pipeline, not as a generic chatbot:
 
 1. **Amazon API Gateway** exposes the `/v1/context` endpoint and applies a
    one-request-per-second rate limit with burst capacity of two.
-2. **AWS Lambda** validates and truncates the request, constructs the
-   playhead-specific use case, applies typed error mapping, and records
-   structured request logs.
+2. **AWS Lambda** validates the narrow client contract, reads and validates the
+   private versioned cue manifest from S3, constructs the playhead-specific
+   context prefix, applies typed error mapping, and records structured request
+   logs.
 3. **Strands Agents SDK** runs the ContextCue Temporal Agent inside the Lambda
    process. It selects from two read-only request-scoped tools and has a bounded
    two-turn, token-limited agent loop.
@@ -104,8 +115,9 @@ ContextCue uses AWS as a bounded inference pipeline, not as a generic chatbot:
    after three days, has long-term extraction disabled, and uses no story data.
 6. The Lambda-side **Spoiler Guard** validates the model answer and required
    tool usage before it can be returned to the TV.
-7. **Amazon S3** hosts the two allow-listed demo media objects used by the Vega
-   player; bucket listing is disabled.
+7. **Amazon S3** hosts two allow-listed public demo-media objects and the
+   private versioned cue manifest. Only Lambda can read `manifests/*`; the TV
+   client never receives the full manifest.
 8. **Amazon CloudWatch Logs** receives one structured JSON record per request,
    including request ID, action, boundary, agent tool counts, token usage, guard
    outcome, latency, and memory-operation outcome (without actor/session IDs).
@@ -144,10 +156,13 @@ ingestion is not claimed as demonstrated functionality in this submission.
 ## Potential impact
 
 The interaction can be integrated into long-form films, episodic content,
-sports replays, educational video, and family viewing. A production version
-could derive timeline metadata from studio assets, captions, or an approved
-content-understanding pipeline and expose the feature inside an existing Fire TV
-streaming application.
+sports replays, educational video, and family viewing. The implemented
+subtitle-first ingest path derives a versioned manifest from existing WebVTT or
+approved timed catalog metadata when a title is ingested or its captions change.
+That lets an existing Fire TV streaming application add ContextCue without
+replacing its player or generating a full-film prompt on every pause. Raw-video
+analysis is a future fallback for titles without suitable timed text; it is not
+claimed by this submission.
 
 The core value is broader than recap generation: it gives the model an explicit,
 testable knowledge boundary tied to the viewer's actual progress.
@@ -157,7 +172,7 @@ testable knowledge boundary tied to the viewer's actual progress.
 ContextCue was created during the 2026 hackathon submission window. The work
 includes the Vega application, W3C player integration, remote-first TV UI,
 timeline data model, Spoiler Guard, Strands temporal agent, Bedrock and AgentCore
-Memory integration, Lambda/API Gateway/S3
+Memory integration, private S3 cue-manifest ingest and retrieval, Lambda/API Gateway/S3
 infrastructure, deployment scripts, tests, release packaging, product feedback,
 and submission documentation.
 

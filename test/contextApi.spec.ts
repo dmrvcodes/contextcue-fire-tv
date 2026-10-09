@@ -11,24 +11,21 @@ describe('requestContextCue', () => {
     global.fetch = realFetch;
   });
 
-  it("sends Who's that? to the temporal agent with only already-visible characters", async () => {
+  it("sends Who's that? with only the asset id and playback boundary", async () => {
     const fetchMock = respond({answer: 'Bunny is a big, gentle rabbit.', spoilerSafe: true});
     global.fetch = fetchMock;
     const result = await requestContextCue('who', 50);
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body.action).toBe('who');
-    expect(Object.keys(body.characters)).toEqual(['Bunny', 'Frank', 'Rinky', 'Gimera']);
-    expect(body.futureOnlyEntities).toEqual([]);
+    expect(body).toEqual({action: 'who', assetId: 'contextcue-demo', boundary: 50});
     expect(result.evidence).toMatch(/^ContextCue Temporal Agent/);
   });
 
-  it('sends only cues and characters seen before the boundary', async () => {
+  it('never sends timeline, character, or future-entity data from the TV client', async () => {
     const fetchMock = respond({answer: 'Bunny is out.', spoilerSafe: true});
     global.fetch = fetchMock;
     await requestContextCue('recap', 20);
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body.cues.every((cue: {start: number}) => cue.start <= 20)).toBe(true);
-    expect(Object.keys(body.characters)).toEqual(['Bunny']);
+    expect(body).toEqual({action: 'recap', assetId: 'contextcue-demo', boundary: 20});
   });
 
   it('uses the Temporal Agent answer when it passes the guard', async () => {

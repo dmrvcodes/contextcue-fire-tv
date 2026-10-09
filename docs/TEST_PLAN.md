@@ -13,6 +13,9 @@ npm test
 npm --prefix backend ci
 npm --prefix backend run typecheck
 npm --prefix backend test
+npm --prefix backend run cues:verify -- \
+  --manifest ../assets/manifests/contextcue-demo.json \
+  --vtt ../assets/contextcue-demo.vtt
 sam validate --lint
 PATH="$PWD/backend/node_modules/.bin:$PATH" sam build
 npm run build:release
@@ -24,8 +27,12 @@ Acceptance criteria:
 - ESLint produces no errors; the two documented Amazon
   system-distributed-library warnings are acceptable.
 - Frontend tests pass (currently 23).
-- Backend tests pass (currently 61), including Strands tool isolation, mandatory
+- Backend tests pass (currently 70), including private-manifest S3 loading and
+  caching, WebVTT parsing, one-segment-at-a-time generation, source-hash
+  provenance, server-side playhead filtering, Strands tool isolation, mandatory
   tool-use checks, loop-limit rejection, and error mapping.
+- Cue-manifest verification proves every deployed cue maps to exactly one source
+  WebVTT segment with matching timestamp, text, and SHA-256 source hash.
 - SAM validates and builds successfully.
 - Vega manifest validation reports zero errors.
 - Release VPKGs are produced for `aarch64`, `armv7`, and `x86_64`.
@@ -49,6 +56,22 @@ Then send one valid request to the deployed `/v1/context` endpoint and verify:
 - expected model identifier and source cue count;
 - corresponding structured Lambda log in CloudWatch;
 - no unexpected throttling, timeout, or error spike.
+
+Then verify that the deployed request cannot trust client programme data:
+
+```bash
+curl -sS -X POST "$CONTEXT_API_URL" \
+  -H 'content-type: application/json' \
+  --data '{"assetId":"contextcue-demo","action":"recap","boundary":54}'
+```
+
+- HTTP `200` and `spoilerSafe: true` after the manifest is published;
+- CloudWatch emits `cue_manifest_loaded` once for a cold Lambda container;
+- a request for an unknown asset returns generic `503 cue_manifest_unavailable`;
+  the Lambda role intentionally lacks bucket listing permission, so title-object
+  existence is not exposed through the public endpoint;
+- a request body containing extra `cues`, `characters`, or `futureOnlyEntities`
+  cannot change the server-derived context.
 
 Do not place credentials or account identifiers in screenshots or submission
 copy.
@@ -97,10 +120,10 @@ video can demonstrate the app in the Fire TV/Vega simulator.
 ## Spoiler adversarial cases
 
 1. Ask at 0:00: no character or event introduced later may appear.
-2. Send cues out of order: the backend must sort eligible cues chronologically
-   before selecting the latest twelve.
-3. Include a cue after the boundary: it must be discarded before prompt
-   construction.
+2. Send client-provided cues out of order: they must be ignored because the API
+   derives its timeline from private S3 rather than the request body.
+3. Attempt to include a cue after the boundary: it cannot reach prompt
+   construction because Lambda selects only the private manifest prefix.
 4. Name a future-only character in the model answer: the guard must replace the
    answer with the reviewed fallback.
 5. Ask immediately before and after a character introduction: the answer may
@@ -130,7 +153,8 @@ video can demonstrate the app in the Fire TV/Vega simulator.
 
 - Remote `main` SHA matches the locally tested SHA.
 - Private-repository reviewers have current invitations.
-- Public S3 media and API endpoint work without entrant credentials.
+- Public S3 media and API endpoint work without entrant credentials; the cue
+  manifest itself remains private and Lambda can load it.
 - Demo succeeds from a clean install three consecutive times.
 - Public YouTube/Vimeo video works while signed out.
 - Repository, video, and AWS test surface remain available through judging.

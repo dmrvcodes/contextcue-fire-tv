@@ -4,6 +4,7 @@ import type {
   ViewerRecapPreference,
   ViewerSession,
 } from '../domain/context.types.ts';
+import type {CueManifest} from '../domain/cue-manifest.ts';
 
 /** Produces a candidate answer. Implementations throw `UpstreamError` on provider failures. */
 export interface ContextGenerator {
@@ -19,6 +20,11 @@ export interface ContextGenerator {
 export interface ViewerPreferenceStore {
   read(session: ViewerSession): Promise<ViewerRecapPreference | undefined>;
   write(session: ViewerSession, preference: ViewerRecapPreference): Promise<boolean>;
+}
+
+/** Reads an immutable, validated title manifest from trusted server-side storage. */
+export interface CueManifestStore {
+  read(assetId: string): Promise<CueManifest>;
 }
 
 export type LogFields = Record<string, unknown>;

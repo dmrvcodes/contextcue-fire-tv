@@ -34,6 +34,9 @@ one purpose to avoid inconsistent claims.
   tested with an actual live stream.
 - Treat `assets/contextcue-demo.vtt` as timeline context data; do not claim
   closed-caption playback until it is wired into the media player and shown.
+- Describe the Cue Generation Pipeline accurately: it is a production-shaped,
+  subtitle-first ingest path. The silent demo uses a descriptive VTT fixture;
+  raw-video analysis and live-stream ingest are not claimed as demonstrated.
 - Update test counts, commit SHA, VPKG checksum, repository access, and video URL
   immediately before submission.
 - Keep judge access, the AWS endpoint, and hosted media available through the

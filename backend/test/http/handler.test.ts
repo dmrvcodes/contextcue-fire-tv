@@ -2,15 +2,26 @@ import type {APIGatewayProxyEvent} from 'aws-lambda';
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
 import type {GenerateContextCue} from '../../src/application/generate-context-cue.ts';
+import type {LoadContextRequest} from '../../src/application/load-context-request.ts';
 import {UpstreamError, type UpstreamFailure} from '../../src/domain/context.errors.ts';
 import {createHandler} from '../../src/http/handler.ts';
 import {recordingLogger} from '../fixtures.ts';
 
 const validBody = {
   action: 'recap',
+  assetId: 'contextcue-demo',
   boundary: 20,
-  cues: [{start: 5, end: 16.5, text: 'Bunny wakes up.', entities: ['Bunny']}],
 };
+
+const loadContextRequest: LoadContextRequest = async request => ({
+  action: request.action,
+  boundary: request.boundary,
+  cues: [{start: 5, end: 16.5, text: 'Bunny wakes up.', recap: 'Bunny wakes up.', entities: ['Bunny']}],
+  characters: {Bunny: 'a big, gentle rabbit'},
+  futureOnlyEntities: ['Frank'],
+  ...(request.viewer ? {viewer: request.viewer} : {}),
+  ...(request.recapFeedback ? {recapFeedback: request.recapFeedback} : {}),
+});
 
 const event = (body: unknown, overrides: Partial<APIGatewayProxyEvent> = {}) =>
   ({
@@ -37,7 +48,7 @@ const failing =
 
 const handlerWith = (generateContextCue: GenerateContextCue) => {
   const {logger, lines} = recordingLogger();
-  return {handler: createHandler({generateContextCue, logger, modelId: 'test-model'}), lines};
+  return {handler: createHandler({generateContextCue, loadContextRequest, logger, modelId: 'test-model'}), lines};
 };
 
 describe('context handler', () => {

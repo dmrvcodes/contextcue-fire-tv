@@ -29,8 +29,11 @@ hour. Keep judging access available through November 20, 2026 at 12:00 PM PT.
 - [x] Context card and controls verified at 1280×720 and 1920×1080.
 - [x] End state verified: `Finished`, `Watch again`, and 1:18 / 1:18.
 - [x] App icon and build number included in the release package.
-- [ ] Re-run Vega → API Gateway → Lambda → Strands → Bedrock → Vega after this
-      agent deployment and record the evidence in the demo.
+- [ ] Re-run Vega → API Gateway → Lambda → private S3 cue manifest → Strands →
+      Bedrock → Vega after this deployment and record the evidence.
+- [ ] Run `npm --prefix backend run cues:verify -- --manifest
+      ../assets/manifests/contextcue-demo.json --vtt ../assets/contextcue-demo.vtt`.
+- [ ] Confirm `manifests/contextcue-demo.json` is private and Lambda can load it.
 - [x] Deterministic local fallback and Spoiler Guard verified.
 - [ ] Run the final submitted commit from a clean install three consecutive times.
 - [x] Build the tagged release successfully from a fresh checkout.
@@ -66,11 +69,11 @@ evidence.
 Add access when submitting, not weeks in advance; GitHub invitations expire
 after seven days. Keep access active through judging.
 
-- [ ] Invite `testing@devpost.com` if GitHub accepts the address for repository
-      collaboration.
-- [x] Invite `chris-trag` (sent 2026-10-09).
-- [x] Invite `knmeiss` (sent 2026-10-09).
-- [x] Invite `giolaq` (sent 2026-10-09).
+- [x] `devposttesting` has active repository access; confirm it remains the
+      GitHub account used for `testing@devpost.com` at submission time.
+- [ ] Invite `chris-trag` (missing as of 2026-10-09 review).
+- [ ] Confirm `knmeiss` accepts the current pending invitation or re-send it at submission.
+- [ ] Confirm `giolaq` accepts the current pending invitation or re-send it at submission.
 - [x] Invite `anishamalde` (sent 2026-10-09).
 - [x] Invite `mosesroth` (accepted; collaborator as of 2026-10-09 12:07 UTC).
 - [x] Invite `emersonsklar` (sent 2026-10-09).
@@ -114,7 +117,7 @@ after seven days. Keep access active through judging.
 - [ ] Paste and proofread the final description in Devpost.
 - [ ] Paste Product Feedback and Feature Requests.
 - [ ] Paste all friction log entries.
-- [ ] Select **Fire TV** and **AWS Builder** only.
+- [ ] Select **Fire TV** plus both **AWS Builder** and **Open Source** mini challenges.
 - [ ] Add repository and public demo-video URLs.
 - [ ] Verify every submission field and save the draft.
 - [ ] Submit before the deadline and capture the confirmation page/email.
@@ -124,6 +127,8 @@ after seven days. Keep access active through judging.
 - [x] API input size is bounded.
 - [x] API Gateway stage is throttled.
 - [x] Strands agent, Bedrock call, and client request have bounded timeouts.
+- [x] Programme context is resolved server-side from a private, provenance-checked
+      S3 cue manifest; the client cannot inject scene or character data.
 - [x] AWS budget alert exists (`monthly-cost-alerts`, USD 100).
 - [x] Inspect CloudWatch after the deployed release smoke test: no application
       errors; temporal requests completed in 1.27–2.16 s on 2026-10-09.

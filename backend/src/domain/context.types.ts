@@ -2,10 +2,12 @@ export const CONTEXT_ACTIONS = ['recap', 'who'] as const;
 export type ContextAction = (typeof CONTEXT_ACTIONS)[number];
 
 export interface TimelineCue {
+  /** Stable ID from the immutable cue manifest. */
+  id?: string;
   start: number;
   end: number;
   text: string;
-  /** Reviewed two-line catch-up summary that is valid at this cue. */
+  /** Bounded scene summary generated from this cue's own source segment. */
   recap?: string;
   /** Characters on screen in this cue. */
   entities: string[];
@@ -59,6 +61,19 @@ export interface ContextRequest {
   recapPreference?: ViewerRecapPreference;
 }
 
+/**
+ * The only programme-context input accepted from a TV client. Timeline data is
+ * resolved server-side from a versioned manifest, never trusted from the app.
+ */
+export interface ContextRequestEnvelope {
+  assetId: string;
+  action: ContextAction;
+  /** Playback position in seconds: nothing after it may reach the answer. */
+  boundary: number;
+  viewer?: ViewerSession;
+  recapFeedback?: RecapFeedback;
+}
+
 export const CONFIDENCE_LEVELS = ['high', 'medium', 'low'] as const;
 export type Confidence = (typeof CONFIDENCE_LEVELS)[number];
 
@@ -73,7 +88,8 @@ export type GuardRejection =
   | 'too_long'
   | 'future_entity'
   | 'off_screen_character'
-  | 'incomplete_character_set';
+  | 'incomplete_character_set'
+  | 'incomplete_character_description';
 
 /** An answer that is safe to show at the request's boundary. */
 export interface ContextCue {

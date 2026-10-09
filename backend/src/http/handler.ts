@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import type {APIGatewayProxyEvent, APIGatewayProxyResult, Context} from 'aws-lambda';
 import type {GenerateContextCue} from '../application/generate-context-cue.ts';
+import type {LoadContextRequest} from '../application/load-context-request.ts';
 import type {Logger} from '../application/ports.ts';
 import {MalformedJsonError} from '../domain/context.errors.ts';
 import {parseContextRequest} from './context-request.schema.ts';
@@ -25,10 +26,12 @@ export type ContextHandler = (
 export const createHandler =
   ({
     generateContextCue,
+    loadContextRequest,
     logger,
     modelId,
   }: {
     generateContextCue: GenerateContextCue;
+    loadContextRequest: LoadContextRequest;
     logger: Logger;
     modelId: string;
   }): ContextHandler =>
@@ -37,7 +40,7 @@ export const createHandler =
     const log = logger.child({requestId});
     const startedAt = Date.now();
     try {
-      const request = parseContextRequest(readJsonBody(event));
+      const request = await loadContextRequest(parseContextRequest(readJsonBody(event)));
       const cue = await generateContextCue(request);
       log.info('context_cue_served', {
         action: request.action,

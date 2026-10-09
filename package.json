@@ -21,8 +21,9 @@
     "verify": "npm-run-all typecheck lint test build:release",
     "release": "npm-run-all verify",
     "media:vtt": "node scripts/build-vtt.mjs",
-    "deploy:backend": "scripts/check-aws-account.sh && (cd backend && npm run typecheck && npm test) && PATH=\"$PWD/backend/node_modules/.bin:$PATH\" sam build && sam deploy && npm run config:backend",
-    "config:backend": "scripts/sync-backend-config.sh"
+    "deploy:backend": "scripts/check-aws-account.sh && (cd backend && npm run typecheck && npm test && npm run cues:verify -- --manifest ../assets/manifests/contextcue-demo.json --vtt ../assets/contextcue-demo.vtt) && PATH=\"$PWD/backend/node_modules/.bin:$PATH\" sam build && sam deploy && npm run config:backend && npm run cue:publish",
+    "config:backend": "scripts/sync-backend-config.sh",
+    "cue:publish": "scripts/publish-cue-manifest.sh"
   },
   "dependencies": {
     "@amazon-devices/react-native-kepler": "~4.0.0",

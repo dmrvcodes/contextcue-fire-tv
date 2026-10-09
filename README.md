@@ -6,9 +6,11 @@
 
 ContextCue is a Fire TV / Vega OS viewing companion. At any moment, a viewer can
 pause and press **Catch me up** or **Who's that?**. Catch-up answers come from
-Amazon Bedrock, which only ever receives scenes at or before the current playback
-position; a deterministic Spoiler Guard then checks every answer. "Who's that?"
-is answered from the character catalog, filtered to characters already seen.
+Amazon Bedrock, but the TV client supplies only a title ID and playback position.
+Lambda resolves the preceding timeline from a private, versioned S3 cue manifest;
+Amazon Bedrock therefore receives only scenes at or before the current playback
+position. A deterministic Spoiler Guard then checks every answer. "Who's that?"
+is answered from the title catalog, filtered to characters already seen.
 
 After a catch-up, the viewer can choose **Make this recap better** → **More
 context**, **Keep it shorter**, or **Explain more simply**. ContextCue applies
@@ -45,18 +47,25 @@ fully operable with a standard remote.
 ## Architecture
 
 ```text
-Vega W3C VideoPlayer
-  └─ currentTime + prior timeline cues
-       └─ Catch me up / Who's that?
-            └─ API Gateway (rate limited)
-                 └─ Lambda (TypeScript): schema validation
-                      └─ ContextCue Temporal Agent (Strands SDK)
-                           ├─ get_watched_timeline (recap only)
-                           ├─ get_visible_characters (latest cue only)
-                           ├─ AgentCore Memory: bounded response-style preference
-                           ├─ Amazon Bedrock / Nova Lite
-                           └─ deterministic Spoiler Guard
-                                └─ TV context card + Watched/Upcoming bar
+Catalog ingest (offline, per title)
+  WebVTT / timed catalog metadata
+    └─ Cue Generation Pipeline
+         ├─ one bounded source segment per Bedrock Nova Lite invocation
+         ├─ catalog alias resolution + source-hash validation
+         └─ versioned cue manifest → private Amazon S3
+
+Playback (online)
+  Vega W3C VideoPlayer
+    └─ assetId + currentTime + action
+         └─ API Gateway (rate limited)
+              └─ Lambda: private S3 manifest prefix + schema validation
+                   └─ ContextCue Temporal Agent (Strands SDK)
+                        ├─ get_watched_timeline (recap only)
+                        ├─ get_visible_characters (latest cue only)
+                        ├─ AgentCore Memory: bounded response-style preference
+                        ├─ Amazon Bedrock / Nova Lite
+                        └─ deterministic Spoiler Guard
+                             └─ TV context card + Watched/Upcoming bar
 
 Any network/AWS failure → reviewed on-device answer for the same moment
 ```
@@ -75,7 +84,7 @@ Any network/AWS failure → reviewed on-device answer for the same moment
   controls bottom, answer card in the right column, gradient scrims instead of boxes,
   Fire TV-style white focus. Scales uniformly from a 640×360 grid; verified at
   1920×1080 and 1280×720.
-- Deployed `Vega → API Gateway → Lambda → Bedrock → Vega` response.
+- Deployed `Vega → API Gateway → Lambda → private S3 cue manifest → Bedrock → Vega` response.
 - **Make this recap better** works with the D-pad: an explicit style choice
   changes the current response and the next Catch me up recalls it from
   AgentCore Memory within the anonymous viewing session.
@@ -106,9 +115,10 @@ is a plain function that is tested in isolation.
 ```text
 backend/src/
 ├── domain/            contracts, typed errors, Spoiler Guard
-├── application/       GenerateContextCue use case + ports (generator, logger)
+├── application/       use cases + server-side manifest-to-context boundary
 ├── agent/             Strands temporal tools: watched timeline and visible characters
-├── infrastructure/    Strands/Bedrock adapter, prompt, JSON logger
+├── infrastructure/    Strands, Bedrock, private-S3 manifest adapter, JSON logger
+├── pipeline/          WebVTT parser and bounded offline cue-manifest builder
 ├── http/              request schema, responses and status codes, handler
 └── composition-root.ts  wires the above; the Lambda entry point
 ```
@@ -120,6 +130,7 @@ backend/src/
 | 422 | JSON that does not match the contract; `issues` lists each field |
 | 429 | Bedrock throttled the call (`retry-after: 1`) |
 | 502 | Bedrock unavailable or denied |
+| 503 | Private cue manifest is unavailable, unknown to the least-privilege role, or fails validation (`retry-after: 1`) |
 | 504 | Bedrock did not answer within 6 s (the app gives up at 7 s) |
 | 500 | Unexpected error; details stay in the logs |
 
@@ -136,6 +147,9 @@ cd backend
 npm install
 npm run typecheck
 npm test
+AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run cues:verify -- \
+  --manifest ../assets/manifests/contextcue-demo.json \
+  --vtt ../assets/contextcue-demo.vtt
 AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run smoke:bedrock   # real Strands + Bedrock call
 ```
 
@@ -146,15 +160,32 @@ file). From the project root, with the AWS account pinned via `.envrc`:
 npm run deploy:backend
 ```
 
-This checks the account, runs the backend tests, builds, shows the change set
-for confirmation, deploys, and writes the stack's API URL into
+This checks the account, runs the backend tests and cue-manifest provenance
+verification, builds, shows the change set for confirmation, deploys, writes
+the stack's API URL into
 `src/config/backendEndpoint.json` (`npm run config:backend` does only that last
-step). The app reads its endpoint from that file.
+step), then publishes the verified manifest to the stack-owned private S3 key.
+The app reads its endpoint from that file.
+
+To generate a new title manifest at catalog ingest time, run the deliberately
+offline command below. It invokes Nova Lite once per timed source segment, so a
+later subtitle line never enters an earlier cue-generation request.
+
+```bash
+cd backend
+AWS_PROFILE=contextcue AWS_REGION=us-east-1 npm run cues:generate -- \
+  --vtt ../assets/contextcue-demo.vtt \
+  --catalog config/contextcue-demo.catalog.json \
+  --out ../assets/manifests/contextcue-demo.json
+```
 
 Security notes for this demo: the endpoint is unauthenticated and rate limited
-(1 request/s, burst 2). CORS is `*` only so the API can be tried from a browser —
-the Vega app is a native client and is not subject to CORS. A production
-deployment would add authentication (API keys or IAM) and name its origins.
+(1 request/s, burst 2). The request contract accepts no scene text, character
+metadata, or future-entity list from the client: only `assetId`, playback
+boundary, action, and an optional opaque viewer session. CORS is `*` only so the
+API can be tried from a browser — the Vega app is a native client and is not
+subject to CORS. A production deployment would add authentication (API keys or
+IAM) and name its origins.
 
 ### AgentCore Memory privacy boundary
 
@@ -185,18 +216,30 @@ The protection has two independent layers:
    expose cues or names after `currentTime`.
 2. The returned text is rejected if the required tool was not used, if it names an entity introduced only after
    that boundary, is too long for the TV card, or (for "Who's that?") names
-   someone who is not on screen. The reviewed answer for that moment is shown
-   instead.
+   someone who is not on screen, or omits an approved description for a visible
+   character. The reviewed answer for that moment is shown instead.
 
 This is intentionally more testable than relying on a prompt alone.
 
 ## Demo media and rights
 
-The demo media package has one source of truth,
-[`src/media/demoPackage.json`](src/media/demoPackage.json): the video URL, duration,
-attribution, character notes and the scene cues. The engine reads it directly
-and [`assets/contextcue-demo.vtt`](assets/contextcue-demo.vtt) is generated from
-it with `npm run media:vtt`. `test/demoMedia.spec.ts` fails if the two diverge.
+The on-device fallback has one source of truth,
+[`src/media/demoPackage.json`](src/media/demoPackage.json): the video URL,
+duration, attribution, character notes and deterministic fallback timeline.
+[`assets/contextcue-demo.vtt`](assets/contextcue-demo.vtt) is generated from it
+with `npm run media:vtt`; `test/demoMedia.spec.ts` fails if the two diverge.
+
+The deployed path does **not** trust that app-bundled timeline. At catalog
+ingest, the Cue Generation Pipeline reads the timed VTT track and
+[`backend/config/contextcue-demo.catalog.json`](backend/config/contextcue-demo.catalog.json),
+creates `assets/manifests/contextcue-demo.json`, and records a SHA-256 source
+hash for each source segment. The artifact is provenance-checked in CI/deploy
+and uploaded to a private S3 key read only by Lambda.
+
+The licensed demo excerpt is silent, so its VTT is a compact descriptive demo
+fixture rather than a claim of native closed captions. Production ingestion
+accepts a publisher's existing caption/VTT track or approved timed catalog
+metadata; ContextCue does not claim that it performs raw-video understanding.
 
 Each cue may describe only what is on screen by its own start time.
 
@@ -210,15 +253,19 @@ the official Blender Foundation 1080p release. Rebuild it with
 `scripts/cut-demo.sh <bbb_sunflower_1080p_30fps_normal.mp4>`; the rendered MP4
 is not committed.
 
-Hosted copy: the public S3 bucket defined in `template.yaml` serves only
+The S3 bucket defined in `template.yaml` publicly serves only
 `contextcue-demo.mp4` and `contextcue-demo.vtt`; the bucket cannot be listed.
+`manifests/contextcue-demo.json` is intentionally private and Lambda has the
+only runtime `s3:GetObject` permission for it.
 
 ## Repository map
 
 - `src/App.tsx` — TV experience and W3C player.
 - `src/context/` — boundary selection, local fallback, client API integration.
 - `src/config/` — backend endpoint generated from the deployed stack.
-- `src/media/` — demo media config and timeline (source of truth for the WebVTT).
+- `src/media/` — demo media config and local fallback timeline.
+- `assets/manifests/` — generated, provenance-checked cue-manifest artifact.
+- `backend/config/` — title catalog metadata used by bounded ingest.
 - `backend/src/` — TypeScript Lambda: domain, application, infrastructure and HTTP layers.
 - `template.yaml` — API Gateway/Lambda/Bedrock infrastructure.
 - `test/` and `backend/test/` — spoiler and prompt tests.
@@ -227,9 +274,10 @@ Hosted copy: the public S3 bucket defined in `template.yaml` serves only
 ## Submission readiness
 
 The submitted scope is a VOD proof of concept with a deterministic, licensed
-demo timeline. The final English demo edit is 2:05.8 and shows Vega Virtual
-Device, remote-first context recovery, temporal safety, recap tailoring,
-AgentCore preference recall and the deployed AWS request path.
+demo timeline and a deployable subtitle-first cue-ingest path. The final English
+demo edit is 2:05.8 and shows Vega Virtual Device, remote-first context
+recovery, temporal safety, recap tailoring, AgentCore preference recall and the
+deployed AWS request path.
 
 Before Devpost submission, publish the final video, add its public URL to
 [`docs/SUBMISSION_DRAFT.md`](docs/SUBMISSION_DRAFT.md), share this private

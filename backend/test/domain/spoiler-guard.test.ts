@@ -45,8 +45,8 @@ describe('enforceSpoilerBoundary', () => {
 
   it('strips an echoed question and template brackets', () => {
     assert.equal(
-      enforceSpoilerBoundary({answer: '"Who\'s that?"\n<Bunny> is a rabbit.'}, whoRequest).answer,
-      'Bunny is a rabbit.',
+      enforceSpoilerBoundary({answer: '"Who\'s that?"\n<Bunny> is a big, gentle rabbit.'}, whoRequest).answer,
+      'Bunny is a big, gentle rabbit.',
     );
   });
 
@@ -88,6 +88,17 @@ describe('enforceSpoilerBoundary', () => {
     assert.equal(
       enforceSpoilerBoundary({answer: 'Frank is a flying squirrel.'}, group).rejectedBecause,
       'incomplete_character_set',
+    );
+  });
+
+  it("requires Who's that? to preserve every approved character description", () => {
+    assert.equal(
+      enforceSpoilerBoundary({answer: 'Bunny.'}, whoRequest).rejectedBecause,
+      'incomplete_character_description',
+    );
+    assert.equal(
+      enforceSpoilerBoundary({answer: 'Bunny is a big, gentle rabbit.'}, whoRequest).spoilerSafe,
+      true,
     );
   });
 });
