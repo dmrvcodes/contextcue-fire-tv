@@ -2,6 +2,8 @@
 
 **Understand what you're watching — without spoilers.**
 
+▶️ **Demo video (2:06):** https://www.youtube.com/watch?v=pzuLkEY8f7g
+
 ContextCue is a Fire TV / Vega OS viewing companion. At any moment, a viewer can
 pause and press **Catch me up** or **Who's that?**. Catch-up answers come from
 Amazon Bedrock, which only ever receives scenes at or before the current playback

@@ -89,8 +89,9 @@ after seven days. Keep access active through judging.
 - [ ] Do not claim live broadcast ingestion as demonstrated functionality.
 - [x] Include Big Buck Bunny CC BY 3.0 attribution in the end card.
 - [x] Use no copyrighted music or other unlicensed footage.
-- [ ] Paste the prepared CC BY attribution into the public-video description.
-- [ ] Upload the final 2:05.8 export publicly to YouTube or Vimeo.
+- [x] Paste the prepared CC BY attribution into the public-video description.
+- [x] Upload the final 2:05.8 export publicly to YouTube or Vimeo:
+      https://www.youtube.com/watch?v=pzuLkEY8f7g
 - [ ] Watch the uploaded video while signed out and verify audio, text size, and
       public visibility.
 - [ ] Add the public URL to Devpost and `docs/SUBMISSION_DRAFT.md`.

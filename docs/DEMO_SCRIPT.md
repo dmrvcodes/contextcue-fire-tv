@@ -151,6 +151,7 @@ AgentCore Memory: response style only — never story data
   music.
 - Confirm the final duration is **2:05.8** after export.
 - Upload publicly to YouTube or Vimeo; verify playback while logged out.
+  Published: https://www.youtube.com/watch?v=pzuLkEY8f7g
 - Use this exact video description.
 
 ## Video description

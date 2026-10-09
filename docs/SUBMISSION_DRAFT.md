@@ -194,7 +194,7 @@ end card and YouTube/Vimeo description. No third-party music is used.
 ## Links
 
 - Private repository: https://github.com/dmrvcodes/contextcue-fire-tv
-- Public YouTube/Vimeo demo: `<ADD_PUBLIC_VIDEO_URL_BEFORE_SUBMISSION>`
+- Public YouTube demo: https://www.youtube.com/watch?v=pzuLkEY8f7g
 - GitHub username: `dmrvcodes`
 
 Keep the private repository, hosted demo media, and deployed test endpoint
