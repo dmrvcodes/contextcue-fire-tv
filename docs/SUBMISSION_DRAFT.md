@@ -191,6 +191,50 @@ ContextCue uses AWS as a bounded inference pipeline, not as a generic chatbot:
 The application also has a client-side safety check and local fallback, so a
 successful network request alone is not enough for model text to reach the UI.
 
+## Feature requests (paste into Devpost)
+
+### 1. First-party playhead-safe context API — Critical
+
+Provide a documented Fire TV / Vega integration that exposes the current
+playback position together with an authorized, boundary-safe prefix of timed
+captions or catalog cues. The API should make it possible for an on-device or
+server-side assistant to request context for exactly what the viewer has
+already watched, without rebuilding a private manifest pipeline for every
+application. This matters because the playback boundary is the core safety
+primitive for spoiler-free AI viewing, accessibility, education, and sports
+replay experiences.
+
+### 2. TypeScript AgentCore Memory reference for bounded preferences — Important
+
+Publish a concise Node.js/TypeScript example for a session-scoped preference
+event: least-privilege IAM, typed JSON validation, bounded read latency, and a
+safe fallback when Memory is unavailable. ContextCue needed exactly this
+pattern for anonymous recap-style choices, and a first-party reference would
+make non-conversational TV and device experiences easier to build correctly.
+
+### 3. Maintained minimal React Native for Vega media sample — Important
+
+Publish a small RN 0.83 example containing the dependency setup, manifest
+capabilities, video surface, URL playback, focusable remote controls, and typed
+media error handling. The current setup requires combining several guides and
+the larger video sample. A maintained minimal path would shorten the time from
+an empty project to a working Fire TV media experience.
+
+### 4. Secure TV prototype authentication recipe — Important
+
+Provide a recommended API Gateway and device-authentication pattern for TV
+prototypes that does not ship a reusable long-lived secret in the application
+bundle. ContextCue can demonstrate the flow without authentication, but a
+documented short-lived or device-bound option would make the same architecture
+safe to extend beyond a hackathon demo.
+
+### 5. Vega Virtual Device screenshot command — Nice-to-have
+
+Add a supported `vega virtual-device screenshot --output <file>` command and
+document it next to the launch quickstart. Repeatable host-side screenshots
+would make focus/layout regression testing, accessibility review, and demo
+evidence much faster without relying on emulator-console discovery.
+
 ## Fire TV / Vega implementation
 
 - React Native 0.83 for Vega OS
