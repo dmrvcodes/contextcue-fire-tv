@@ -5,6 +5,11 @@ Description: ContextCue spoiler-safe Bedrock API
 Parameters:
   ModelId:
     Type: String
+    # US cross-region inference profile: Bedrock routes to another US region
+    # when one region reports "Service capacity limit has been reached".
+    Default: us.amazon.nova-lite-v1:0
+  FoundationModelId:
+    Type: String
     Default: amazon.nova-lite-v1:0
 
 Globals:
@@ -75,11 +80,16 @@ Resources:
         - Statement:
             - Effect: Allow
               # Strands uses the Bedrock ConverseStream API for tool calls.
-              # No data-plane access beyond the configured Bedrock model is added.
+              # Cross-region inference needs the profile plus the same model in
+              # each US destination region; nothing beyond Nova Lite is granted.
               Action:
                 - bedrock:InvokeModel
                 - bedrock:InvokeModelWithResponseStream
-              Resource: !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}
+              Resource:
+                - !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${ModelId}
+                - !Sub arn:${AWS::Partition}:bedrock:us-east-1::foundation-model/${FoundationModelId}
+                - !Sub arn:${AWS::Partition}:bedrock:us-east-2::foundation-model/${FoundationModelId}
+                - !Sub arn:${AWS::Partition}:bedrock:us-west-2::foundation-model/${FoundationModelId}
             - Effect: Allow
               # The preference store is scoped to the one stack-owned Memory
               # resource; no program context is written to AgentCore.

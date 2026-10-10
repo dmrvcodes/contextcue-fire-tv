@@ -23,10 +23,15 @@ description remain the authoritative implementation evidence.
 
 The earlier implementation described Frank as someone who “leads the group.”
 Leadership is not observable in the current scene, so that wording was removed
-before the final export. The submitted demo text is observation-safe:
+before the final export. Every recorded answer is observation-safe. The first
+published cut shows:
 
-> “Frank, the flying squirrel; Rinky, the squirrel; and Gimera, the chinchilla
-> are watching Bunny from the grass.”
+> “Frank, a flying squirrel. Rinky, a squirrel. Gimera, a chinchilla.”
+
+The current backend renders every validated answer in one fixed format, which
+later takes show:
+
+> “Frank is a flying squirrel. Rinky is a squirrel. Gimera is a chinchilla.”
 
 Names are the purpose of the feature; future-looking role descriptions are not.
 

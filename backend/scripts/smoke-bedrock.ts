@@ -20,7 +20,7 @@ const request = contextRequestFromManifest({
   boundary,
 }, manifest);
 
-const modelId = process.env.MODEL_ID ?? 'amazon.nova-lite-v1:0';
+const modelId = process.env.MODEL_ID ?? 'us.amazon.nova-lite-v1:0';
 const generator = createStrandsTemporalAgent({
   modelId,
   timeoutMs: 5500,

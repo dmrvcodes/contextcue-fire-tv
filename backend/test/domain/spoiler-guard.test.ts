@@ -155,6 +155,54 @@ describe('enforceSpoilerBoundary', () => {
       true,
     );
   });
+
+  it('keeps the leading whole sentences of an over-long recap that fit the card', () => {
+    const kept =
+      'Three animals watch Bunny from the grass while he wanders across the meadow. Earlier a butterfly circled him as he picked up an apple.';
+    const answer = `${kept} He had stretched in the sunshine and smiled at the flowers.`;
+    const result = enforceSpoilerBoundary({answer, confidence: 'high', groundedCueIds: ['5', '4', '3']}, detailedRequest);
+    assert.equal(result.confidence, 'high');
+    assert.equal(result.answer, kept);
+  });
+
+  it('still rejects a trimmed recap that falls below the minimum or keeps a future name', () => {
+    assert.equal(
+      enforceSpoilerBoundary(
+        {
+          answer:
+            'Three animals watch Bunny. Earlier a butterfly circled him in the warm sunshine as he picked up a shiny red apple and wandered slowly across the wide green meadow before noon today.',
+          groundedCueIds: ['5', '4', '3'],
+        },
+        detailedRequest,
+      ).rejectedBecause,
+      'too_short',
+    );
+    assert.equal(
+      enforceSpoilerBoundary(
+        {
+          answer:
+            'Bunny wakes up and Frank waits nearby in the trees. He stretches and smiles in the warm morning sunshine. Then he wanders slowly across the wide green meadow.',
+        },
+        bunnyRequest(),
+      ).rejectedBecause,
+      'future_entity',
+    );
+  });
+
+  it('renders a validated "Who\'s that?" answer in one fixed TV format', () => {
+    const group = bunnyRequest({
+      action: 'who',
+      cues: [{start: 46, end: 52, text: 'Frank, Rinky and Gimera watch Bunny.', entities: ['Frank', 'Rinky', 'Gimera']}],
+      characters: {Frank: 'a flying squirrel', Rinky: 'a squirrel', Gimera: 'a chinchilla'},
+      futureOnlyEntities: [],
+    });
+    const result = enforceSpoilerBoundary(
+      {answer: 'Frank a flying squirrel; Rinky a squirrel; Gimera a chinchilla;', confidence: 'high'},
+      group,
+    );
+    assert.equal(result.confidence, 'high');
+    assert.equal(result.answer, 'Frank is a flying squirrel. Rinky is a squirrel. Gimera is a chinchilla.');
+  });
 });
 
 describe('safeFallback', () => {

@@ -107,9 +107,10 @@ ContextCue uses AWS as a bounded inference pipeline, not as a generic chatbot:
 3. **Strands Agents SDK** runs the ContextCue Temporal Agent inside the Lambda
    process. It selects from two read-only request-scoped tools and has a bounded
    two-turn, token-limited agent loop.
-4. **Amazon Bedrock Runtime** invokes **Amazon Nova Lite** through Strands. The
-   agent receives no raw future timeline data; its tool results are the only
-   factual source.
+4. **Amazon Bedrock Runtime** invokes **Amazon Nova Lite** through Strands, via
+   the US cross-region inference profile (`us.amazon.nova-lite-v1:0`) with one
+   bounded retry on a provider-capacity error. The agent receives no raw future
+   timeline data; its tool results are the only factual source.
 5. **Amazon Bedrock AgentCore Memory** stores a versioned preference event only
    after the viewer explicitly changes recap style. It is session-scoped, expires
    after three days, has long-term extraction disabled, and uses no story data.
@@ -167,6 +168,14 @@ claimed by this submission.
 The core value is broader than recap generation: it gives the model an explicit,
 testable knowledge boundary tied to the viewer's actual progress.
 
+## What's next
+
+- A voice entry point ("Alexa, what did I miss?") that reuses the same playback
+  boundary, scoped tools, and Spoiler Guard, so voice, D-pad, and the on-screen
+  card form one flow. Not built or claimed in this submission.
+- Raw-video analysis as an ingest fallback for titles without suitable timed
+  text, publishing the same versioned manifest format.
+
 ## What was built during the hackathon
 
 ContextCue was created during the 2026 hackathon submission window. The work
@@ -211,13 +220,16 @@ claiming an unverified model score.
 - Playback, D-pad focus, OK/select, Back, Menu, rewind, and fast-forward were
   exercised in the simulator.
 - End-of-video state displays `Finished` and `Watch again` at 1:18 / 1:18.
-- Frontend test suite: 23 passing tests.
-- Backend test suite: 61 passing tests.
+- Frontend test suite: 26 passing tests.
+- Backend test suite: 86 passing tests.
 - SAM template validation and build pass.
 - A real end-to-end Vega → API Gateway → Lambda → Bedrock → Vega answer was
   verified.
 - A real `default → feedback → AgentCore Memory recall` session was verified;
   every response was `200`, `high` confidence, and spoiler-safe.
+- After the 2026-10-09 23:48 UTC deployment, 12 of 12 live requests returned
+  high-confidence model answers; **More context** answers were 28–29 words and
+  the next request recalled the style from AgentCore Memory.
 - The local fallback was verified with an unreachable endpoint.
 - The final English demo export is 2:05.8, includes the Big Buck Bunny
   attribution, and shows the Vega Virtual Device, remote flow, spoiler

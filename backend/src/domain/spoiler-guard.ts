@@ -54,10 +54,12 @@ const mentions = (answer: string, name: string) => normalize(answer).includes(no
 export const containsFutureEntity = (answer: string, futureOnlyEntities: string[]) =>
   futureOnlyEntities.some(entity => mentions(answer, entity));
 
-// Models sometimes echo the button label ("Who's that?") or copy template brackets.
+// Models sometimes echo the button label ("Who's that?"), a tool field label
+// ("Current moment:") or copy template brackets.
 export const stripEchoedQuestion = (answer: string) =>
   answer
     .replace(/^["'“]?(who'?s that|who is this|catch me up)\??["'”]?[\s:.-]*/i, '')
+    .replace(/^current\s*moment\s*:\s*/i, '')
     .replace(/[<>]/g, '')
     .trim();
 
@@ -178,12 +180,40 @@ const rejectionFor = (
   return undefined;
 };
 
+/**
+ * A recap that overruns the TV card keeps its longest leading run of whole
+ * sentences that fits. The result is a subset of the model's own text, and
+ * every guard check below still runs on it, so trimming can never add a fact.
+ */
+export const fitRecapToCard = (answer: string, request: ContextRequest) => {
+  const limit = maxWordsFor(request);
+  if (request.action !== 'recap' || wordCount(answer) <= limit) {
+    return answer;
+  }
+  let kept = '';
+  for (const sentence of answer.match(/[^.!?]+[.!?]+/g) ?? []) {
+    const next = `${kept} ${sentence.trim()}`.trim();
+    if (wordCount(next) > limit) break;
+    kept = next;
+  }
+  return kept || answer;
+};
+
+/**
+ * Once the guard has proven that a "Who's that?" answer names exactly the
+ * on-screen characters with their approved descriptions, render that same set
+ * in one fixed TV format so model punctuation drift (missing colons, trailing
+ * semicolons) never reaches the screen.
+ */
+const presentCharacterList = (request: ContextRequest) =>
+  (request.cues.at(-1)?.entities ?? []).map(name => describe(name, request.characters)).join(' ');
+
 /** Deterministic last line of defence: the model's answer is shown only if it passes. */
 export const enforceSpoilerBoundary = (
   candidate: CandidateAnswer | undefined,
   request: ContextRequest,
 ): ContextCue => {
-  const answer = stripEchoedQuestion(candidate?.answer ?? '');
+  const answer = fitRecapToCard(stripEchoedQuestion(candidate?.answer ?? ''), request);
   const rejectedBecause = rejectionFor(candidate, answer, request);
   if (rejectedBecause) {
     return {
@@ -193,5 +223,9 @@ export const enforceSpoilerBoundary = (
       rejectedBecause,
     };
   }
-  return {answer, confidence: candidate?.confidence ?? 'medium', spoilerSafe: true};
+  return {
+    answer: request.action === 'who' ? presentCharacterList(request) : answer,
+    confidence: candidate?.confidence ?? 'medium',
+    spoilerSafe: true,
+  };
 };

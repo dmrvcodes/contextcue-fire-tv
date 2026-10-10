@@ -50,7 +50,7 @@ export const recapStyleInstruction = (preference: ViewerRecapPreference | undefi
     quick: 'Use exactly one concise sentence, at most 12 words.',
     standard: 'Use one or two concise sentences, between 12 and 20 words.',
     detailed:
-      'Use exactly two sentences, between 22 and 30 words. First state what is happening now. Then connect it to at least two distinct earlier watched moments that explain it.',
+      'Use exactly two sentences, between 22 and 30 words in total. Sentence one, about 12 words: what is happening now. Sentence two, about 14 words: connect it to at least two distinct earlier watched moments that explain it.',
   }[resolved.recapDepth];
   const language =
     resolved.languageComplexity === 'simple'

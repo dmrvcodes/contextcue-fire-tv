@@ -10,7 +10,9 @@ Amazon Bedrock, but the TV client supplies only a title ID and playback position
 Lambda resolves the preceding timeline from a private, versioned S3 cue manifest;
 Amazon Bedrock therefore receives only scenes at or before the current playback
 position. A deterministic Spoiler Guard then checks every answer. "Who's that?"
-is answered from the title catalog, filtered to characters already seen.
+names only the characters the title catalog marks as visible in the latest
+watched cue, with their approved descriptions: the agent must read them through
+its scoped tool, and the guard verifies that exact set before display.
 
 After a catch-up, the viewer can choose **Make this recap better** → **More
 context**, **Keep it shorter**, or **Explain more simply**. ContextCue applies
@@ -93,18 +95,28 @@ Any network/AWS failure → reviewed on-device answer for the same moment
 
 ## Run the Vega app
 
-Prerequisites: Node 22, Vega CLI, Vega SDK 0.24 and a running Vega Virtual Device.
+Prerequisites: Node 22, Vega CLI and Vega SDK 0.24. The app talks to the
+deployed backend in `src/config/backendEndpoint.json`, so no AWS account is
+needed to run it.
 
 ```bash
 npm install
 npm run typecheck
 npm test
 npm run build:release
+vega virtual-device start
+vega device list   # wait until "VirtualDevice" is listed
 vega run-app \
   build/private/kepler/contextcue-fire-tv/undefined/vega/aarch64/Release/contextcue-fire-tv_aarch64.vpkg \
   dev.contextcue.firetv.main \
   -d VirtualDevice
 ```
+
+Right after `Virtual device ready.`, `vega run-app` can still report
+`Couldn't find device 'VirtualDevice'` for a few seconds. Wait until
+`vega device list` shows the device and run the same command again. In the app,
+press OK on **Start demo**, OK on **Play**, then use the D-pad to reach
+**Catch me up** or **Who's that?** at any moment.
 
 ## Backend
 
@@ -279,11 +291,9 @@ demo edit is 2:05.8 and shows Vega Virtual Device, remote-first context
 recovery, temporal safety, recap tailoring, AgentCore preference recall and the
 deployed AWS request path.
 
-Before Devpost submission, publish the final video, add its public URL to
-[`docs/SUBMISSION_DRAFT.md`](docs/SUBMISSION_DRAFT.md), share this private
-repository with the listed reviewers, and use
-[`docs/DELIVERY_CHECKLIST.md`](docs/DELIVERY_CHECKLIST.md) for the remaining
-human submission actions. Captions, a full accessibility pass and a tested live
+The demo video is public at https://www.youtube.com/watch?v=pzuLkEY8f7g.
+Reviewer access and the remaining human submission actions are tracked in
+[`docs/DELIVERY_CHECKLIST.md`](docs/DELIVERY_CHECKLIST.md). Captions, a full accessibility pass and a tested live
 stream remain post-submission improvements; they are not claimed as demonstrated
 features.
 

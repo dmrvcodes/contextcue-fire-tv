@@ -14,7 +14,7 @@ import {minimumWordsFor, modelWordTargetFor} from '../domain/spoiler-guard.ts';
 
 const AGENT_NAME = 'ContextCue Temporal Agent';
 const MAX_AGENT_TURNS = 2;
-const MAX_AGENT_OUTPUT_TOKENS = 220;
+const MAX_AGENT_OUTPUT_TOKENS = 360;
 const MAX_AGENT_TOTAL_TOKENS = 3_000;
 
 type AgentStopReason = 'endTurn' | string;
@@ -56,7 +56,7 @@ const temporalSystemPrompt = (request: Pick<ContextRequest, 'action' | 'recapPre
   const detailedRecap = action === 'recap' && request.recapPreference?.recapDepth === 'detailed';
   const answerStyle =
     action === 'recap'
-      ? `${recapStyleInstruction(request.recapPreference)} State what is happening now and the key prior context.`
+      ? `${recapStyleInstruction(request.recapPreference)} Lead with what is happening at the playback boundary (the tool's currentMoment), without writing a label such as "Current moment:". Add earlier watched context only as the style allows. Never retell the cues in order or list every event.`
       : 'The characters returned by the tool are the entire permitted name set. Return every one exactly once and in the tool order, using this compact format: "Name: approved description; Name: approved description." Do not omit a returned character. Never mention or refer to any other character.';
   const responseSchema = detailedRecap
     ? '{"answer":"...","confidence":"high|medium|low","groundedCueIds":["latest-cue-id","earlier-cue-id","earlier-cue-id"]}'
@@ -111,6 +111,41 @@ export const toTemporalAgentUpstreamError = (error: unknown): UpstreamError => {
   return new UpstreamError(failure, error);
 };
 
+/**
+ * Bedrock reports regional capacity exhaustion as ServiceUnavailableException.
+ * Unlike account throttling, it is transient and safe to retry once.
+ */
+export const isProviderCapacityError = (error: unknown) =>
+  errorChain(error).some(item => item.name === 'ServiceUnavailableException');
+
+/** Below this, a second model round-trip cannot finish inside the TV budget. */
+export const MIN_RETRY_BUDGET_MS = 2_500;
+
+/**
+ * Runs one agent attempt and, only for a provider-capacity failure, one more
+ * attempt with whatever remains of the same overall time budget.
+ */
+export const withCapacityRetry = async <T>(
+  attempt: (budgetMs: number) => Promise<T>,
+  {
+    timeoutMs,
+    now = Date.now,
+    onRetry,
+  }: {timeoutMs: number; now?: () => number; onRetry?: (remainingMs: number) => void},
+): Promise<T> => {
+  const startedAt = now();
+  try {
+    return await attempt(timeoutMs);
+  } catch (error) {
+    const remainingMs = timeoutMs - (now() - startedAt);
+    if (!isProviderCapacityError(error) || remainingMs < MIN_RETRY_BUDGET_MS) {
+      throw error;
+    }
+    onRetry?.(remainingMs);
+    return attempt(remainingMs);
+  }
+};
+
 export const createStrandsTemporalAgent = ({
   modelId,
   timeoutMs,
@@ -125,47 +160,57 @@ export const createStrandsTemporalAgent = ({
 }): ContextGenerator => ({
   modelId,
   async generate(request) {
-    const {tools, audit} = createTemporalTools(request);
-    // Register exactly one capability per action. Besides reducing token spend,
-    // this prevents an otherwise valid recap from spending its second turn on an
-    // irrelevant character lookup and exhausting the response budget.
-    const actionTools = request.action === 'recap' ? [tools[0]] : [tools[1]];
-    // An Agent owns conversation state and cannot be invoked concurrently. Creating one
-    // per request prevents warm Lambda containers from sharing viewer context.
-    const agent = new Agent({
-      name: AGENT_NAME,
-      model: new BedrockModel({
-        modelId,
-        ...(region ? {region} : {}),
-        // Two model calls are possible (tool selection then final answer). Keeping
-        // each at 110 makes the 220-token invocation ceiling deterministic.
-        maxTokens: 110,
-        temperature: 0.1,
-        topP: 0.8,
-        requestTimeout: timeoutMs,
-      }),
-      tools: actionTools,
-      systemPrompt: temporalSystemPrompt(request),
-      toolExecutor: 'sequential',
-      // Bedrock errors are mapped to the existing HTTP contract; automatic retries
-      // would exceed the small TV interaction budget and make spend unpredictable.
-      retryStrategy: null,
-      printer: false,
-    });
-
-    let result;
-    try {
-      result = await agent.invoke(agentInput(request), {
-        cancelSignal: AbortSignal.timeout(timeoutMs),
+    const runAttempt = async (budgetMs: number) => {
+      const {tools, audit} = createTemporalTools(request);
+      // Register exactly one capability per action. Besides reducing token spend,
+      // this prevents an otherwise valid recap from spending its second turn on an
+      // irrelevant character lookup and exhausting the response budget.
+      const actionTools = request.action === 'recap' ? [tools[0]] : [tools[1]];
+      // An Agent owns conversation state and cannot be invoked concurrently. Creating one
+      // per attempt prevents warm Lambda containers from sharing viewer context.
+      const agent = new Agent({
+        name: AGENT_NAME,
+        model: new BedrockModel({
+          modelId,
+          ...(region ? {region} : {}),
+          // Two model calls are possible (tool selection then final answer). Nova Lite
+          // may emit a short <thinking> block before tool-grounded JSON; 180 per call
+          // leaves room for it and keeps the 360-token invocation ceiling deterministic.
+          maxTokens: 180,
+          temperature: 0.1,
+          topP: 0.8,
+          requestTimeout: budgetMs,
+        }),
+        tools: actionTools,
+        systemPrompt: temporalSystemPrompt(request),
+        toolExecutor: 'sequential',
+        // The SDK's own retries do not know the TV budget; withCapacityRetry
+        // performs the single bounded retry that fits inside it.
+        retryStrategy: null,
+        printer: false,
+      });
+      const result = await agent.invoke(agentInput(request), {
+        cancelSignal: AbortSignal.timeout(budgetMs),
         limits: {
           turns: MAX_AGENT_TURNS,
           outputTokens: MAX_AGENT_OUTPUT_TOKENS,
           totalTokens: MAX_AGENT_TOTAL_TOKENS,
         },
       });
+      return {result, audit};
+    };
+
+    let attempt;
+    try {
+      attempt = await withCapacityRetry(runAttempt, {
+        timeoutMs,
+        onRetry: remainingMs =>
+          logger.warn('temporal_agent_capacity_retry', {action: request.action, remainingMs}),
+      });
     } catch (error) {
       throw toTemporalAgentUpstreamError(error);
     }
+    const {result, audit} = attempt;
 
     const completion: TemporalAgentCompletion = {
       stopReason: result.stopReason,

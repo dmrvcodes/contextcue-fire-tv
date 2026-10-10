@@ -126,3 +126,111 @@ now applies this automatically.
 
 **Actionable suggestion:** detect build tools relative to `CodeUri`, or document
 the required PATH behavior for nested Node.js functions.
+
+## 6. `run-app` could not find the Virtual Device right after it reported ready
+
+**Tool:** Vega CLI (`vega virtual-device`, `vega run-app`) with Vega SDK 0.24.12112.
+
+**Task attempted:** install and launch the release package on a freshly started
+Vega Virtual Device, exactly as a judge would from the README.
+
+**Steps taken:** run `vega virtual-device start`, wait for `Virtual device
+ready.`, then immediately run `vega run-app <aarch64.vpkg>
+dev.contextcue.firetv.main -d VirtualDevice`. In another session, run the same
+command without `-d` while the device window was open.
+
+**Expected:** once the CLI reports the device as ready, `run-app` installs and
+launches the package; without `-d`, the only connected device is selected.
+
+**Actual:** the first command failed with `Couldn't find device 'VirtualDevice':
+Device not found: Cannot find an instance of Vega Virtual Device, launch the
+virtual device and try again.` A few seconds later the identical command
+succeeded three times in a row. Without `-d`, `run-app` failed with
+`Couldn't find device ''` while `vda devices` listed `emulator-5554`.
+
+**Severity:** Medium — the first run of the documented command fails, which is
+exactly when a new developer or judge is least likely to retry.
+
+**Workaround:** wait until `vega device list` shows `VirtualDevice`, then pass
+`-d VirtualDevice` (or the VDA serial `emulator-5554`). The README now says so.
+
+**Actionable suggestion:** make `virtual-device start` return only when the
+device is installable, or let `run-app` wait for it with a timeout; when no `-d`
+is given and exactly one device is connected, select it.
+
+## 7. Relaunching after `terminate-app` failed with an unexplained code
+
+**Tool:** `vlcm` through `vda shell` on the Vega Virtual Device.
+
+**Task attempted:** restart the app process to begin a clean demo take without
+reinstalling the package.
+
+**Steps taken:** run `vlcm terminate-app --pkg-id dev.contextcue.firetv`, then
+`vlcm launch-app dev.contextcue.firetv.main`.
+
+**Expected:** the interactive component starts again.
+
+**Actual:** termination printed `Stopping pkg: dev.contextcue.firetv`, but the
+launch printed `CLI: Failed to launch (-1): dev.contextcue.firetv.main` with no
+reason.
+
+**Severity:** Low — reinstalling worked, but every clean restart cost a full
+install.
+
+**Workaround:** run `vega run-app` again, which reinstalls and launches.
+
+**Actionable suggestion:** map launch error codes to human-readable causes and
+document the supported way to restart a component for a fresh-process test.
+
+## 8. Scripted remote input required guessing key names
+
+**Tool:** `inputd-cli` on the Vega Virtual Device (through `vda shell`).
+
+**Task attempted:** drive the exact remote choreography of the demo video
+(OK, Right, Back, Menu, Play/Pause) from a script so every take is repeatable.
+
+**Steps taken:** read `inputd-cli --help`, then try `button_press` with likely
+names such as `down`, `DPAD_DOWN` and `KEY_DOWN`.
+
+**Expected:** the help or the error would list the accepted button values.
+
+**Actual:** the help shows `button_press <key>` without the key list. Invalid
+names fail with only `invalid button value: ["DPAD_DOWN"]`. Linux input names
+(`KEY_ENTER`, `KEY_RIGHT`, `KEY_BACK`, `KEY_MENU`, `KEY_PLAYPAUSE`) worked. Each
+`vda shell` round trip also added roughly 0.35 s, which shifted scripted timing
+near the playback boundary.
+
+**Severity:** Low — once found, the names worked reliably.
+
+**Workaround:** use `KEY_*` names and log the time before and after each press.
+
+**Actionable suggestion:** list accepted values in the help and in the error,
+and add a host-side `vega device send-key <KEY>` that avoids the shell round trip.
+
+## 9. Recording the demo video needed host screen capture
+
+**Tool:** Vega Virtual Device.
+
+**Task attempted:** record the required demo video of the release package
+running in the Virtual Device, at 1080p and without desktop chrome.
+
+**Steps taken:** try the guest `screenshooter`, then a QEMU monitor
+`screendump`, then host screen capture of the device window.
+
+**Expected:** a supported command that records the device viewport (optionally
+with the virtual remote) to an MP4.
+
+**Actual:** `screenshooter /tmp/s.png` blocked for about 60 s and then failed
+with `Error marshalling arguments for shoot (signature oo): null value passed
+for arg 1`. `screendump` produced an all-black 1920×1080 frame because the
+picture is GPU-composited. Only host capture worked, and it needed operating
+system screen-recording permission plus manual cropping of the window chrome.
+
+**Severity:** Medium — a demo video is a required submission artefact for the
+Fire TV track.
+
+**Workaround:** capture the host screen with `ffmpeg`, crop to the device
+viewport, and inject remote keys from a script.
+
+**Actionable suggestion:** add `vega virtual-device record --output demo.mp4`
+with an option to include the on-screen remote.

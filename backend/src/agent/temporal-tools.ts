@@ -48,8 +48,11 @@ export const createTemporalTools = (request: ContextRequest) => {
       audit.watchedTimelineReads += 1;
       return {
         playbackBoundarySeconds: request.boundary,
-        cues: watchedCues.map(toWatchedCue),
+        // Named separately so the model anchors on the playhead instead of
+        // retelling every watched cue in order and overrunning the TV card.
+        currentMoment: latestCue?.text ?? null,
         reviewedStorySoFar: latestCue?.recap ?? null,
+        cues: watchedCues.map(toWatchedCue),
       };
     },
   });

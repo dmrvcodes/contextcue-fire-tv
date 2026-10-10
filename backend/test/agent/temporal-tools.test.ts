@@ -20,6 +20,8 @@ describe('ContextCue temporal tools', () => {
 
     assert.deepEqual(timeline, {
       playbackBoundarySeconds: 54,
+      currentMoment: 'Bunny wakes up and climbs out of his burrow.',
+      reviewedStorySoFar: 'Bunny just woke up. Nothing important has happened yet.',
       cues: [
         {
           start: 5,
@@ -29,7 +31,6 @@ describe('ContextCue temporal tools', () => {
           entities: ['Bunny'],
         },
       ],
-      reviewedStorySoFar: 'Bunny just woke up. Nothing important has happened yet.',
     });
     assert.equal(audit.watchedTimelineReads, 1);
     assert.equal(usedRequiredTemporalTool('recap', audit), true);
