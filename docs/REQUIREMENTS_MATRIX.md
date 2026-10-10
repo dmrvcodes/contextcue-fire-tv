@@ -10,7 +10,7 @@ submission evidence. It is an internal compliance aid, not Devpost copy.
 | Demo-ready functionality                         | W3C playback, private S3 cue manifest, context actions, fallback, tests    | Final video shows Catch me up, Who's that?, recap tailoring, and resume | Ready |
 | Required source, assets, and run instructions    | `README.md`, `src/`, `backend/`, `assets/`, `scripts/`, `template.yaml`    | Private repository URL                            |                            Ready |
 | Public OSS repo or private judge access          | Private `dmrvcodes/contextcue-fire-tv`                                     | `anishamalde`, `mosesroth`, `emersonsklar`, and `devposttesting` active; `chris-trag` missing; `knmeiss`/`giolaq` pending | Action required |
-| Demo under three minutes                         | Local final export: 2:05.8; `docs/DEMO_SCRIPT.md`                         | Public YouTube: https://www.youtube.com/watch?v=pzuLkEY8f7g | Ready |
+| Demo under three minutes                         | Local final export: 2:05.8; `docs/DEMO_SCRIPT.md`                         | Public YouTube: https://www.youtube.com/watch?v=4ZfxQf8tUD8 | Ready |
 | Demo shows intended platform                     | Vega release and VVD test plan                                             | Final video includes VVD and virtual remote footage |                         Ready |
 | English materials                                | Repository and `docs/` are English                                         | Final video narration and form copy are English   |                         Ready |
 | Text description explains features/functionality | `docs/SUBMISSION_DRAFT.md`                                                 | Paste into Devpost                                |                            Ready |
@@ -41,7 +41,7 @@ recorded in `docs/DELIVERY_CHECKLIST.md`.
 
 - Git commit/tag: `<ADD_SUBMITTED_SHA_OR_TAG>`
 - Release build evidence: `<ADD_FRESH_CHECKOUT_BUILD_DATE>`
-- Public video: https://www.youtube.com/watch?v=pzuLkEY8f7g
+- Public video: https://www.youtube.com/watch?v=4ZfxQf8tUD8
 - Devpost project: `<ADD_URL>`
 - Reviewer access checked at: 2026-10-10 local review (`anishamalde`,
   `mosesroth`, `emersonsklar`, `devposttesting` active; `chris-trag` absent;

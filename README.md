@@ -2,7 +2,7 @@
 
 **Understand what you're watching — without spoilers.**
 
-▶️ **Demo video (2:06):** https://www.youtube.com/watch?v=pzuLkEY8f7g
+▶️ **Demo video (2:06):** https://www.youtube.com/watch?v=4ZfxQf8tUD8
 
 ContextCue is a Fire TV / Vega OS viewing companion. At any moment, a viewer can
 pause and press **Catch me up** or **Who's that?**. Catch-up answers come from
@@ -291,7 +291,7 @@ demo edit is 2:05.8 and shows Vega Virtual Device, remote-first context
 recovery, temporal safety, recap tailoring, AgentCore preference recall and the
 deployed AWS request path.
 
-The demo video is public at https://www.youtube.com/watch?v=pzuLkEY8f7g.
+The demo video is public at https://www.youtube.com/watch?v=4ZfxQf8tUD8.
 Reviewer access and the remaining human submission actions are tracked in
 [`docs/DELIVERY_CHECKLIST.md`](docs/DELIVERY_CHECKLIST.md). Captions, a full accessibility pass and a tested live
 stream remain post-submission improvements; they are not claimed as demonstrated

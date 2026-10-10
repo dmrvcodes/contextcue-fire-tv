@@ -99,7 +99,7 @@ after seven days. Keep access active through judging.
 - [x] Use no copyrighted music or other unlicensed footage.
 - [x] Paste the prepared CC BY attribution into the public-video description.
 - [x] Upload the final 2:05.8 export publicly to YouTube or Vimeo:
-      https://www.youtube.com/watch?v=pzuLkEY8f7g
+      https://www.youtube.com/watch?v=4ZfxQf8tUD8
 - [ ] Watch the uploaded video while signed out and verify audio, text size, and
       public visibility.
 - [ ] Add the public URL to Devpost and `docs/SUBMISSION_DRAFT.md`.
