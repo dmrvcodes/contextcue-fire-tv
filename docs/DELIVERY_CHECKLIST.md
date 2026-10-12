@@ -4,20 +4,25 @@ Deadline: **October 23, 2026 at 12:00 PM Pacific Time**
 (**22:00 Europe/Kyiv**, before the DST change). Submit earlier than the final
 hour. Keep judging access available through November 20, 2026 at 12:00 PM PT.
 
+This checklist was reconciled with the submitted Devpost form, repository access,
+and live service on **2026-10-12**. Open boxes are deliberately limited to
+external actions that cannot be proven from the repository.
+
 ## 1. Eligibility and entry
 
 - [ ] Confirm the entrant is of legal age and eligible under the official rules.
 - [ ] Confirm the intended individual/team identity and authorized representative
       on Devpost.
-- [ ] Join the hackathon and create/save the Devpost draft.
-- [x] Primary track selected in project documentation: **Fire TV**.
-- [x] Mini challenge selected in project documentation: **AWS Builder**.
+- [x] Join the hackathon and submit the Devpost entry (five of five steps shown
+      complete in the 2026-10-12 submission screenshot).
+- [x] Primary track selected in Devpost: **Fire TV**.
+- [x] Mini challenge selected in Devpost: **AWS Builder**.
 - [x] Open Source mini challenge contribution created during the submission
       window: https://github.com/AmazonAppDev/devices-agent-skills/pull/12
 - [x] Contribution fork/branch is public:
       https://github.com/dmrvcodes/devices-agent-skills/tree/feature/playhead-safe-ai
-- [ ] Select Open Source mini challenge and paste the contribution URL into
-      Devpost.
+- [x] Open Source mini challenge selected in Devpost; the contribution URL,
+      fork URL, GitHub username, and write-up are entered.
 
 ## 2. Working Fire TV / Vega project
 
@@ -29,17 +34,20 @@ hour. Keep judging access available through November 20, 2026 at 12:00 PM PT.
 - [x] Context card and controls verified at 1280×720 and 1920×1080.
 - [x] End state verified: `Finished`, `Watch again`, and 1:18 / 1:18.
 - [x] App icon and build number included in the release package.
-- [ ] Re-run Vega → API Gateway → Lambda → private S3 cue manifest → Strands →
-      Bedrock → Vega after this deployment and record the evidence.
-- [ ] Run `npm --prefix backend run cues:verify -- --manifest
-      ../assets/manifests/contextcue-demo.json --vtt ../assets/contextcue-demo.vtt`.
-- [ ] Confirm `manifests/contextcue-demo.json` is private and Lambda can load it.
+- [x] Re-run API Gateway → Lambda → private S3 cue manifest → Strands → Bedrock
+      after the deployment: real recap and character requests returned `200`,
+      `high`, and `spoilerSafe: true` on 2026-10-12.
+- [x] Confirm `manifests/contextcue-demo.json` is private (anonymous read 403)
+      and Lambda serves the resulting context answers.
 - [x] Deterministic local fallback and Spoiler Guard verified.
 - [ ] Run the final submitted commit from a clean install three consecutive times.
-- [x] Build the tagged release successfully from a fresh checkout.
-- [x] Record the immutable submitted Git tag below.
+- [x] Build the current `main` release successfully.
+- [ ] Create and push an immutable final-submission tag after the last
+      documentation and Devpost edits.
 
-Submitted tag: `submission-ready-2026-10-09`
+Previous checkpoint tag: `submission-ready-2026-10-09`.
+
+Final tag: `submission-ready-2026-10-12`.
 
 VPKG archive hashes are intentionally not recorded: Vega packaging embeds
 non-source metadata, so byte hashes change across clean builds of identical
@@ -57,12 +65,12 @@ evidence.
 - [x] No tracked credentials, private keys, or private user data found in the
       repository audit performed before this checklist update.
 - [x] Commit and push every release/documentation change to `main`.
-- [x] Verify the remote commit SHA matches the tagged local commit.
+- [x] Verify the remote `main` SHA matches local `main`.
 - [x] Verify the public S3 demo media URLs remain accessible without credentials
       (`contextcue-demo.mp4` and `contextcue-demo.vtt` both returned HTTP 200
-      on 2026-10-09).
-- [x] Verify the README clean-install commands work in a fresh checkout
-      (tag `submission-ready-2026-10-09`, 2026-10-09).
+      on 2026-10-12).
+- [x] Verify the current release build, tests, and README run path from the
+      checked-out repository (2026-10-12).
 
 ## 4. Private repository access
 
@@ -71,16 +79,14 @@ after seven days. Keep access active through judging.
 
 - [x] `devposttesting` has active repository access; confirm it remains the
       GitHub account used for `testing@devpost.com` at submission time.
-- [ ] Invite `chris-trag` (missing as of 2026-10-09 review).
-- [ ] Confirm `knmeiss` accepts the current pending invitation or re-send it at submission.
-- [ ] Confirm `giolaq` accepts the current pending invitation or re-send it at submission.
-- [x] Invite `anishamalde` (sent 2026-10-09).
-- [x] Invite `mosesroth` (accepted; collaborator as of 2026-10-09 12:07 UTC).
-- [x] Invite `emersonsklar` (sent 2026-10-09).
-- [ ] Confirm each invitation is accepted or still pending and less than seven
-      days old at submission time. Pending invitations are visible only to the
-      repository owner (`dmrvcodes`) under Settings → Collaborators.
-- [ ] Re-send any expired invitation.
+- [x] Active reviewer access: `devposttesting`, `anishamalde`, `mosesroth`,
+      `emersonsklar`, and `knmeiss` (checked 2026-10-12).
+- [ ] Confirm `chris-trag` accepts the invitation sent 2026-10-09, or re-send
+      it before its seven-day window closes.
+- [ ] Confirm `giolaq` accepts the invitation sent 2026-10-09, or re-send it
+      before its seven-day window closes.
+- [ ] Remove `yurii-bli` if the corporate account should not retain write
+      access. This is a privacy cleanup, not an eligibility requirement.
 
 ## 5. Demonstration video
 
@@ -94,7 +100,7 @@ after seven days. Keep access active through judging.
 - [x] Show AWS implementation through temporal-safety and request-path diagrams.
 - [x] Keep offline fallback evidence in code/docs rather than weakening the
       product narrative with a simulated failure.
-- [ ] Do not claim live broadcast ingestion as demonstrated functionality.
+- [x] Do not claim live broadcast ingestion as demonstrated functionality.
 - [x] Include Big Buck Bunny CC BY 3.0 attribution in the end card.
 - [x] Use no copyrighted music or other unlicensed footage.
 - [x] Paste the prepared CC BY attribution into the public-video description.
@@ -102,7 +108,7 @@ after seven days. Keep access active through judging.
       https://www.youtube.com/watch?v=4ZfxQf8tUD8
 - [ ] Watch the uploaded video while signed out and verify audio, text size, and
       public visibility.
-- [ ] Add the public URL to Devpost and `docs/SUBMISSION_DRAFT.md`.
+- [x] Add the public URL to Devpost and `docs/SUBMISSION_DRAFT.md`.
 
 ## 6. Devpost form
 
@@ -114,13 +120,17 @@ after seven days. Keep access active through judging.
 - [x] Friction logs contain every requested field for the potential 10% bonus.
 - [x] Work built during the hackathon window is explicitly described.
 - [x] Media rights and attribution are documented.
-- [ ] Paste and proofread the final description in Devpost.
-- [ ] Paste Product Feedback and Feature Requests.
-- [ ] Paste all friction log entries.
-- [ ] Select **Fire TV** plus both **AWS Builder** and **Open Source** mini challenges.
-- [ ] Add repository and public demo-video URLs.
-- [ ] Verify every submission field and save the draft.
-- [ ] Submit before the deadline and capture the confirmation page/email.
+- [x] Paste and proofread the final description in Devpost.
+- [x] Paste Product Feedback and Feature Requests.
+- [x] Select **Fire TV** plus both **AWS Builder** and **Open Source** mini challenges.
+- [x] Add repository and public demo-video URLs.
+- [x] Verify every submission field and submit (five of five steps complete).
+- [ ] Replace the bare Friction Log URL with the short introduction from
+      `docs/SUBMISSION_DRAFT.md`, then save the submission again.
+- [ ] Upload a custom 3:2 thumbnail and three product-focused gallery images:
+      hero context card, recap-personalization state, and Vega Virtual Device
+      with remote focus. This improves judge-facing presentation; it is not a
+      formal eligibility requirement.
 
 ## 7. Operational safety and judging availability
 

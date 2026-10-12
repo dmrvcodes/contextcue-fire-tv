@@ -20,10 +20,12 @@ the choice immediately and remembers only that response style for the anonymous
 viewing session through Amazon Bedrock AgentCore Memory. It never stores scenes,
 subtitles, model answers or programme facts in Memory.
 
-It works for both kinds of Fire TV viewing. For on-demand video (`kind: "vod"`)
-the player shows a progress bar and each card shows a Watched / Upcoming bar.
-For live TV (`kind: "live"`, or any stream without a finite duration) the player
-shows a LIVE badge and the boundary is "what has aired so far".
+The submitted, end-to-end demo is video on demand (`kind: "vod"`): the player
+shows a progress bar and each card shows a Watched / Upcoming bar. The client
+also contains a live-state presentation path (`kind: "live"`, or a stream
+without a finite duration) that uses a LIVE badge and the boundary “what has
+aired so far.” Live broadcast ingestion is not demonstrated or claimed as a
+shipped feature in this submission.
 
 ## Why it matters
 

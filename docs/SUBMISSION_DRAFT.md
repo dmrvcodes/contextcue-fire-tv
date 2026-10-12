@@ -15,7 +15,7 @@ Understand what you are watching — without spoilers.
 
 - Primary track: **Fire TV** — priority category: **AI-enhanced viewing**
 - Mini challenge: **AWS Builder**
-- Open Source mini challenge: **select** — contribution PR:
+- Open Source mini challenge: **submitted** — contribution PR:
   https://github.com/AmazonAppDev/devices-agent-skills/pull/12
 
 ## About the project (paste into Devpost)
@@ -234,6 +234,17 @@ Add a supported `vega virtual-device screenshot --output <file>` command and
 document it next to the launch quickstart. Repeatable host-side screenshots
 would make focus/layout regression testing, accessibility review, and demo
 evidence much faster without relying on emulator-console discovery.
+
+## Friction Log field (paste into Devpost)
+
+Full friction log:
+https://github.com/dmrvcodes/contextcue-fire-tv/blob/main/docs/FRICTION_LOG.md
+
+It contains nine reproducible entries covering Vega remote focus, W3C media
+setup, simulator screenshots and recording, CLI lifecycle, sample-media
+reliability, and nested SAM/esbuild discovery. Each entry includes the attempted
+task, steps, expected versus actual result, severity, workaround, and an
+actionable product suggestion.
 
 ## Fire TV / Vega implementation
 
